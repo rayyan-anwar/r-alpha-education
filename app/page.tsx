@@ -1,31 +1,35 @@
-const areas = [
-  { number: "01", title: "Learn", text: "Explore subjects, teachers, live sessions and recorded lessons.", tag: "Learning" },
-  { number: "02", title: "Test Series", text: "Prepare with daily quizzes and structured practice for major government exams.", tag: "Preparation" },
-  { number: "03", title: "Jobs & Careers", text: "Discover government and private jobs, internships and apprenticeships.", tag: "Opportunities" },
-  { number: "04", title: "Scholarships", text: "Find scholarships, admissions, entrance exams and fellowships.", tag: "Student support" },
-];
+import { SiteHeader } from "./components/site-header";
+import { SiteFooter } from "./components/site-footer";
 
-const exams = ["UPSC", "SSC", "Banking", "Railway", "Defence", "State PSC", "Teaching"];
+const pathways = [
+  { n: "01", title: "Learn", desc: "Find structured learning, subject guidance and teachers who make difficult ideas easier to understand.", href: "/learn", action: "Explore learning" },
+  { n: "02", title: "Prepare", desc: "Build an exam routine with syllabus-led practice, revision and mock assessments.", href: "/exams", action: "Explore exams" },
+  { n: "03", title: "Apply", desc: "Understand opportunities, eligibility and application steps from the original source.", href: "/opportunities", action: "Find opportunities" },
+  { n: "04", title: "Grow", desc: "Explore scholarships, admissions and the next step in your education or career.", href: "/scholarships", action: "Explore support" },
+];
 const sources = [
-  { name: "UPSC", url: "https://www.upsc.gov.in/" },
-  { name: "SSC", url: "https://ssc.gov.in/" },
-  { name: "Railway RRBs", url: "https://www.rrbcdg.gov.in/" },
-  { name: "IBPS", url: "https://ibps.in/" },
-  { name: "National Career Service", url: "https://www.ncs.gov.in/" },
-  { name: "National Scholarship Portal", url: "https://scholarships.gov.in/" },
+  ["UPSC", "https://www.upsc.gov.in/"], ["Staff Selection Commission", "https://ssc.gov.in/"],
+  ["Railway Recruitment Boards", "https://www.rrbcdg.gov.in/"], ["IBPS", "https://www.ibps.in/"],
+  ["National Career Service", "https://www.ncs.gov.in/"], ["National Scholarship Portal", "https://scholarships.gov.in/"],
 ];
 
 export default function Home() {
-  return (
-    <main>
-      <header className="topbar"><a className="brand" href="#"><span className="brand-mark">R</span><span>R-ALPHA<small>EDUCATION</small></span></a><nav><a href="#learn">Learn</a><a href="#prepare">Test series</a><a href="#opportunities">Opportunities</a><a href="#sources">Official sources</a></nav><a className="nav-cta" href="#explore">Explore platform <span>↗</span></a></header>
-      <section className="hero" id="explore"><div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> A learning-to-career platform</div><h1>Your next chapter<br/><em>starts here.</em></h1><p>Learn without barriers. Prepare with purpose. Find opportunities that move your future forward.</p><div className="hero-actions"><a className="primary-btn" href="#learn">Explore learning <span>↗</span></a><a className="text-btn" href="#opportunities">Find opportunities <span>→</span></a></div><div className="hero-note"><span className="note-icon">✳</span><span><strong>Free-first by design</strong><br/>Useful learning and student opportunities remain accessible.</span></div></div><div className="hero-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core"><span>R</span><small>YOUR FUTURE<br/>IN MOTION</small></div><div className="float-card card-learning"><span className="float-icon purple">↗</span><div><strong>Keep learning</strong><small>One step at a time</small></div></div><div className="float-card card-opportunity"><span className="float-icon green">✳</span><div><strong>Find your opening</strong><small>Explore what comes next</small></div></div><div className="art-caption">LEARN <i>·</i> PREPARE <i>·</i> APPLY</div></div></section>
-      <section className="trust-strip"><span>BUILT AROUND THE STUDENT JOURNEY</span><div><strong>Learn.</strong><strong>Prepare.</strong><strong>Apply.</strong><strong>Grow.</strong></div></section>
-      <section className="section" id="learn"><div className="section-heading"><div><span className="eyebrow">ONE CONNECTED WORKSPACE</span><h2>Everything you need<br/>to move forward.</h2></div><p>From the first lesson to the next opportunity, keep your learning and career journey in one place.</p></div><div className="area-grid">{areas.map((area) => <article className="area-card" key={area.number}><div className="area-top"><span>{area.number} / 04</span><span className="area-tag">{area.tag}</span></div><h3>{area.title}</h3><p>{area.text}</p><a href="#prepare" aria-label={`Explore ${area.title}`}>Explore <span>↗</span></a></article>)}</div></section>
-      <section className="exam-section" id="prepare"><div className="exam-copy"><span className="eyebrow">PREPARE WITH A PLAN</span><h2>Make every<br/>practice count.</h2><p>Build consistency with daily quizzes, topic-wise question banks, mock tests and progress insights. Start with free practice; choose advanced preparation when you need it.</p><a className="light-btn" href="#sources">Explore exam sources <span>↗</span></a></div><div className="exam-panel"><div className="panel-top"><span>EXAM PREPARATION</span><span className="panel-status">PLANNED MODULES</span></div><h3>Choose your path.</h3><div className="exam-list">{exams.map((exam, i) => <div className="exam-item" key={exam}><span className="exam-index">0{i+1}</span><strong>{exam}</strong><span className="exam-arrow">↗</span></div>)}</div><p className="panel-foot">Practice tools and content will be introduced in phased releases.</p></div></section>
-      <section className="section opportunity-section" id="opportunities"><div className="section-heading"><div><span className="eyebrow">BEYOND THE CLASSROOM</span><h2>Find the opening.<br/>Know your next step.</h2></div><p>Discover jobs, internships, apprenticeships, scholarships and admissions. Opportunity listings will show source links, eligibility and deadlines after editorial verification.</p></div><div className="opportunity-grid"><article><span className="op-icon">↗</span><h3>Jobs & internships</h3><p>Government and private roles, internships and apprenticeships.</p></article><article><span className="op-icon">✳</span><h3>Scholarships</h3><p>Financial support, fellowships and student schemes.</p></article><article><span className="op-icon">◎</span><h3>Admissions</h3><p>Entrance exams, admissions and important application dates.</p></article></div><div className="verification-note"><span>✓</span><p><strong>Trust before traffic.</strong> No invented vacancies or unverified deadlines. Every published opportunity must be tied to an official source and a recorded review date.</p></div></section>
-      <section className="source-section" id="sources"><div><span className="eyebrow">START WITH THE OFFICIAL NOTICE</span><h2>Go to the source.</h2><p>These are official source directories. Check the original notification for current vacancies, eligibility and deadlines.</p></div><div className="source-links">{sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.name}><span>{source.name}</span><b>↗</b></a>)}</div></section>
-      <footer><a className="brand footer-brand" href="#"><span className="brand-mark">R</span><span>R-ALPHA<small>EDUCATION</small></span></a><p>Learn. Prepare. Apply. Grow.</p><span className="footer-copy">© {new Date().getFullYear()} R-Alpha Education</span></footer>
-    </main>
-  );
+  return <><SiteHeader /><main>
+    <section className="home-hero page-wrap">
+      <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward</div>
+      <div className="hero-grid"><div>
+        <h1>Make your next<br /><em>move count.</em></h1>
+        <p className="hero-intro">A practical place to learn, prepare for exams and find education and career opportunities. Built around students, not subscriptions.</p>
+        <div className="hero-actions"><a className="button button-dark" href="/learn">Start exploring <span>↗</span></a><a className="underlined-link" href="/opportunities">Browse opportunities</a></div>
+      </div><aside className="hero-aside"><span className="aside-label">OUR PROMISE</span><p>Useful information should be easy to find. The original source should always be one click away.</p><div className="aside-bottom"><span>01</span><span>LEARN WITH PURPOSE</span></div></aside></div>
+      <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div>
+    </section>
+    <section className="pathway-section page-wrap"><div className="section-intro"><div><span className="eyebrow">THE STUDENT JOURNEY</span><h2>One step at a time.<br /><em>All the way forward.</em></h2></div><p>From choosing what to study to finding where it can take you, bring the important steps together.</p></div>
+      <div className="pathway-list">{pathways.map((item) => <a className="pathway-row" href={item.href} key={item.n}><span className="pathway-number">{item.n}</span><span className="pathway-title">{item.title}</span><span className="pathway-description">{item.desc}</span><span className="pathway-arrow" aria-label={item.action}>↗</span></a>)}</div>
+    </section>
+    <section className="principle-band"><div className="page-wrap principle-inner"><span className="eyebrow">A PRINCIPLE, NOT A PROMOTION</span><h2>Good education should<br /><em>open doors, not close them.</em></h2><p>Core discovery and essential student information will remain free to access. Optional paid services must add value, never hide the basics.</p></div></section>
+    <section className="source-preview page-wrap"><div className="source-copy"><span className="eyebrow">CHECK THE ORIGINAL NOTICE</span><h2>Information you<br /><em>can trace.</em></h2><p>We will not invent vacancies, deadlines or eligibility rules. Opportunity pages must identify their official source and when the information was last checked.</p><a className="underlined-link" href="/opportunities">Our verification standards <span>↗</span></a></div>
+      <div className="source-directory"><div className="directory-heading"><span>OFFICIAL DIRECTORIES</span><span>OPEN ↗</span></div>{sources.map(([name, url]) => <a href={url} target="_blank" rel="noreferrer" key={name}><span>{name}</span><b>↗</b></a>)}<p>These are official source directories, not a claim that a particular vacancy or scheme is currently open.</p></div>
+    </section>
+  </main><SiteFooter /></>;
 }
