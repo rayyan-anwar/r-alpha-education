@@ -50,4 +50,4 @@ A source directory is not a list of active vacancies. Each published opportunity
 
 Quality commands: `npm run lint`, `npm run typecheck`, `npm run build`.
 
-See [Design and Performance](docs/DESIGN_AND_PERFORMANCE.md), [Product Specification](docs/PRODUCT_SPEC.md) and [MVP Backlog](docs/MVP_BACKLOG.md).
+See [Product Direction](docs/PRODUCT_DIRECTION.md), [Design and Performance](docs/DESIGN_AND_PERFORMANCE.md), [Product Specification](docs/PRODUCT_SPEC.md) and [MVP Backlog](docs/MVP_BACKLOG.md).
