@@ -1,11 +1,12 @@
 # MVP Backlog
 
-## Phase 1: foundation
+## Phase 1: public foundation
 - [x] Initialize Next.js + TypeScript frontend.
-- [x] Responsive public homepage and core navigation.
-- [x] Product scope and verification principles documented.
-- [ ] Add automated lint, typecheck and build checks.
-- [ ] Accessibility and mobile browser QA.
+- [x] Responsive homepage and shared navigation.
+- [x] Separate Learning, Exam Preparation, Opportunities and Scholarships pages.
+- [x] Document product scope, verification and performance principles.
+- [ ] Confirm lint, typecheck and production build in CI.
+- [ ] Keyboard, screen-reader and mobile browser QA.
 
 ## Phase 2: opportunity catalogue
 - [ ] Design opportunity, source, eligibility and editorial-review data models.
@@ -34,7 +35,7 @@
 - [ ] Privacy policy, terms, consent and data retention controls.
 - [ ] Rate limiting, audit logs, backups and monitoring.
 - [ ] Security, accessibility, performance and recovery testing.
-- [ ] Deployment configuration and release checklist.
+- [ ] Production deployment configuration and release checklist.
 
 ## Release gate
 Do not call the platform production-ready until authentication, persistence, authorization, editorial verification, monitoring, backups, security review and end-to-end tests are in place.
