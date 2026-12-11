@@ -2,48 +2,52 @@
 
 **Learn. Prepare. Apply. Grow.**
 
-R-Alpha Education is a free-first learning and career opportunity platform. It brings learning resources, live and recorded teaching, exam preparation, verified opportunity discovery, scholarships, admissions information and career guidance into one student workspace.
+R-Alpha Education is a free-first student learning and career information platform. Its purpose is to help students move from learning to preparation and from preparation to practical opportunities.
 
 ## Product principles
-- Students can discover useful learning and opportunity information without paying.
-- Paid tutoring and advanced preparation are optional, not a barrier to core access.
-- Job, scholarship and admission listings must link to official sources and show verification status, eligibility, deadlines and last-checked dates.
-- Never publish invented vacancies, deadlines, eligibility rules or exam notices.
-- Teachers may register and offer live or recorded classes, subject to moderation.
-- Build a lightweight, accessible, mobile-first experience.
+- Core discovery and essential student information remain free.
+- Optional paid tutoring or advanced practice must add value, not hide the basics.
+- Every published opportunity must link to an official source and show eligibility, dates, status and a verification timestamp.
+- Never invent vacancies, deadlines, eligibility rules, salaries or exam notices.
+- Teachers and course providers require review before public listing.
+- Build for low-bandwidth access, mobile usability and accessibility.
 
-## Main areas
-1. **Learn**: subject and course discovery, live classes, recorded lessons and teacher profiles.
-2. **Test Series**: UPSC, SSC, Banking, Railway, Defence, State PSC and Teaching exams; daily quizzes and mock tests.
-3. **Jobs & Careers**: government jobs, private jobs, internships and apprenticeships.
-4. **Scholarships & Admissions**: scholarships, entrance exams, admissions and fellowships.
-5. **Current Affairs**: dated, source-linked current affairs and practice quizzes.
-6. **Career Assistant**: guidance for eligibility, preparation planning and next steps.
+## Public sections
+- **Learning**: structured subjects, teacher directory, recorded and live learning (planned).
+- **Exam preparation**: UPSC, SSC, Banking, Railway, Defence, State PSC and Teaching pathways; quizzes and mock tests (planned).
+- **Jobs & careers**: government and private roles, internships and apprenticeships.
+- **Scholarships & admissions**: official portals, schemes, entrance examinations and admissions information.
 
-## MVP delivery sequence
-- Phase 1: responsive public site, navigation, student dashboard shell and content taxonomy.
-- Phase 2: verified opportunity catalogue, filters, saved items and deadline tracking.
-- Phase 3: daily quizzes, question bank, mock tests and progress tracking.
-- Phase 4: authentication, student profiles, teacher onboarding and course delivery.
-- Phase 5: admin/editor verification workflow, notifications and production hardening.
+## Current implementation
+The public frontend now includes a responsive homepage and separate pages for Learning, Exam Preparation, Jobs & Careers, and Scholarships & Admissions. It uses Next.js App Router server components and plain CSS, with no UI component framework, animation package, icon dependency or remote font dependency.
+
+The opportunity and scholarship pages currently provide official source directories. They are not live vacancy or scheme databases. The learning and exam pages describe planned modules and do not claim that course enrolment, quizzes or mock tests are operational.
+
+## Product roadmap
+1. **Public foundation**: responsive pages, navigation, content taxonomy, trust and verification standards.
+2. **Opportunity catalogue**: verified records, search, filters, editorial review and saved items.
+3. **Exam practice**: syllabus tracker, daily quizzes, question bank and mock tests.
+4. **Accounts and learning**: student/teacher accounts, moderated teacher profiles, course delivery and progress.
+5. **Production readiness**: role-based administration, notifications, privacy controls, audit logs, backups, monitoring and security review.
 
 ## Trust and verification
-Official source directories are not the same as active vacancies. Every opportunity record should carry its official source URL, publication date, deadline, eligibility summary, status, verification timestamp and editor review state. Expired or corrected listings must be clearly marked. Previous-year papers and other protected content may only be used where permitted or licensed.
+A source directory is not a list of active vacancies. Each published opportunity record must include the official source URL, publication date, deadline, eligibility summary, status, verification timestamp and editor review state. Expired or corrected listings must be marked accordingly. Content must be original, licensed or otherwise permitted for use.
 
-## Initial official-source directory
+## Official source directory
 - UPSC: https://www.upsc.gov.in/
 - SSC: https://ssc.gov.in/
 - Railway Recruitment Boards: https://www.rrbcdg.gov.in/
-- IBPS: https://ibps.in/
+- IBPS: https://www.ibps.in/
 - Employment News: https://employmentnews.gov.in/
 - National Career Service: https://www.ncs.gov.in/
 - National Scholarship Portal: https://scholarships.gov.in/
 - Apprenticeship India: https://www.apprenticeshipindia.gov.in/
 
-These links are source directories, not claims that a particular vacancy or scheme is currently open.
-
-## Development status
-This repository is being initialized. The first frontend commit is a foundation/demo and does not yet include production authentication, a database, payment processing, live classes, notifications or verified live listings.
-
 ## Local development
-The frontend uses Next.js, React and TypeScript. Install dependencies with `npm install` and run `npm run dev`.
+- Node.js 20 or later
+- `npm install`
+- `npm run dev`
+
+Quality commands: `npm run lint`, `npm run typecheck`, `npm run build`.
+
+See [Design and Performance](docs/DESIGN_AND_PERFORMANCE.md), [Product Specification](docs/PRODUCT_SPEC.md) and [MVP Backlog](docs/MVP_BACKLOG.md).
