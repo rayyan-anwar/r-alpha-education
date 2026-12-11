@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const links = [
   ["Learning", "/learn"],
   ["Exam preparation", "/exams"],
@@ -8,14 +10,14 @@ const links = [
 export function SiteHeader() {
   return (
     <header className="site-header">
-      <a className="wordmark" href="/" aria-label="R-Alpha Education home">
+      <Link className="wordmark" href="/" aria-label="R-Alpha Education home">
         <span className="wordmark-symbol">R</span>
         <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
-      </a>
+      </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        {links.map(([label, href]) => <a href={href} key={href}>{label}</a>)}
+        {links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}
       </nav>
-      <a className="header-action" href="/opportunities">Explore opportunities <span>↗</span></a>
+      <Link className="header-action" href="/opportunities">Explore opportunities <span>↗</span></Link>
     </header>
   );
 }
