@@ -2,7 +2,7 @@
 
 **Learn. Prepare. Apply. Grow.**
 
-R-Alpha Education is a free-first student learning and career information platform. Its purpose is to help students move from learning to preparation and from preparation to practical opportunities.
+R-Alpha Education is a free-first student learning and career information platform.
 
 ## Product principles
 - Core discovery and essential student information remain free.
@@ -12,23 +12,21 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Teachers and course providers require review before public listing.
 - Build for low-bandwidth access, mobile usability and accessibility.
 
-## Public sections
-- **Learning**: structured subjects, teacher directory, recorded and live learning (planned).
-- **Exam preparation**: UPSC, SSC, Banking, Railway, Defence, State PSC and Teaching pathways; quizzes and mock tests (planned).
-- **Jobs & careers**: government and private roles, internships and apprenticeships.
-- **Scholarships & admissions**: official portals, schemes, entrance examinations and admissions information.
-
 ## Current implementation
-The public frontend now includes a responsive homepage and separate pages for Learning, Exam Preparation, Jobs & Careers, and Scholarships & Admissions. It uses Next.js App Router server components and plain CSS, with no UI component framework, animation package, icon dependency or remote font dependency.
+- Responsive homepage and separate Learning, Exam Preparation, Practice, Official Exam Calendar, Opportunities, Scholarships, Passport and Roadmap pages.
+- Opportunity Passport: browser-local opportunity capture, source URL, deadline, stage tracking, filtering and removal.
+- Study Roadmap: seven-step weekly checklist with browser-local progress.
+- Practice: original eight-question mixed aptitude starter set with answer feedback and explanations, plus a general topic checklist.
+- Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS and scholarship/career portals.
 
-The opportunity and scholarship pages currently provide official source directories. They are not live vacancy or scheme databases. The learning and exam pages describe planned modules and do not claim that course enrolment, quizzes or mock tests are operational.
+These are single-device frontend features. They do not provide student accounts, secure cross-device sync, a verified live vacancy database, an official exam-date feed, teacher enrolment or an admin publishing workflow. Practice questions are original starter material, not official exam papers or a complete syllabus.
 
 ## Product roadmap
-1. **Public foundation**: responsive pages, navigation, content taxonomy, trust and verification standards.
-2. **Opportunity catalogue**: verified records, search, filters, editorial review and saved items.
-3. **Exam practice**: syllabus tracker, daily quizzes, question bank and mock tests.
-4. **Accounts and learning**: student/teacher accounts, moderated teacher profiles, course delivery and progress.
-5. **Production readiness**: role-based administration, notifications, privacy controls, audit logs, backups, monitoring and security review.
+1. Public foundation and verification standards.
+2. Verified opportunity catalogue, search, filters and editorial review.
+3. Reviewed question bank, syllabus tracking, timed mock tests and results.
+4. Student/teacher accounts, moderated profiles, course delivery and progress.
+5. Role-based administration, notifications, privacy controls, audit logs, backups, monitoring and security review.
 
 ## Trust and verification
 A source directory is not a list of active vacancies. Each published opportunity record must include the official source URL, publication date, deadline, eligibility summary, status, verification timestamp and editor review state. Expired or corrected listings must be marked accordingly. Content must be original, licensed or otherwise permitted for use.
