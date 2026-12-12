@@ -5,11 +5,13 @@
 - [x] Responsive homepage and shared navigation.
 - [x] Separate Learning, Exam Preparation, Opportunities and Scholarships pages.
 - [x] Document product scope, verification and performance principles.
-- [x] ESLint, TypeScript and production build checks in CI (previous run passed; rerun after latest changes).
+- [x] ESLint, TypeScript and production build checks in CI (rerun after latest changes).
+- [x] Define R-Alpha design tokens, component rules and accessibility release checklist in `docs/DESIGN.md`.
 - [ ] Keyboard, screen-reader and mobile browser QA.
 
 ## Phase 2: opportunity catalogue
-- [ ] Design opportunity, source, eligibility and editorial-review data models.
+- [x] Draft opportunity, source, eligibility and editorial-review data model in the initial Supabase migration.
+- [ ] Apply migration to the dedicated Education Supabase project and verify RLS.
 - [ ] Admin/editor CRUD with role-based access.
 - [ ] Search and filters: qualification, age, state/location, category eligibility and deadline.
 - [ ] Official source link, status and last-verified timestamp on every record.
@@ -24,7 +26,8 @@
 - [x] Official exam source directory page with explicit no-unverified-dates rule.
 - [x] Original mixed aptitude starter quiz with answer checking and explanations.
 - [x] General topic checklist for syllabus planning (not an official exam-specific syllabus).
-- [ ] Verified exam calendar with source notice, confirmed/tentative state and last-checked timestamp.
+- [x] Draft exam notice/date data model with confirmed/tentative states and source metadata.
+- [ ] Populate a verified exam calendar only from reviewed official notices.
 - [ ] Exam taxonomy and exam-specific syllabus tracker.
 - [ ] Larger topic-wise question bank with reviewed provenance.
 - [ ] Timed mock test engine with sections and negative-marking configuration where applicable.
@@ -32,6 +35,7 @@
 - [ ] Content licensing and provenance checks.
 
 ## Phase 4: accounts and learning
+- [x] Draft student/teacher profile and teacher moderation data model.
 - [ ] Student and teacher authentication.
 - [ ] Student profile and preferences.
 - [ ] Teacher onboarding, identity/moderation workflow and profiles.
@@ -39,6 +43,7 @@
 - [ ] Student enrollment and learning progress.
 
 ## Phase 5: administration and production readiness
+- [x] Document protected role-grant model and initial RLS boundaries.
 - [ ] Admin dashboard and editorial workflow.
 - [ ] Privacy policy, terms, consent and data retention controls.
 - [ ] Notifications with user controls.
@@ -47,7 +52,8 @@
 - [ ] Production deployment configuration and release checklist.
 
 ## Integration blockers
-- Secure accounts, shared records and admin publishing require a dedicated R-Alpha Education database project and its deployment environment variables. The only currently connected Supabase project belongs to CampusPulse; it must not be reused for this product.
+- Secure accounts, shared records and admin publishing require a dedicated R-Alpha Education database project and its deployment environment variables. The only currently connected Supabase project belongs to CampusPulse; it must not be reused.
+- The migration is committed but not applied. Project creation requires confirmation of the organization; no database has been created or modified.
 - Browser-local tools are prototypes for one device and are not secure account storage.
 
 ## Release gate
