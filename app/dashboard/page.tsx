@@ -16,6 +16,7 @@ export default async function DashboardPage() {
   ]);
   const roleNames = (roles ?? []).map((item) => item.role);
   const isEditor = roleNames.includes("editor") || roleNames.includes("admin");
+  const isTeacher = roleNames.includes("teacher");
 
   return (
     <>
@@ -30,9 +31,10 @@ export default async function DashboardPage() {
           <Link href="/practice"><span>03 · PRACTICE</span><strong>Practice workspace</strong><small>Try questions and review explanations.</small></Link>
           <Link href="/calendar"><span>04 · EXAM NOTICES</span><strong>Official calendar</strong><small>Find issuing authorities and published notices.</small></Link>
           <Link href="/saved-courses"><span>05 · LEARNING LIST</span><strong>Saved courses</strong><small>Return to courses you want to explore.</small></Link>
-          <Link href="/account"><span>06 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>
-          <Link href="/teach/apply"><span>07 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>
-          {isEditor && <Link href="/admin"><span>08 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
+          {isTeacher && <Link href="/teach"><span>06 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link> }
+          <Link href="/account"><span>07 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>
+          <Link href="/teach/apply"><span>08 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>
+          {isEditor && <Link href="/admin"><span>09 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
         </div>
         <section className="account-profile">
           <div><span className="eyebrow">ACCOUNT DETAILS</span><p>{String(data.claims.email ?? "")}</p><small>Role: {roleNames.join(", ") || "student"}</small></div>
