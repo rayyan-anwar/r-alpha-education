@@ -27,6 +27,11 @@ export default async function AdminPage({ searchParams }: Props) {
     isAdmin ? supabase.from("user_data_requests").select("id,user_id,request_type,details,status,created_at").in("status", ["pending", "in_progress"]).order("created_at", { ascending: true }).limit(100) : Promise.resolve({ data: [] }),
   ]);
 
+  const [{ data: contentCourses }, { data: contentSections }] = await Promise.all([
+    supabase.from("courses").select("id,title,status").in("status", ["draft", "published"]).order("title").limit(100),
+    supabase.from("course_sections").select("id,title,course_id").order("title").limit(200),
+  ]);
+
   return (
     <>
       <SiteHeader />
