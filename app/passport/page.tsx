@@ -26,7 +26,7 @@ export default async function PassportPage() {
     }));
   }
 
-  return <><SiteHeader /><main>
+  return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">STUDENT WORKSPACE / 01</span><h1>One place for<br /><em>the next step.</em></h1><p className="page-lead">Keep a simple record of opportunities you want to pursue, the source notice and the stage you have reached.</p></section>
     <section className="content-section page-wrap"><PassportWorkspace initialEntries={initialEntries} /></section>
   </main><SiteFooter /></>;
