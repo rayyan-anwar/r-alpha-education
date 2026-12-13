@@ -1,5 +1,6 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Jobs and opportunities | R-Alpha Education", description: "Find official sources for jobs, internships and apprenticeships." };
 const directories = [
@@ -12,10 +13,30 @@ const directories = [
   { name: "Apprenticeship India", type: "Apprenticeship opportunities", url: "https://www.apprenticeshipindia.gov.in/" },
 ];
 
-export default function OpportunitiesPage() {
+export default async function OpportunitiesPage() {
+  const supabase = await createClient();
+  const { data: listings } = await supabase.from("opportunities")
+    .select("id,title,summary,eligibility,deadline,publication_date,status,verified_at,official_notice_url,sources(name)")
+    .in("status", ["published", "tentative"])
+    .order("deadline", { ascending: true })
+    .limit(100);
+
   return <><SiteHeader /><main>
-    <section className="page-hero page-wrap"><span className="eyebrow">03 / JOBS & CAREERS</span><h1>Find the opening.<br /><em>Check the facts.</em></h1><p className="page-lead">Explore official recruitment and career sources. Always read the original notification before applying.</p></section>
-    <section className="content-section page-wrap"><div className="section-intro compact"><div><span className="eyebrow">OFFICIAL SOURCE DIRECTORY</span><h2>Start where the<br /><em>information begins.</em></h2></div><p>This directory helps you reach the responsible authority. It is not a live vacancy feed and does not imply that applications are currently open.</p></div>
+    <section className="page-hero page-wrap"><span className="eyebrow">03 / JOBS & CAREERS</span><h1>Find the opening.<br /><em>Check the facts.</em></h1><p className="page-lead">Explore reviewed opportunities and official recruitment sources. Always read the original notification before applying.</p></section>
+    <section className="content-section page-wrap">
+      <div className="section-intro compact"><div><span className="eyebrow">REVIEWED OPPORTUNITIES</span><h2>Current <em>listings.</em></h2></div><p>Only records manually reviewed by an editor appear here. A listing is not a substitute for the issuing authority’s original notice.</p></div>
+      {(listings ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">NO REVIEWED LISTINGS YET</span><h2>We will not fill the page<br /><em>with guesses.</em></h2><p>There are no reviewed opportunities in the catalogue right now. Use the official source directory below to check the latest notices.</p></div> :
+        <div className="live-listings">{(listings ?? []).map((item) => {
+          const source = Array.isArray(item.sources) ? item.sources[0] : item.sources;
+          return <article className="live-listing" key={item.id}>
+            <div className="live-listing-top"><span>{source?.name ?? "Official authority"}</span><strong className={item.status === "tentative" ? "status-tentative" : ""}>{item.status === "tentative" ? "Tentative" : "Reviewed listing"}</strong></div>
+            <h3>{item.title}</h3><p>{item.summary}</p><p><b>Eligibility:</b> {item.eligibility}</p>
+            <div className="live-listing-meta"><span>Published: {item.publication_date ?? "Not stated"}</span><span>Deadline: {item.deadline ?? "Not stated"}</span><span>Verified: {item.verified_at ? new Date(item.verified_at).toLocaleDateString("en-IN") : "Review pending"}</span></div>
+            <a className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Read original notice ↗</a>
+          </article>;
+        })}</div>
+      }
+      <div className="section-intro compact source-section-heading"><div><span className="eyebrow">OFFICIAL SOURCE DIRECTORY</span><h2>Start where the<br /><em>information begins.</em></h2></div><p>This directory helps you reach the responsible authority. It is not a live vacancy feed and does not imply that applications are currently open.</p></div>
       <div className="opportunity-directory">{directories.map((item, i) => <a href={item.url} target="_blank" rel="noreferrer" key={item.name}><span className="directory-number">0{i+1}</span><span><strong>{item.name}</strong><small>{item.type}</small></span><b>↗</b></a>)}</div>
       <div className="verification-panel"><span className="eyebrow">OUR PUBLISHING STANDARD</span><h3>No source. No listing.</h3><p>Before an opportunity can be published as active, it must have an official notice, eligibility details, application dates, current status and a recorded verification date. Missing details stay marked as unavailable, never guessed.</p></div>
     </section>
