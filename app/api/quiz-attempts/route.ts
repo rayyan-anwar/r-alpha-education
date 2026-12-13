@@ -24,6 +24,11 @@ export async function POST(request: NextRequest) {
   const { data: claims, error } = await supabase.auth.getClaims();
   if (error || !claims?.claims) return NextResponse.json({ error: "Sign in to save this result." }, { status: 401 });
 
+  const { data: withinLimit, error: rateLimitError } = await supabase.rpc("consume_api_rate_limit", { p_bucket: "quiz_attempts" });
+  if (rateLimitError || !withinLimit) {
+    return NextResponse.json({ error: "Too many attempts in a short period. Please wait one minute and try again." }, { status: 429 });
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
