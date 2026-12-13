@@ -3,7 +3,7 @@ import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Verified teachers", description: "Meet teachers whose profiles have been reviewed by R-Alpha Education." };
+export const metadata = { title: "Approved teachers", description: "Meet educators whose applications have been reviewed by R-Alpha Education." };
 
 export default async function TeachersPage() {
   const supabase = await createClient();
@@ -18,9 +18,9 @@ export default async function TeachersPage() {
     <section className="content-section page-wrap">
       {(teachers ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">TEACHER DIRECTORY</span><h2>Quality before<br /><em>quantity.</em></h2><p>No teacher profiles have been approved yet. Educators can apply for review from their student dashboard.</p><Link className="underlined-link" href="/login">Sign in to apply ↗</Link></div> :
         <div className="teacher-directory">{(teachers ?? []).map((teacher) => <article className="teacher-card" key={teacher.user_id}>
-          <span className="eyebrow">REVIEWED TEACHER</span><h2>{teacher.display_name}</h2><div className="teacher-subjects">{teacher.subjects.map((subject: string) => <span key={subject}>{subject}</span>)}</div><p>{teacher.bio}</p>
+          <span className="eyebrow">APPROVED TEACHER PROFILE</span><h2>{teacher.display_name}</h2><div className="teacher-subjects">{teacher.subjects.map((subject: string) => <span key={subject}>{subject}</span>)}</div><p>{teacher.bio}</p>
         </article>)}</div>}
-      <div className="status-note"><strong>What reviewed means</strong><p>Profiles are approved by an administrator after a manual review. This is not a guarantee of examination results or learning outcomes. Students should independently evaluate teaching fit before enrolling.</p></div>
+      <div className="status-note"><strong>What reviewed means</strong><p>Profiles are approved by an administrator after a manual review of the application and any public references supplied. This is not government accreditation, a guarantee of examination results or a promise of learning outcomes. Students should independently evaluate teaching fit before enrolling.</p></div>
     </section>
   </main><SiteFooter /></>;
 }
