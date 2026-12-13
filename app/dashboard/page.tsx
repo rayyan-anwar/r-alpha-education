@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   return (
     <>
       <SiteHeader />
-      <main className="page-wrap account-page">
+      <main id="main-content" className="page-wrap account-page">
         <span className="eyebrow">YOUR LEARNING SPACE</span>
         <h1>Good to have you <em>here.</em></h1>
         <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your personal tools are gathered below.</p>
