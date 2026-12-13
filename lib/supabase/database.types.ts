@@ -216,6 +216,69 @@ export type Database = {
         }
         Relationships: []
       }
+      scholarships: {
+        Row: {
+          created_at: string
+          deadline: string | null
+          eligibility: string
+          id: string
+          location: string | null
+          official_notice_url: string
+          publication_date: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source_id: string
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deadline?: string | null
+          eligibility: string
+          id?: string
+          location?: string | null
+          official_notice_url: string
+          publication_date?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_id: string
+          status: string
+          summary: string
+          title: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          deadline?: string | null
+          eligibility?: string
+          id?: string
+          location?: string | null
+          official_notice_url?: string
+          publication_date?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_id?: string
+          status?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scholarships_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sources: {
         Row: {
           authority_type: string
