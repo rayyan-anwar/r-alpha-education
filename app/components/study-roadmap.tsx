@@ -24,7 +24,8 @@ function subscribeToLocalProgress(onChange: () => void) {
 }
 
 function getLocalProgress() {
-  return window.localStorage.getItem(storageKey) ?? "[]";
+  try { return window.localStorage.getItem(storageKey) ?? "[]"; }
+  catch { return "[]"; }
 }
 
 function getServerProgress() {
