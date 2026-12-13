@@ -77,3 +77,11 @@
 .auth-form textarea{min-height:100px;padding:12px;border:1px solid var(--line);background:#fbfcf9;color:var(--ink);font:13px/1.6 Arial,sans-serif;resize:vertical}
 .auth-form textarea:focus{outline:2px solid var(--moss);outline-offset:2px}
 @media(max-width:600px){.calendar-event{grid-template-columns:70px 1fr;gap:15px}.calendar-event-date span{font-size:36px}.live-listing-meta{gap:9px}}
+
+
+.opportunity-filters{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:12px;align-items:end;padding:18px 0 24px;border-bottom:1px solid var(--line);margin-bottom:25px}
+.opportunity-filters label{display:grid;gap:7px;font-size:9px;font-weight:700;color:#526052}
+.opportunity-filters input,.opportunity-filters select{min-width:0;height:42px;padding:9px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:12px Arial,sans-serif}
+.opportunity-filters button{height:42px;padding:0 15px;background:var(--forest);color:#fff;border:0;font-size:10px;cursor:pointer}
+.opportunity-filters>a{font-size:10px;color:var(--muted);text-decoration:underline;white-space:nowrap}
+@media(max-width:700px){.opportunity-filters{grid-template-columns:1fr 1fr}.opportunity-filters label:first-child{grid-column:1/-1}.opportunity-filters button{grid-column:1/-1}}
