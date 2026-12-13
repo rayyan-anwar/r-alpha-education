@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <>
       <SiteHeader />
-      <main className="page-wrap auth-page">
+      <main id="main-content" className="page-wrap auth-page">
         <section className="auth-card">
           <span className="eyebrow">R-ALPHA EDUCATION · STUDENT ACCOUNT</span>
           <h1>Welcome <em>back.</em></h1>
