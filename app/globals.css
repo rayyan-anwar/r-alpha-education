@@ -93,3 +93,5 @@
 :where(button,input,select,textarea,[role="button"],summary):focus-visible{outline:2px solid #54733f;outline-offset:3px}
 .main-nav a{padding-block:8px}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+@media(max-width:600px){.main-nav a{min-height:44px;display:inline-flex;align-items:center}}
