@@ -1,6 +1,6 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
-import { PassportWorkspace } from "../components/passport-workspace";
+import { PassportWorkspace, type PassportEntry, type PassportStage } from "../components/passport-workspace";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Opportunity Passport", description: "Save opportunities and keep track of your application stages." };
@@ -8,7 +8,7 @@ export const metadata = { title: "Opportunity Passport", description: "Save oppo
 export default async function PassportPage() {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  let initialEntries;
+  let initialEntries: PassportEntry[] | undefined;
   if (claims?.claims) {
     const userId = String(claims.claims.sub);
     const { data } = await supabase.from("opportunity_applications")
@@ -21,7 +21,7 @@ export default async function PassportPage() {
       organisation: row.manual_organisation ?? "Official opportunity",
       source: row.manual_source_url ?? "",
       deadline: row.manual_deadline ?? "",
-      stage: stages[row.stage] ?? "Saved",
+      stage: (stages[row.stage] ?? "Saved") as PassportStage,
       createdAt: new Date(row.created_at).getTime(),
     }));
   }
