@@ -191,3 +191,62 @@ export async function reviewTeacherApplication(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin?teacher-reviewed=1");
 }
+
+function secureUrl(value: string) {
+  try { return new URL(value).protocol === "https:"; }
+  catch { return false; }
+}
+
+export async function createScholarshipDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const sourceName = required(formData, "scholarshipSourceName");
+  const sourceUrl = required(formData, "scholarshipSourceUrl");
+  const title = required(formData, "scholarshipTitle");
+  const summary = required(formData, "scholarshipSummary");
+  const eligibility = required(formData, "scholarshipEligibility");
+  const noticeUrl = required(formData, "scholarshipNoticeUrl");
+  const deadline = required(formData, "scholarshipDeadline") || null;
+  const publicationDate = required(formData, "scholarshipPublicationDate") || null;
+  const location = required(formData, "scholarshipLocation");
+
+  if (!sourceName || !secureUrl(sourceUrl) || !title || !summary || !eligibility || !secureUrl(noticeUrl)) {
+    redirect("/admin?error=scholarship-details");
+  }
+  const { data: source, error: sourceError } = await supabase.from("sources")
+    .insert({ name: sourceName, url: sourceUrl, authority_type: "official" })
+    .select("id").single();
+  if (sourceError || !source) redirect("/admin?error=scholarship-source");
+
+  const { error } = await supabase.from("scholarships").insert({
+    source_id: source.id,
+    title,
+    summary,
+    eligibility,
+    location: location || null,
+    deadline,
+    publication_date: publicationDate,
+    official_notice_url: noticeUrl,
+    status: "draft",
+  });
+  if (error) redirect("/admin?error=scholarship-save");
+  revalidatePath("/admin");
+  redirect("/admin?scholarship-saved=1");
+}
+
+export async function publishScholarship(formData: FormData) {
+  const { supabase, userId } = await requireEditor();
+  const id = required(formData, "scholarshipId");
+  if (!id || required(formData, "scholarshipConfirmed") !== "yes") redirect("/admin?error=scholarship-review");
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("scholarships").update({
+    status: "published",
+    verified_at: now,
+    reviewed_by: userId,
+    reviewed_at: now,
+    updated_at: now,
+  }).eq("id", id).eq("status", "draft");
+  if (error) redirect("/admin?error=scholarship-publish");
+  revalidatePath("/admin");
+  revalidatePath("/scholarships");
+  redirect("/admin?scholarship-published=1");
+}
