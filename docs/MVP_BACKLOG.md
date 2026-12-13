@@ -56,8 +56,8 @@
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
-- [x] Per-user notification preference storage schema.\n- [ ] Notification settings UI, delivery workers and email/push/WhatsApp integrations.
-- [x] Editorial audit log capture and admin-only read policy.\n- [ ] API rate limiting, backup/restore drills and production monitoring.
+- [x] Per-user notification preference storage schema and student settings UI.\n- [ ] Notification delivery workers and email/push/WhatsApp integrations.
+- [x] Editorial audit log capture, admin-only read policy and recent-history viewer.\n- [ ] API rate limiting, backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
 - [x] Production deployment is READY on the canonical Vercel domain for source commit `d9d7e0092de420ed94d0bc6cb7cc13886c83e5ea`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
