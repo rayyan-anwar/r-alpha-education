@@ -12,7 +12,7 @@ export function PassportWorkspace({ initialEntries }: Props) {
   const accountMode = initialEntries !== undefined;
   const [entries, setEntries] = useState<PassportEntry[]>(initialEntries ?? []);
   const [ready, setReady] = useState(accountMode);
-  const [filter, setFilter] = useState<Stage | "All">("All");
+  const [filter, setFilter] = useState<PassportStage | "All">("All");
   const [title, setTitle] = useState("");
   const [organisation, setOrganisation] = useState("");
   const [source, setSource] = useState("");
@@ -58,14 +58,14 @@ export function PassportWorkspace({ initialEntries }: Props) {
       const response = await fetch("/api/passport", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
       const result = await response.json();
       if (!response.ok) { setError(result.error ?? "Could not save this entry."); return; }
-      setEntries((current) => [result.entry as Entry, ...current]);
+      setEntries((current) => [result.entry as PassportEntry, ...current]);
     } else {
       setEntries((current) => [{ id: crypto.randomUUID(), ...draft, stage: "Saved", createdAt: Date.now() }, ...current]);
     }
     setTitle(""); setOrganisation(""); setSource(""); setDeadline(""); setError("");
   };
 
-  const updateStage = async (id: string, stage: Stage) => {
+  const updateStage = async (id: string, stage: PassportStage) => {
     if (accountMode) {
       const response = await fetch("/api/passport", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, stage }) });
       if (!response.ok) { setError("Could not update this application stage."); return; }
