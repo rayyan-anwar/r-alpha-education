@@ -115,3 +115,21 @@
 .course-card>p{font-size:11px;line-height:1.8;color:var(--muted);flex:1}
 .course-card-meta{padding:13px 0;margin:12px 0;border-top:1px solid var(--line)}
 @media(max-width:600px){.course-directory{grid-template-columns:1fr}.course-card{padding:21px}}
+
+/* Privacy, terms and account data controls */
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
+.footer-links a,.policy-page a,.auth-footnote a{font-size:11px;color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+.policy-page{max-width:920px;padding-top:70px;padding-bottom:110px}
+.policy-page>.page-hero-title{font:clamp(48px,8vw,82px)/.98 var(--serif);font-weight:400;letter-spacing:-.055em;margin:24px 0}
+.policy-review-note{margin:32px 0;padding:18px 20px;background:var(--pale);border-left:3px solid var(--moss);font-size:12px;line-height:1.8;color:var(--ink)}
+.policy-section{padding:24px 0;border-top:1px solid var(--line);max-width:760px}
+.policy-section h2{font:30px var(--serif);font-weight:400;margin:0 0 12px}
+.policy-section p{font-size:13px;line-height:1.9;color:var(--muted);margin:10px 0}
+.policy-footnote{font-size:10px;color:var(--muted);margin-top:36px}
+.data-rights-section{border-top:1px solid var(--line);margin-top:40px;padding-top:28px}
+.data-rights-section h2{font:34px var(--serif);font-weight:400;margin:12px 0}
+.data-request-history{border-top:1px solid var(--line);padding-top:18px;margin-top:24px}
+.data-request-history strong{font:20px var(--serif);font-weight:400}
+.data-request-history p{font-size:11px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line)}
+.auth-form select,.auth-form textarea{min-height:44px;padding:12px;border:1px solid var(--line);background:#fbfcf9;color:var(--ink);font:13px Arial,sans-serif}
+@media(max-width:600px){.policy-page{padding-top:48px;padding-bottom:70px}.policy-section h2{font-size:26px}.policy-section p{font-size:12px}}
