@@ -38,12 +38,18 @@ A record is publishable only when its official source, eligibility, publication 
 
 ## Before production
 
-- Create the dedicated Supabase project and confirm its region and billing tier.
-- Apply migrations and inspect RLS policies.
-- Configure Auth redirect URLs and allowed origins.
+- Dedicated Supabase project created in Mumbai on the free $0/month quote.
+- Initial schema, RLS policies and policy/index refinement migrations applied and verified.
+- Vercel public project URL and publishable key configured; Auth redirect URLs still need dashboard setup.
 - Configure hosting environment variables without exposing secrets.
 - Implement server-side authorization for every editorial write.
 - Add privacy policy, terms, consent and deletion/retention process.
 - Test anonymous, student, teacher, editor and admin access separately.
 - Test backup/restore, rate limits, audit trail and incident response.
 - Run dependency audit and browser/device accessibility checks.
+
+
+## Current deployment wiring
+The dedicated database reference is `sgpikbtpcbrdgfwscsxx`. The project is in `ap-south-1`. Vercel environment variables are configured for production, preview and development. No service-role key is exposed to the client.
+
+The Supabase security advisor returned no security lints after the initial schema was applied. Performance advisor warnings were reviewed; foreign-key indexes were added and editor management policies were split by action to avoid duplicate permissive SELECT policies. Re-run advisors after future schema changes.
