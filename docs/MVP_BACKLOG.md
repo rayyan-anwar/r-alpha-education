@@ -5,7 +5,7 @@
 - [x] Responsive homepage and shared navigation.
 - [x] Separate Learning, Exam Preparation, Opportunities and Scholarships pages.
 - [x] Product, verification, design and performance documentation.
-- [x] ESLint, TypeScript and production build checks in CI (rerun after latest changes).
+- [x] ESLint, TypeScript, dependency audit and production build checks in CI (latest run passed).
 - [x] R-Alpha design tokens, component rules and accessibility release checklist.
 - [ ] Keyboard, screen-reader and mobile browser QA on physical devices.
 
@@ -21,7 +21,8 @@
 - [x] Scholarship scheme table, RLS and manual draft/publish workflow.
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
 - [x] Opportunity Passport: local use for guests and account-backed cross-device sync for signed-in students.
-- [x] Daily India-time automatic expiry for published opportunities and scholarships.\n- [ ] Automated deadline reminders and verified opportunity change alerts.
+- [x] Daily India-time automatic expiry for published opportunities and scholarships.
+- [ ] Automated deadline reminders and verified opportunity change alerts.
 
 ## Phase 3: exam practice and planning
 - [x] Seven-day study roadmap with browser-local guest progress and account-backed progress sync.
@@ -52,11 +53,15 @@
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
 - [ ] Add full editorial editing, audit history and multi-editor review controls.
-- [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.\n- [x] Student self-service export/correction/deletion request submission and admin review queue.\n- [ ] Final legal approval, consent flows and published retention/deletion schedule.
+- [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
+- [x] Student self-service export/correction/deletion request submission and admin review queue.
+- [ ] Final legal approval, consent flows and published retention/deletion schedule.
 - [ ] Notifications with user controls.
 - [ ] Rate limiting, audit logs, backups and monitoring.
-- [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.\n- [x] Supabase security advisor: no warning or critical security findings at last scan.
-- [x] Production deployment is READY on the canonical Vercel domain; GitHub lint, typecheck, dependency audit and build workflow passed.\n- [ ] End-to-end sign-in, admin provisioning and production release checklist.
+- [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
+- [x] Supabase security advisor: no warning or critical security findings at last scan.
+- [x] Production deployment is READY on the canonical Vercel domain; latest code changes are being deployed after a successful GitHub quality workflow.
+- [ ] End-to-end sign-in, admin provisioning and production release checklist.
 
 ## Remaining external setup
 - Supabase project and schema are created. Vercel has the public Supabase URL, publishable key and canonical site URL configured.
