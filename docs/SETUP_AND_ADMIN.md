@@ -1,0 +1,63 @@
+# Supabase and first-admin setup
+
+## Project
+
+- Project: `r-alpha-education`
+- Region: `ap-south-1` (Mumbai)
+- Database: dedicated to R-Alpha Education; never share with CampusPulse.
+- Browser-safe API configuration is already stored in Vercel project environment variables.
+
+## One-time Auth URL configuration
+
+In the Supabase dashboard, open **Authentication → URL Configuration**:
+1. Set **Site URL** to `https://r-alpha-education.vercel.app`.
+2. Add `https://r-alpha-education.vercel.app/auth/callback` to the redirect URL allowlist.
+3. Add `http://localhost:3000/auth/callback` for local development.
+4. Save the changes.
+
+The app supports both PKCE `code` callbacks and token-hash callbacks. For custom email templates, preserve the callback route and include the `token_hash` and `type` parameters as described in the current Supabase SSR guide.
+
+## Create the first administrator
+
+New registrations receive the `student` role automatically. No public client can grant itself admin, editor or teacher permissions.
+
+After the project owner signs in once using the production site, open **Supabase → SQL Editor** and run the following statement, replacing the placeholder with the owner's exact verified email address:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin'
+from auth.users
+where lower(email) = lower('YOUR_VERIFIED_OWNER_EMAIL')
+on conflict (user_id, role) do nothing;
+```
+
+Confirm that exactly one row was inserted or already existed. Do not run this with an email address supplied by an untrusted visitor. Keep admin access limited to trusted maintainers.
+
+## Local development
+
+Copy `.env.example` to `.env.local` and fill in the project URL and publishable key from the Supabase project Connect dialog. Never use a service-role or secret key in a `NEXT_PUBLIC_` variable or browser code.
+
+Run:
+
+```bash
+npm install
+npm run dev
+```
+
+## Editorial workflow
+
+1. An editor creates an opportunity or exam notice as a draft.
+2. The editor opens the original official notice and checks the issuing authority, eligibility, dates and current status.
+3. The editor confirms the review checkbox and publishes.
+4. Public pages display only published records (and explicitly tentative opportunity records) with the original notice and verification timestamp.
+
+A source directory is not a live vacancy feed. Do not seed examples that could be mistaken for real opportunities. Review records again when the issuing authority updates or withdraws a notice.
+
+## Remaining release work
+
+- Configure and test Auth redirect URLs and email delivery.
+- Assign the first owner admin role.
+- Test sign-in, sign-out, account isolation and editorial access using separate test accounts.
+- Add full editing, expiry and correction history, search/filtering, rate limits, audit logging and monitoring.
+- Add privacy policy, terms, consent and retention/deletion controls.
+- Complete accessibility and real-device QA before calling this production-ready.
