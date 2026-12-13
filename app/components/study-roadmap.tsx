@@ -33,7 +33,7 @@ export function StudyRoadmap() {
     }).catch(() => undefined);
   }, []);
 
-  useEffect(() => { if (loaded && !accountSync) { try { window.localStorage.setItem(key, JSON.stringify(done)); } catch { /* Storage is optional. */ } } }, [done, loaded, accountSync]);
+  useEffect(() => { if (loaded) { try { window.localStorage.setItem(key, JSON.stringify(done)); } catch { /* Storage is optional. */ } } }, [done, loaded]);
 
   const toggle = (day: string) => {
     const completed = !done.includes(day);
