@@ -60,7 +60,7 @@
 - [ ] Rate limiting, audit logs, backups and monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
-- [x] Production deployment is READY on the canonical Vercel domain; latest code changes are being deployed after a successful GitHub quality workflow.
+- [x] Production deployment is READY on the canonical Vercel domain for source commit `d9d7e0092de420ed94d0bc6cb7cc13886c83e5ea`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
 - [ ] End-to-end sign-in, admin provisioning and production release checklist.
 
 ## Remaining external setup
