@@ -13,6 +13,7 @@ const links = [
 
 export function SiteHeader() {
   return (
+    <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="site-header">
       <Link className="wordmark" href="/" aria-label="R-Alpha Education home">
@@ -24,5 +25,6 @@ export function SiteHeader() {
       </nav>
       <Link className="header-action" href="/login">Sign in <span>↗</span></Link>
     </header>
+    </>
   );
 }
