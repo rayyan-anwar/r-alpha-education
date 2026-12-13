@@ -22,6 +22,8 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const auth = await signedInClient();
   if (!auth) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: withinLimit, error: rateLimitError } = await auth.supabase.rpc("consume_api_rate_limit", { p_bucket: "study_progress" });
+  if (rateLimitError || !withinLimit) return NextResponse.json({ error: "Too many requests. Please wait one minute and try again." }, { status: 429 });
   const body = await request.json().catch(() => null);
   const taskKey = typeof body?.task_key === "string" ? body.task_key : "";
   const completed = body?.completed;
