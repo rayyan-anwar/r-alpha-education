@@ -216,6 +216,14 @@ export default async function AdminPage({ searchParams }: Props) {
               ))}
             </section>
           )}
+          {isAdmin && (
+            <section className="admin-calendar-section">
+              <div className="section-intro compact"><div><span className="eyebrow">ADMIN AUDIT TRAIL</span><h2>Editorial <em>history.</em></h2></div><p>Recent changes to courses, opportunities, exam notices and scholarships.</p></div>
+              {(editorialLogs ?? []).length === 0 ? <div className="admin-empty">No editorial changes recorded yet.</div> : (editorialLogs ?? []).map((item) => (
+                <article className="admin-record" key={item.id}><div><span className="eyebrow">{item.action} · {item.table_name}</span><p>Record: {item.record_id}</p><small>{new Date(item.changed_at).toLocaleString("en-IN")} · {item.actor_id ?? "System"}</small></div></article>
+              ))}
+            </section>
+          )}
           <p className="roadmap-footnote">Publishing is an editorial attestation. Verify the original notice manually first. Do not publish guessed or unconfirmed dates as confirmed. The platform does not scrape or invent live vacancies.</p>
           <Link href="/dashboard" className="underlined-link">Return to student dashboard</Link>
         </div>
