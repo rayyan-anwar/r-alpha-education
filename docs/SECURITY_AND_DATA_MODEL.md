@@ -20,6 +20,7 @@ The first migration creates:
 - `exam_events`: sourced exam notices with confirmed/tentative status and verification metadata.
 - `study_progress`: private checklist progress.
 - `teacher_applications` and `teacher_profiles`: moderation before public teacher discovery.
+- `courses`: reviewed course catalogue with free/paid metadata and optional approved instructor association.
 
 Course delivery, payments, live classes and notifications are deliberately not in the initial schema. Add them only when their operating model, consent, licensing and support requirements are defined.
 
