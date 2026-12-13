@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: Props) {
               <button className="button button-dark" type="submit">Send secure sign-in link <span>↗</span></button>
             </form>
           )}
-          <form action={signInWithGoogle} className="auth-form"><button className="button button-light" type="submit">Continue with Google</button></form>
+          <form action={signInWithGoogle} className="auth-form"><button className="button button-dark" type="submit">Continue with Google</button></form>
           <p className="auth-footnote">New here? Enter your email and we will create a student account after verification. By continuing, you agree to use the platform responsibly.</p>
           <Link className="underlined-link" href="/">Back to home</Link>
         </section>
