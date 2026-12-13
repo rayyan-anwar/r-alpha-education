@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      notification_preferences: {
+        Row: { course_updates: boolean; deadline_reminders: boolean; email_enabled: boolean; in_app_enabled: boolean; updated_at: string; user_id: string; weekly_learning_summary: boolean }
+        Insert: { course_updates?: boolean; deadline_reminders?: boolean; email_enabled?: boolean; in_app_enabled?: boolean; updated_at?: string; user_id: string; weekly_learning_summary?: boolean }
+        Update: { course_updates?: boolean; deadline_reminders?: boolean; email_enabled?: boolean; in_app_enabled?: boolean; updated_at?: string; user_id?: string; weekly_learning_summary?: boolean }
+        Relationships: []
+      }
       course_enrollments: {
         Row: { course_id: string; enrolled_at: string; id: string; status: string; user_id: string }
         Insert: { course_id: string; enrolled_at?: string; id?: string; status?: string; user_id: string }
