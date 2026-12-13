@@ -58,3 +58,7 @@ The Supabase security advisor returned no security lints after the initial schem
 
 ## Latest database advisor review
 The Supabase security advisor reports no security lints. The performance advisor currently reports unused-index informational notices because the new project has no production rows or query workload yet. Keep the foreign-key and filter indexes until real query plans and traffic demonstrate that any are unnecessary; do not remove them based only on an empty database.
+
+
+## HTTP response hardening
+The Next.js application sends baseline browser headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, strict-origin referrer policy, a restrictive permissions policy for camera/microphone/location, and HSTS for HTTPS production traffic. This is baseline hardening, not a substitute for a reviewed Content Security Policy or penetration test.
