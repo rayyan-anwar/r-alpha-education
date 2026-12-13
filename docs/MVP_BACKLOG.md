@@ -32,8 +32,8 @@
 - [x] Exam notice data model with confirmed/tentative/notice-only states and official source metadata.
 - [x] Basic editor workflow to draft and publish manually verified exam notices.
 - [x] Public calendar renders only published exam notices and their source links.
-- [ ] Larger topic-wise question bank with reviewed provenance.
-- [x] Timed 10-minute mixed starter mock with automatic timeout and answer explanations.\n- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
+- [ ] Expand beyond the original 20-question mixed set into exam-specific topic banks with reviewed provenance.
+- [x] Timed 15-minute, 20-question mixed starter mock with automatic timeout and answer explanations.\n- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
 - [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.\n- [ ] Detailed learning analytics and topic-level performance trends.
 - [ ] Content licensing and provenance checks.
 
@@ -45,7 +45,7 @@
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
-- [ ] Finish Auth redirect/email configuration and test real sign-in end to end.
+- [ ] Finish Auth redirect/email configuration, add Google OAuth credentials, and test real sign-in end to end.
 - [x] Private saved-course list and student dashboard entry.\n- [ ] Course catalogue, recorded lessons, live class integration and enrollment.
 
 ## Phase 5: administration and production readiness
