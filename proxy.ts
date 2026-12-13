@@ -4,7 +4,8 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const protectedRoute = request.nextUrl.pathname.startsWith("/dashboard") || request.nextUrl.pathname.startsWith("/admin");
+  const path = request.nextUrl.pathname;
+  const protectedRoute = path.startsWith("/dashboard") || path.startsWith("/admin") || path.startsWith("/account") || path.startsWith("/teach/apply");
 
   if (!url || !key) {
     if (protectedRoute) {
@@ -42,5 +43,16 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/dashboard/:path*",
+    "/admin/:path*",
+    "/account/:path*",
+    "/teach/:path*",
+    "/passport/:path*",
+    "/roadmap/:path*",
+    "/login",
+    "/auth/:path*",
+    "/api/passport",
+    "/api/progress",
+  ],
 };
