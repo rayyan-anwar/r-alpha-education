@@ -42,6 +42,7 @@ export default async function AdminPage({ searchParams }: Props) {
               <label>Official notice URL<input name="noticeUrl" type="url" required placeholder="https://..." /></label>
               <label>Publication date<input name="publicationDate" type="date" /></label>
               <label>Application deadline<input name="deadline" type="date" /></label>
+              <label>Location or state <span className="optional">(optional)</span><input name="location" maxLength={120} placeholder="e.g. All India / Uttar Pradesh" /></label>
               <label>Short summary<textarea name="summary" required maxLength={1200} /></label>
               <label>Eligibility<textarea name="eligibility" required maxLength={1200} /></label>
             </div>
