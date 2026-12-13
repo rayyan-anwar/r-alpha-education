@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const links = [
   ["Learning", "/learn"],
+  ["Courses", "/courses"],
   ["Teachers", "/teachers"],
   ["Exam prep", "/exams"],
   ["Practice", "/practice"],
