@@ -18,6 +18,10 @@ In the Supabase dashboard, open **Authentication → URL Configuration**:
 
 The app supports both PKCE `code` callbacks and token-hash callbacks. For custom email templates, preserve the callback route and include the `token_hash` and `type` parameters as described in the current Supabase SSR guide.
 
+## Optional Google sign-in provider
+
+The login page includes a Google sign-in option. To activate it, configure the Google OAuth client ID and client secret in Supabase Authentication → Sign In / Providers → Google, then add the Supabase callback URL shown in that provider panel to the Google Cloud OAuth client. Do not put the client secret in Vercel `NEXT_PUBLIC_` variables. Google sign-in remains unavailable until these provider credentials and redirect settings are saved.
+
 ## Create the first administrator
 
 New registrations receive the `student` role automatically. No public client can grant itself admin, editor or teacher permissions.
@@ -56,7 +60,7 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 
 ## Remaining release work
 
-- Configure and test Auth redirect URLs and email delivery.
+- Configure and test Auth redirect URLs and email delivery.\n- Add Google OAuth client credentials in Supabase if Google sign-in is required; the login action and button are already implemented.
 - Assign the first owner admin role.
 - Test sign-in, sign-out, account isolation and editorial access using separate test accounts.
 - Add full editing, expiry and correction history, search/filtering, rate limits, audit logging and monitoring.
