@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 
 type Stage = "Saved" | "Preparing" | "Applied" | "Exam" | "Interview" | "Result" | "Closed";
 type Entry = { id: string; title: string; organisation: string; source: string; deadline: string; stage: Stage; createdAt: number };
+type Props = { initialEntries?: Entry[] };
 const stages: Stage[] = ["Saved", "Preparing", "Applied", "Exam", "Interview", "Result", "Closed"];
 const storageKey = "ralpha-education-opportunity-passport-v1";
 
-export function PassportWorkspace() {
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const [ready, setReady] = useState(false);
+export function PassportWorkspace({ initialEntries }: Props) {
+  const accountMode = initialEntries !== undefined;
+  const [entries, setEntries] = useState<Entry[]>(initialEntries ?? []);
+  const [ready, setReady] = useState(accountMode);
   const [filter, setFilter] = useState<Stage | "All">("All");
   const [title, setTitle] = useState("");
   const [organisation, setOrganisation] = useState("");
@@ -18,6 +20,11 @@ export function PassportWorkspace() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (accountMode) {
+      setEntries(initialEntries ?? []);
+      setReady(true);
+      return;
+    }
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
@@ -28,31 +35,54 @@ export function PassportWorkspace() {
       setError("Saved browser data could not be read. You can still use this page in this session.");
     }
     setReady(true);
-  }, []);
+  }, [accountMode, initialEntries]);
 
   useEffect(() => {
-    if (ready) {
+    if (ready && !accountMode) {
       try { window.localStorage.setItem(storageKey, JSON.stringify(entries)); }
       catch { setError("Your browser could not save changes. Check available storage."); }
     }
-  }, [entries, ready]);
+  }, [entries, ready, accountMode]);
 
-  const visible = useMemo(() => entries.filter((entry) => filter === "All" || entry.stage === filter).sort((a, b) => a.createdAt - b.createdAt), [entries, filter]);
-  const addEntry = (event: React.FormEvent<HTMLFormElement>) => {
+  const visible = useMemo(() => entries.filter((entry) => filter === "All" || entry.stage === filter).sort((a, b) => b.createdAt - a.createdAt), [entries, filter]);
+
+  const addEntry = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!title.trim() || !organisation.trim()) return;
     if (source.trim()) {
       try { const url = new URL(source); if (!["http:", "https:"].includes(url.protocol)) throw new Error(); }
       catch { setError("Enter a valid http or https source link, or leave it blank."); return; }
     }
-    setEntries((current) => [{ id: crypto.randomUUID(), title: title.trim(), organisation: organisation.trim(), source: source.trim(), deadline, stage: "Saved", createdAt: Date.now() }, ...current]);
+    const draft = { title: title.trim(), organisation: organisation.trim(), source: source.trim(), deadline };
+    if (accountMode) {
+      const response = await fetch("/api/passport", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+      const result = await response.json();
+      if (!response.ok) { setError(result.error ?? "Could not save this entry."); return; }
+      setEntries((current) => [result.entry as Entry, ...current]);
+    } else {
+      setEntries((current) => [{ id: crypto.randomUUID(), ...draft, stage: "Saved", createdAt: Date.now() }, ...current]);
+    }
     setTitle(""); setOrganisation(""); setSource(""); setDeadline(""); setError("");
   };
-  const updateStage = (id: string, stage: Stage) => setEntries((current) => current.map((entry) => entry.id === id ? { ...entry, stage } : entry));
-  const removeEntry = (id: string) => setEntries((current) => current.filter((entry) => entry.id !== id));
+
+  const updateStage = async (id: string, stage: Stage) => {
+    if (accountMode) {
+      const response = await fetch("/api/passport", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, stage }) });
+      if (!response.ok) { setError("Could not update this application stage."); return; }
+    }
+    setEntries((current) => current.map((entry) => entry.id === id ? { ...entry, stage } : entry));
+  };
+
+  const removeEntry = async (id: string) => {
+    if (accountMode) {
+      const response = await fetch(`/api/passport?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!response.ok) { setError("Could not remove this entry."); return; }
+    }
+    setEntries((current) => current.filter((entry) => entry.id !== id));
+  };
 
   return <div className="workspace">
-    <div className="workspace-notice"><strong>Private to this browser</strong><span>This first release saves entries on this device only. It does not sync to an account or send reminders.</span></div>
+    <div className="workspace-notice"><strong>{accountMode ? "Synced to your account" : "Private to this browser"}</strong><span>{accountMode ? "Your entries are stored securely in your student account and available when you sign in on another device." : "Sign in to sync entries across devices. Until then, this first release saves entries on this device only."}</span></div>
     <div className="workspace-stats"><div><span>TRACKED</span><strong>{entries.length}</strong></div><div><span>IN PROGRESS</span><strong>{entries.filter((entry) => !["Closed", "Result"].includes(entry.stage)).length}</strong></div><div><span>APPLIED</span><strong>{entries.filter((entry) => ["Applied", "Exam", "Interview", "Result"].includes(entry.stage)).length}</strong></div></div>
     <form className="passport-form" onSubmit={addEntry}>
       <div className="form-heading"><span className="eyebrow">ADD TO YOUR PASSPORT</span><h2>Keep the next step<br /><em>within reach.</em></h2></div>
