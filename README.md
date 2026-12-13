@@ -40,7 +40,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ### Important scope limits
 - The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
-- Practice currently contains an original eight-question mixed aptitude starter set, not official exam papers or a complete syllabus.
+- Practice contains an original 24-question timed mixed aptitude starter mock, not official exam papers or a complete exam-specific syllabus.
 - The editorial dashboard supports initial create-and-publish workflows; full editing, correction history, expiry automation, advanced eligibility filters and audit history remain pending.
 - Email sign-in must be tested after configuring Supabase Auth redirect URLs. The first owner admin role must be granted once through the documented SQL procedure.
 - This is not yet a production-ready learning management system. Recorded/live lesson delivery, in-app enrolment and payments, notifications, legal controls, monitoring and recovery testing remain future work.
