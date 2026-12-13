@@ -85,3 +85,11 @@
 .opportunity-filters button{height:42px;padding:0 15px;background:var(--forest);color:#fff;border:0;font-size:10px;cursor:pointer}
 .opportunity-filters>a{font-size:10px;color:var(--muted);text-decoration:underline;white-space:nowrap}
 @media(max-width:700px){.opportunity-filters{grid-template-columns:1fr 1fr}.opportunity-filters label:first-child{grid-column:1/-1}.opportunity-filters button{grid-column:1/-1}}
+
+
+/* Keyboard and reduced-motion accessibility */
+.skip-link{position:fixed;left:16px;top:8px;z-index:1000;padding:12px 16px;background:var(--forest);color:#fff;transform:translateY(-160%);transition:transform .15s}
+.skip-link:focus{transform:translateY(0);outline:2px solid #fff;outline-offset:2px}
+:where(button,input,select,textarea,[role="button"],summary):focus-visible{outline:2px solid #54733f;outline-offset:3px}
+.main-nav a{padding-block:8px}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
