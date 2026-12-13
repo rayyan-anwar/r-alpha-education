@@ -84,3 +84,62 @@ export async function publishOpportunity(formData: FormData) {
   revalidatePath("/opportunities");
   redirect("/admin?published=1");
 }
+
+export async function createExamDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const sourceName = required(formData, "examSourceName");
+  const sourceUrl = required(formData, "examSourceUrl");
+  const title = required(formData, "examTitle");
+  const examName = required(formData, "examName");
+  const eventType = required(formData, "eventType");
+  const noticeUrl = required(formData, "examNoticeUrl");
+  const eventDate = required(formData, "eventDate") || null;
+  const dateStatus = required(formData, "dateStatus");
+  const publicationDate = required(formData, "examPublicationDate") || null;
+
+  if (!sourceName || !httpsUrl(sourceUrl) || !title || !examName || !eventType || !httpsUrl(noticeUrl) ||
+      !["confirmed", "tentative", "notice_only"].includes(dateStatus) ||
+      (dateStatus !== "notice_only" && !eventDate)) {
+    redirect("/admin?error=exam-details");
+  }
+
+  const { data: source, error: sourceError } = await supabase
+    .from("sources")
+    .insert({ name: sourceName, url: sourceUrl, authority_type: "official" })
+    .select("id")
+    .single();
+  if (sourceError || !source) redirect("/admin?error=exam-source");
+
+  const { error } = await supabase.from("exam_events").insert({
+    source_id: source.id,
+    title,
+    exam_name: examName,
+    event_type: eventType,
+    event_date: eventDate,
+    date_status: dateStatus,
+    official_notice_url: noticeUrl,
+    publication_date: publicationDate,
+    status: "draft",
+  });
+  if (error) redirect("/admin?error=exam-save");
+  revalidatePath("/admin");
+  redirect("/admin?exam-saved=1");
+}
+
+export async function publishExamEvent(formData: FormData) {
+  const { supabase, userId } = await requireEditor();
+  const id = required(formData, "examId");
+  if (!id || required(formData, "examConfirmed") !== "yes") redirect("/admin?error=exam-review");
+
+  const { error } = await supabase.from("exam_events").update({
+    status: "published",
+    verified_at: new Date().toISOString(),
+    reviewed_by: userId,
+    reviewed_at: new Date().toISOString(),
+  }).eq("id", id).eq("status", "draft");
+
+  if (error) redirect("/admin?error=exam-publish");
+  revalidatePath("/admin");
+  revalidatePath("/calendar");
+  redirect("/admin?exam-published=1");
+}
