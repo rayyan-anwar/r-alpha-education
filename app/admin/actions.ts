@@ -311,3 +311,59 @@ export async function reviewDataRequest(formData: FormData) {
   revalidatePath("/account");
   redirect("/admin?data-request-reviewed=1");
 }
+
+
+export async function createCourseSection(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const courseId = required(formData, "courseId");
+  const title = required(formData, "sectionTitle");
+  const description = required(formData, "sectionDescription").slice(0, 800);
+  const position = Number(formData.get("sectionPosition") ?? 0);
+  if (!/^[0-9a-f-]{36}$/i.test(courseId) || !title || title.length > 180 ||
+      !Number.isInteger(position) || position < 0 || position > 500) redirect("/admin?error=section");
+  const { data: course } = await supabase.from("courses").select("id").eq("id", courseId).maybeSingle();
+  if (!course) redirect("/admin?error=section-course");
+  const { error } = await supabase.from("course_sections").insert({
+    course_id: courseId, title, description, position,
+  });
+  if (error) redirect("/admin?error=section-save");
+  revalidatePath("/admin");
+  revalidatePath("/courses/" + courseId);
+  redirect("/admin?section-saved=1");
+}
+
+export async function createCourseLesson(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const sectionId = required(formData, "sectionId");
+  const title = required(formData, "lessonTitle");
+  const lessonType = required(formData, "lessonType");
+  const bodyMarkdown = required(formData, "lessonBody").slice(0, 12000);
+  const contentUrl = required(formData, "lessonUrl") || null;
+  const duration = Number(formData.get("lessonDuration") ?? 0);
+  const position = Number(formData.get("lessonPosition") ?? 0);
+  const preview = required(formData, "lessonPreview") === "yes";
+  const publish = required(formData, "lessonPublish") === "yes";
+  const reviewed = required(formData, "lessonReviewed") === "yes";
+  let validUrl = contentUrl === null;
+  if (contentUrl) {
+    try { validUrl = new URL(contentUrl).protocol === "https:"; } catch { validUrl = false; }
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(sectionId) || !title || title.length > 180 ||
+      !["text", "video", "external"].includes(lessonType) ||
+      !Number.isInteger(duration) || duration < 0 || duration > 600 ||
+      !Number.isInteger(position) || position < 0 || position > 1000 ||
+      !validUrl || ((lessonType === "video" || lessonType === "external") && !contentUrl) ||
+      (publish && !reviewed) || (!bodyMarkdown && !contentUrl)) {
+    redirect("/admin?error=lesson");
+  }
+  const { data: section } = await supabase.from("course_sections").select("course_id").eq("id", sectionId).maybeSingle();
+  if (!section) redirect("/admin?error=lesson-section");
+  const { error } = await supabase.from("course_lessons").insert({
+    section_id: sectionId, title, lesson_type: lessonType, body_markdown: bodyMarkdown,
+    content_url: contentUrl, duration_minutes: duration, position, is_preview: preview, published: publish,
+  });
+  if (error) redirect("/admin?error=lesson-save");
+  revalidatePath("/admin");
+  revalidatePath("/courses/" + section.course_id);
+  redirect("/admin?lesson-saved=1");
+}
