@@ -11,7 +11,7 @@ A free-first student learning and career platform. The product joins education w
 
 ## Functional areas
 ### Learning
-Course discovery, teacher profiles, live classes, recorded lessons, subject organization, learner progress and optional paid tutoring. Teacher self-registration requires moderation before public listing.
+Course discovery, approved teacher profiles, live classes, recorded lessons, subject organization, learner progress and optional paid tutoring. The current release has a searchable reviewed course catalogue, external enrolment destinations and teacher moderation; in-app live delivery, recorded lesson hosting and payments remain pending.
 
 ### Exam preparation
 Initial exam families: UPSC, SSC, Banking, Railway, Defence, State PSC and Teaching. Planned tools: syllabus tracker, study planner, daily quiz, topic question bank, mock tests, revision reminders and performance analytics. Start with free daily practice; advanced series may be optional paid products.
@@ -44,5 +44,5 @@ Core discovery, basic learning information, eligibility summaries, daily current
 ## Non-functional requirements
 Mobile-first, accessible contrast and keyboard navigation, responsive layouts, lightweight assets, secure authentication, privacy-conscious student data handling, auditable editorial changes and reliable backup/monitoring.
 
-## Not implemented in the initial frontend
-Authentication, database, admin CMS, live streaming, payments, push/email/WhatsApp notifications, AI assistant, live vacancy ingestion and verified active listings. These require separate implementation, security review and operational setup.
+## Remaining product work
+Live streaming, recorded lesson hosting, in-app enrolment and payments, push/email/WhatsApp notifications, AI assistant, live vacancy ingestion, automated expiry and correction history, current-affairs publishing, advanced exam mock tests, legal/privacy controls, monitoring and production QA remain pending. These require separate implementation, security review and operational setup.
