@@ -98,7 +98,9 @@ export function PracticeWorkspace() {
   }, [hasStarted, submitted]);
 
   useEffect(() => {
-    if (hasStarted && timeLeft === 0 && !submitted) void finish();
+    if (!hasStarted || timeLeft !== 0 || submitted) return;
+    const timeout = window.setTimeout(() => void finish(), 0);
+    return () => window.clearTimeout(timeout);
   }, [finish, hasStarted, submitted, timeLeft]);
 
   const choose = (index: number, option: number) => {
