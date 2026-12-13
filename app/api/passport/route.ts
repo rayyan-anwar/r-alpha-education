@@ -46,6 +46,8 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const auth = await signedInClient();
   if (!auth) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: withinLimit, error: rateLimitError } = await auth.supabase.rpc("consume_api_rate_limit", { p_bucket: "passport" });
+  if (rateLimitError || !withinLimit) return NextResponse.json({ error: "Too many requests. Please wait one minute and try again." }, { status: 429 });
   const body = await request.json().catch(() => null);
   const title = typeof body?.title === "string" ? body.title.trim().slice(0, 120) : "";
   const organisation = typeof body?.organisation === "string" ? body.organisation.trim().slice(0, 120) : "";
@@ -77,6 +79,8 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const auth = await signedInClient();
   if (!auth) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: withinLimit, error: rateLimitError } = await auth.supabase.rpc("consume_api_rate_limit", { p_bucket: "passport" });
+  if (rateLimitError || !withinLimit) return NextResponse.json({ error: "Too many requests. Please wait one minute and try again." }, { status: 429 });
   const body = await request.json().catch(() => null);
   const id = typeof body?.id === "string" ? body.id : "";
   const stage = typeof body?.stage === "string" ? toDbStage[body.stage] : "";
@@ -91,6 +95,8 @@ export async function PATCH(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const auth = await signedInClient();
   if (!auth) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: withinLimit, error: rateLimitError } = await auth.supabase.rpc("consume_api_rate_limit", { p_bucket: "passport" });
+  if (rateLimitError || !withinLimit) return NextResponse.json({ error: "Too many requests. Please wait one minute and try again." }, { status: 429 });
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Entry ID is required." }, { status: 400 });
   const { error } = await auth.supabase.from("opportunity_applications").delete().eq("id", id).eq("user_id", auth.userId);
