@@ -29,7 +29,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   if (status) listingQuery = listingQuery.eq("status", status);
   const { data: listings } = await listingQuery.order("deadline", { ascending: true }).limit(100);
 
-  return <><SiteHeader /><main>
+  return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">03 / JOBS & CAREERS</span><h1>Find the opening.<br /><em>Check the facts.</em></h1><p className="page-lead">Explore reviewed opportunities and official recruitment sources. Always read the original notification before applying.</p></section>
     <section className="content-section page-wrap">
       <div className="section-intro compact"><div><span className="eyebrow">REVIEWED OPPORTUNITIES</span><h2>Current <em>listings.</em></h2></div><p>Only records manually reviewed by an editor appear here. A listing is not a substitute for the issuing authority’s original notice.</p></div>
