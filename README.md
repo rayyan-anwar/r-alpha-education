@@ -52,7 +52,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Server-rendered public pages and lightweight client-side workspaces.
 
 ## Local development
-- Node.js 20 or later.
+- Node.js 22.x.
 - Copy `.env.example` to `.env.local` and provide the R-Alpha Education Supabase project URL and publishable key.
 - Run `npm install`, then `npm run dev`.
 - Quality commands: `npm run lint`, `npm run typecheck`, `npm run build`.
