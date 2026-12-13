@@ -33,12 +33,12 @@
 - [x] Basic editor workflow to draft and publish manually verified exam notices.
 - [x] Public calendar renders only published exam notices and their source links.
 - [ ] Larger topic-wise question bank with reviewed provenance.
-- [ ] Timed mock test engine with sections and negative-marking configuration where applicable.
-- [ ] Server-side quiz results and detailed learning analytics.
+- [x] Timed 10-minute mixed starter mock with automatic timeout and answer explanations.\n- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
+- [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.\n- [ ] Detailed learning analytics and topic-level performance trends.
 - [ ] Content licensing and provenance checks.
 
 ## Phase 4: accounts and learning
-- [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.
+- [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.\n- [x] Private saved-course list with per-user RLS and dashboard access.
 - [x] Free/paid course labels, INR pricing metadata and optional approved teacher assignment.
 - [ ] Recorded lesson hosting, live class scheduling, enrollment tracking and payment processing.
 - [x] Email magic-link authentication foundation using Supabase SSR.
