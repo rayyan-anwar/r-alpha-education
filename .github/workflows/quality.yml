@@ -22,6 +22,8 @@ jobs:
         run: |
           npm audit --json > npm-audit.json || true
           node -e "const a=require('./npm-audit.json'); const rows=Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})})); console.log(JSON.stringify(rows,null,2));"
+      - name: Block high-severity dependency advisories
+        run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
       - name: Type check
