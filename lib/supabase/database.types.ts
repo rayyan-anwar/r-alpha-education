@@ -605,6 +605,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_api_rate_limit: { Args: { p_bucket: string }; Returns: boolean }
       admin_review_teacher_application: {
         Args: { application_id: string; decision: string }
         Returns: boolean
