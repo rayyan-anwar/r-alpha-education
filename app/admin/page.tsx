@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -17,13 +17,13 @@ export default async function AdminPage({ searchParams }: Props) {
   const isAdmin = (roles ?? []).some((item) => item.role === "admin");
   if (!(roles ?? []).some((item) => item.role === "admin" || item.role === "editor")) redirect("/dashboard");
 
-  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }, { data: scholarshipDrafts }, { data: courseDrafts }, { data: approvedTeachers }] = await Promise.all([
+  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }, { data: scholarshipDrafts }, { data: courseDrafts }, { data: approvedTeachers }, { data: dataRequests }] = await Promise.all([
     supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
     supabase.from("scholarships").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("courses").select("id,title,description,subject,level,delivery_mode,access_type,price_inr,enrollment_url").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
-    supabase.from("teacher_profiles").select("user_id,display_name,subjects").eq("approved", true).order("display_name", { ascending: true }).limit(100),
+    supabase.from("teacher_profiles").select("user_id,display_name,subjects").eq("approved", true).order("display_name", { ascending: true }).limit(100),\n    isAdmin ? supabase.from("user_data_requests").select("id,user_id,request_type,details,status,created_at").in("status", ["pending", "in_progress"]).order("created_at", { ascending: true }).limit(100) : Promise.resolve({ data: [] }),
   ]);
 
   return (
@@ -34,7 +34,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <span className="eyebrow">EDITORIAL CONTROL ROOM</span>
           <h1 className="page-hero-title">Publish with <em>proof.</em></h1>
           <p className="page-lead">Create sourced drafts, verify the issuing authority and original notice, then publish only after a human review.</p>
-          {["saved","published","exam-saved","exam-published"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
+          {["saved","published","exam-saved","exam-published","data-request-reviewed"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
           {params.error && <p className="auth-error" role="alert">The action could not be completed. Check the required details, official URLs and your editor permissions.</p>}
 
           <form action={createOpportunityDraft} className="admin-form">
@@ -160,6 +160,27 @@ export default async function AdminPage({ searchParams }: Props) {
                 <article className="admin-record" key={item.id}>
                   <div><span className="eyebrow">PENDING APPLICATION</span><h3>{item.display_name}</h3><p>Subject: {item.subject}</p><p>{item.experience_summary}</p>{item.credentials_url && <Link className="underlined-link" href={item.credentials_url} target="_blank" rel="noreferrer">Review credentials ↗</Link>}</div>
                   <form action={reviewTeacherApplication}><input type="hidden" name="applicationId" value={item.id} /><button name="decision" value="approved" type="submit">Approve profile</button><button name="decision" value="rejected" type="submit">Reject application</button></form>
+                </article>
+              ))}
+            </section>
+          )}
+
+          {isAdmin && (
+            <section className="admin-calendar-section">
+              <div className="section-intro compact">
+                <div><span className="eyebrow">ACCOUNT PRIVACY</span><h2>Student data <em>requests.</em></h2></div>
+                <p>Handle export, correction and deletion requests. Marking a request complete records the review outcome; it does not automatically erase an account.</p>
+              </div>
+              {(dataRequests ?? []).length === 0 ? <div className="admin-empty">No open student data requests.</div> : (dataRequests ?? []).map((item) => (
+                <article className="admin-record" key={item.id}>
+                  <div><span className="eyebrow">{item.status.replace("_"," ")} · {item.request_type}</span><h3>{item.request_type === "deletion" ? "Account deletion request" : item.request_type === "export" ? "Data export request" : "Data correction request"}</h3><p>Account reference: {item.user_id}</p><p>{item.details || "No additional details."}</p><p>Submitted: {new Date(item.created_at).toLocaleDateString("en-IN")}</p></div>
+                  <form action={reviewDataRequest}>
+                    <input type="hidden" name="requestId" value={item.id} />
+                    <label>Resolution note<input name="resolutionNote" maxLength={1000} placeholder="Internal handling note" /></label>
+                    <button name="requestStatus" value="in_progress" type="submit">Mark in progress</button>
+                    <button name="requestStatus" value="completed" type="submit">Mark completed</button>
+                    <button name="requestStatus" value="rejected" type="submit">Reject request</button>
+                  </form>
                 </article>
               ))}
             </section>
