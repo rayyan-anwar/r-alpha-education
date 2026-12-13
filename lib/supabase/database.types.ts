@@ -493,7 +493,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_review_teacher_application: {
+        Args: { application_id: string; decision: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
