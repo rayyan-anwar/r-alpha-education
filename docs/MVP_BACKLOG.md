@@ -16,7 +16,8 @@
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [ ] Full editorial CRUD, expiry and correction history.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
-- [x] Advanced filters: qualification, age, state/location and eligible category.\n- [ ] Structured deadline range and state-specific taxonomy refinements.
+- [x] Advanced filters: qualification, age, state/location and eligible category.
+- [ ] Structured deadline range and state-specific taxonomy refinements.
 - [x] Official source URL, eligibility, publication/deadline fields, status and verification timestamp.
 - [x] Scholarship scheme table, RLS and manual draft/publish workflow.
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
