@@ -15,7 +15,7 @@ export default async function TeacherApplyPage({ searchParams }: Props) {
   const userId = String(claims.claims.sub);
   const { data: existing } = await supabase.from("teacher_applications").select("status,submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }).limit(1).maybeSingle();
 
-  return <><SiteHeader /><main className="page-wrap auth-page">
+  return <><SiteHeader /><main id="main-content" className="page-wrap auth-page">
     <section className="auth-card">
       <span className="eyebrow">TEACH WITH R-ALPHA</span>
       <h1>Share what<br /><em>you know.</em></h1>
