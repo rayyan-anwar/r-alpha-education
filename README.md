@@ -18,7 +18,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Responsive editorial-style homepage and shared navigation.
 - Learning, Exam Preparation, Practice, Official Exam Calendar, Opportunities and Scholarships pages.
 - Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS, Employment News, National Career Service, National Scholarship Portal and Apprenticeship India.
-- Public opportunity listings read from the database only when manually reviewed and published.
+- Public opportunity and scholarship listings read only manually reviewed, published database records.
 - Public exam calendar reads published notices only and distinguishes confirmed, tentative and notice-only dates.
 - Empty states explicitly say when no verified records are available.
 
@@ -32,7 +32,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ### Editorial experience
 - Role-checked admin/editor dashboard.
-- Create opportunity and exam notice drafts with official authority and notice URLs.
+- Create opportunity, scholarship and exam notice drafts with official authority and notice URLs.
 - Manual review attestation before publishing.
 - Admin-only teacher application approval/rejection.
 - Initial RLS-protected database schema, indexes and private authorization helpers.
