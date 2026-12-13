@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -16,9 +16,9 @@ export default async function AdminPage({ searchParams }: Props) {
   const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
   if (!(roles ?? []).some((item) => item.role === "admin" || item.role === "editor")) redirect("/dashboard");
 
-  const [{ data: drafts }, { data: examDrafts }] = await Promise.all([
+  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }] = await Promise.all([
     supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
-    supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
+    supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),\n    supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
   ]);
 
   return (
@@ -85,6 +85,18 @@ export default async function AdminPage({ searchParams }: Props) {
               <article className="admin-record" key={item.id}>
                 <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.exam_name} · {item.event_type} · {item.date_status.replace("_"," ")}</p><p>Event date: {item.event_date ?? "Not stated"} · Notice date: {item.publication_date ?? "Not stated"}</p><Link className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Open official notice ↗</Link></div>
                 <form action={publishExamEvent}><input type="hidden" name="examId" value={item.id} /><label><input type="checkbox" name="examConfirmed" value="yes" required /> I verified this notice</label><button type="submit">Publish after review</button></form>
+              </article>
+            ))}
+          </section>
+          <section className="admin-calendar-section">
+            <div className="section-intro compact">
+              <div><span className="eyebrow">TEACHER VERIFICATION</span><h2>Applicants <em>to review.</em></h2></div>
+              <p>Only an administrator can approve teacher profiles. Check qualifications and references before deciding.</p>
+            </div>
+            {(teacherApplications ?? []).length === 0 ? <div className="admin-empty">No teacher applications awaiting review.</div> : (teacherApplications ?? []).map((item) => (
+              <article className="admin-record" key={item.id}>
+                <div><span className="eyebrow">PENDING APPLICATION</span><h3>{item.display_name}</h3><p>Subject: {item.subject}</p><p>{item.experience_summary}</p>{item.credentials_url && <Link className="underlined-link" href={item.credentials_url} target="_blank" rel="noreferrer">Review credentials ↗</Link>}</div>
+                <form action={reviewTeacherApplication}><input type="hidden" name="applicationId" value={item.id} /><button name="decision" value="approved" type="submit">Approve profile</button><button name="decision" value="rejected" type="submit">Reject application</button></form>
               </article>
             ))}
           </section>
