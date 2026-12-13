@@ -2,7 +2,7 @@
 
 **Learn. Prepare. Apply. Grow.**
 
-R-Alpha Education is a free-first student learning and career information platform.
+R-Alpha Education is a free-first student learning and career information platform for India.
 
 ## Product principles
 - Core discovery and essential student information remain free.
@@ -13,39 +13,54 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Build for low-bandwidth access, mobile usability and accessibility.
 
 ## Current implementation
-- Responsive homepage and separate Learning, Exam Preparation, Practice, Official Exam Calendar, Opportunities, Scholarships, Passport and Roadmap pages.
-- Opportunity Passport: browser-local opportunity capture, source URL, deadline, stage tracking, filtering and removal.
-- Study Roadmap: seven-step weekly checklist with browser-local progress.
-- Practice: original eight-question mixed aptitude starter set with answer feedback and explanations, plus a general topic checklist.
-- Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS and scholarship/career portals.
 
-These are single-device frontend features. They do not provide student accounts, secure cross-device sync, a verified live vacancy database, an official exam-date feed, teacher enrolment or an admin publishing workflow. Practice questions are original starter material, not official exam papers or a complete syllabus.
+### Public experience
+- Responsive editorial-style homepage and shared navigation.
+- Learning, Exam Preparation, Practice, Official Exam Calendar, Opportunities and Scholarships pages.
+- Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS, Employment News, National Career Service, National Scholarship Portal and Apprenticeship India.
+- Public opportunity listings read from the database only when manually reviewed and published.
+- Public exam calendar reads published notices only and distinguishes confirmed, tentative and notice-only dates.
+- Empty states explicitly say when no verified records are available.
 
-## Product roadmap
-1. Public foundation and verification standards.
-2. Verified opportunity catalogue, search, filters and editorial review.
-3. Reviewed question bank, syllabus tracking, timed mock tests and results.
-4. Student/teacher accounts, moderated profiles, course delivery and progress.
-5. Role-based administration, notifications, privacy controls, audit logs, backups, monitoring and security review.
+### Student experience
+- Email magic-link authentication foundation using Supabase SSR.
+- Protected student dashboard, private profile editing and sign-out.
+- Student role is assigned automatically on registration. Elevated roles cannot be granted from the browser.
+- Opportunity Passport saves to the student's account and syncs across devices when signed in; guests use browser-local storage.
+- Seven-day Study Roadmap syncs to the account when signed in; guests use browser-local storage.
+- Teacher application form with admin-only moderation before a public teacher profile is created.
 
-## Trust and verification
-A source directory is not a list of active vacancies. Each published opportunity record must include the official source URL, publication date, deadline, eligibility summary, status, verification timestamp and editor review state. Expired or corrected listings must be marked accordingly. Content must be original, licensed or otherwise permitted for use.
+### Editorial experience
+- Role-checked admin/editor dashboard.
+- Create opportunity and exam notice drafts with official authority and notice URLs.
+- Manual review attestation before publishing.
+- Admin-only teacher application approval/rejection.
+- Initial RLS-protected database schema, indexes and private authorization helpers.
 
-## Official source directory
-- UPSC: https://www.upsc.gov.in/
-- SSC: https://ssc.gov.in/
-- Railway Recruitment Boards: https://www.rrbcdg.gov.in/
-- IBPS: https://www.ibps.in/
-- Employment News: https://employmentnews.gov.in/
-- National Career Service: https://www.ncs.gov.in/
-- National Scholarship Portal: https://scholarships.gov.in/
-- Apprenticeship India: https://www.apprenticeshipindia.gov.in/
+### Important scope limits
+- The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
+- Practice currently contains an original eight-question mixed aptitude starter set, not official exam papers or a complete syllabus.
+- The editorial dashboard supports initial create-and-publish workflows; full editing, correction history, expiry automation, search/filtering and audit history remain pending.
+- Email sign-in must be tested after configuring Supabase Auth redirect URLs. The first owner admin role must be granted once through the documented SQL procedure.
+- This is not yet a production-ready learning management system. Courses, recorded/live lessons, payments, notifications, legal controls, monitoring and recovery testing remain future work.
+
+## Stack and performance
+- Next.js App Router, TypeScript and React.
+- Supabase Postgres, Auth and row-level security.
+- CSS-first styling, system fonts, no UI framework, no animation library and no remote font dependency.
+- Server-rendered public pages and lightweight client-side workspaces.
 
 ## Local development
-- Node.js 20 or later
-- `npm install`
-- `npm run dev`
+- Node.js 20 or later.
+- Copy `.env.example` to `.env.local` and provide the R-Alpha Education Supabase project URL and publishable key.
+- Run `npm install`, then `npm run dev`.
+- Quality commands: `npm run lint`, `npm run typecheck`, `npm run build`.
 
-Quality commands: `npm run lint`, `npm run typecheck`, `npm run build`.
-
-See [Product Direction](docs/PRODUCT_DIRECTION.md), [Design and Performance](docs/DESIGN_AND_PERFORMANCE.md), [Product Specification](docs/PRODUCT_SPEC.md) and [MVP Backlog](docs/MVP_BACKLOG.md).
+## Documentation
+- [Product Direction](docs/PRODUCT_DIRECTION.md)
+- [Product Specification](docs/PRODUCT_SPEC.md)
+- [Design System](docs/DESIGN.md)
+- [Design and Performance](docs/DESIGN_AND_PERFORMANCE.md)
+- [Security and Data Model](docs/SECURITY_AND_DATA_MODEL.md)
+- [Supabase and Admin Setup](docs/SETUP_AND_ADMIN.md)
+- [MVP Backlog](docs/MVP_BACKLOG.md)
