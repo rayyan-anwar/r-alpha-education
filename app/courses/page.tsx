@@ -37,7 +37,7 @@ export default async function CoursesPage({ searchParams }: Props) {
         <label>Subject<input name="subject" maxLength={60} defaultValue={subject} placeholder="e.g. Mathematics" /></label>
         <label>Access<select name="access" defaultValue={access ?? "all"}><option value="all">All courses</option><option value="free">Free</option><option value="paid">Paid</option></select></label>
         <button type="submit">Apply filters</button>
-        {(query || subject || access) && <a href="/courses">Clear</a>}
+        {(query || subject || access) && <Link href="/courses">Clear</Link>}
       </form>
       {(courses ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">COURSE DIRECTORY</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed yet. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></div> :
         <div className="course-directory">{(courses ?? []).map((course) => {
