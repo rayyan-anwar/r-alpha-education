@@ -1,47 +1,166 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { starterQuestions, starterQuizDurationSeconds, starterQuizKey } from "@/lib/quiz";
 
-type Question = { topic: string; prompt: string; options: string[]; answer: number; explanation: string };
-const questions: Question[] = [
-  { topic: "Quantitative aptitude", prompt: "A number is increased by 20% and becomes 240. What was the original number?", options: ["180", "190", "200", "220"], answer: 2, explanation: "Original × 1.20 = 240, so the original is 240 ÷ 1.20 = 200." },
-  { topic: "Reasoning", prompt: "Find the next number: 3, 6, 12, 24, __", options: ["30", "36", "42", "48"], answer: 3, explanation: "Each term is twice the previous term. 24 × 2 = 48." },
-  { topic: "English", prompt: "Choose the grammatically correct sentence.", options: ["She have completed the work.", "She has completed the work.", "She having completed the work.", "She complete the work yesterday."], answer: 1, explanation: "The singular subject 'she' takes 'has' in the present perfect tense." },
-  { topic: "General awareness", prompt: "Which part of the Indian Constitution deals with Fundamental Rights?", options: ["Part I", "Part II", "Part III", "Part IV"], answer: 2, explanation: "Fundamental Rights are set out in Part III of the Constitution." },
-  { topic: "Quantitative aptitude", prompt: "What is 15% of 360?", options: ["36", "45", "54", "60"], answer: 2, explanation: "0.15 × 360 = 54." },
-  { topic: "Reasoning", prompt: "If all roses are flowers and some flowers fade quickly, which statement must be true?", options: ["All roses fade quickly.", "Some roses fade quickly.", "All roses are flowers.", "No flowers are roses."], answer: 2, explanation: "Only the first premise guarantees that every rose belongs to the set of flowers." },
-  { topic: "English", prompt: "Choose the closest meaning of 'concise'.", options: ["Brief and clear", "Confusing", "Unnecessarily long", "Uncertain"], answer: 0, explanation: "'Concise' means expressing something clearly in few words." },
-  { topic: "General awareness", prompt: "The Reserve Bank of India began operations in which year?", options: ["1925", "1935", "1947", "1950"], answer: 1, explanation: "The Reserve Bank of India commenced operations on 1 April 1935." },
-];
 const topics = ["Quantitative aptitude", "Logical reasoning", "English language", "General awareness"];
-const progressKey = "ralpha-education-practice-progress-v1";
+const historyKey = "ralpha-education-practice-history-v2";
+
+type Attempt = {
+  id?: string;
+  score: number;
+  total_questions: number;
+  duration_seconds: number;
+  completed_at: string;
+};
 
 export function PracticeWorkspace() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
-  const score = useMemo(() => questions.reduce((total, question, index) => total + (answers[index] === question.answer ? 1 : 0), 0), [answers]);
-  const choose = (index: number, option: number) => { if (!submitted) setAnswers((current) => ({ ...current, [index]: option })); };
-  const submit = () => { setSubmitted(true); setCompleted((current) => current.includes("starter-quiz") ? current : [...current, "starter-quiz"]); try { window.localStorage.setItem(progressKey, JSON.stringify({ completedAt: new Date().toISOString(), score })); } catch { /* Results remain available in this session. */ } };
-  const reset = () => { setAnswers({}); setSubmitted(false); };
-  const toggleTopic = (topic: string) => setCompleted((current) => current.includes(topic) ? current.filter((item) => item !== topic) : [...current, topic]);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [timeLeft, setTimeLeft] = useState(starterQuizDurationSeconds);
+  const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [history, setHistory] = useState<Attempt[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const answeredCount = Object.keys(answers).length;
+  const score = useMemo(
+    () => starterQuestions.reduce((total, question, index) => total + (answers[index] === question.answer ? 1 : 0), 0),
+    [answers],
+  );
+
+  useEffect(() => {
+    fetch("/api/quiz-attempts")
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (Array.isArray(data?.attempts)) setHistory(data.attempts);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const finish = useCallback(async () => {
+    if (submitted) return;
+    const durationSeconds = startedAt === null
+      ? 0
+      : Math.min(starterQuizDurationSeconds, Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
+    const localScore = starterQuestions.reduce(
+      (total, question, index) => total + (answers[index] === question.answer ? 1 : 0),
+      0,
+    );
+
+    setSubmitted(true);
+    setFinalScore(localScore);
+    setIsSaving(true);
+    setSaveMessage("Saving your result…");
+
+    try {
+      const response = await fetch("/api/quiz-attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quizKey: starterQuizKey,
+          answers: starterQuestions.map((_, index) => answers[index] ?? null),
+          durationSeconds,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Account sync is unavailable.");
+
+      const attempt: Attempt = data.attempt;
+      setFinalScore(attempt.score);
+      setHistory((current) => [attempt, ...current].slice(0, 10));
+      setSaveMessage("Result saved to your account.");
+    } catch {
+      const guestAttempt: Attempt = {
+        score: localScore,
+        total_questions: starterQuestions.length,
+        duration_seconds: durationSeconds,
+        completed_at: new Date().toISOString(),
+      };
+      try {
+        const existing = JSON.parse(window.localStorage.getItem(historyKey) ?? "[]") as Attempt[];
+        window.localStorage.setItem(historyKey, JSON.stringify([guestAttempt, ...existing].slice(0, 10)));
+      } catch {
+        // Keep the result visible in this session if local storage is unavailable.
+      }
+      setSaveMessage("Result kept on this device. Sign in to sync attempts across devices.");
+    } finally {
+      setIsSaving(false);
+    }
+  }, [answers, startedAt, submitted]);
+
+  useEffect(() => {
+    if (startedAt === null || submitted) return;
+    const updateTimer = () => {
+      const remaining = Math.max(0, starterQuizDurationSeconds - Math.floor((Date.now() - startedAt) / 1000));
+      setTimeLeft(remaining);
+      if (remaining === 0) void finish();
+    };
+    const timer = window.setInterval(updateTimer, 1000);
+    updateTimer();
+    return () => window.clearInterval(timer);
+  }, [finish, startedAt, submitted]);
+
+  const choose = (index: number, option: number) => {
+    if (submitted) return;
+    if (startedAt === null) setStartedAt(Date.now());
+    setAnswers((current) => ({ ...current, [index]: option }));
+  };
+
+  const reset = () => {
+    setAnswers({});
+    setSubmitted(false);
+    setStartedAt(null);
+    setTimeLeft(starterQuizDurationSeconds);
+    setFinalScore(null);
+    setSaveMessage("");
+  };
+
+  const toggleTopic = (topic: string) => {
+    setCompleted((current) => current.includes(topic)
+      ? current.filter((item) => item !== topic)
+      : [...current, topic]);
+  };
+
+  const minutes = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const seconds = String(timeLeft % 60).padStart(2, "0");
+
   return <div className="practice-workspace">
     <section className="practice-panel">
-      <div className="practice-heading"><div><span className="eyebrow">STARTER QUESTION SET</span><h2>Build the habit<br /><em>of practice.</em></h2></div><span className="practice-count">08 QUESTIONS</span></div>
-      <p className="practice-intro">A short, original mixed aptitude set for familiarisation. It is not an official exam paper or a substitute for an exam-specific syllabus.</p>
-      {questions.map((question, index) => <fieldset className="practice-question" key={question.prompt} disabled={submitted}>
+      <div className="practice-heading">
+        <div><span className="eyebrow">TIMED STARTER MOCK</span><h2>Build the habit<br /><em>of practice.</em></h2></div>
+        <span className="practice-count">08 QUESTIONS</span>
+      </div>
+      <p className="practice-intro">An original mixed aptitude familiarisation set. This is not an official exam paper or a substitute for an exam-specific syllabus. You have 10 minutes once you answer the first question.</p>
+      <div className="practice-heading" aria-live="polite">
+        <span className="practice-topic">{answeredCount} of {starterQuestions.length} answered</span>
+        <strong className="practice-count">TIME {minutes}:{seconds}</strong>
+      </div>
+      {starterQuestions.map((question, index) => <fieldset className="practice-question" key={question.prompt} disabled={submitted}>
         <legend><span>{String(index + 1).padStart(2, "0")}</span>{question.prompt}</legend>
         <small className="practice-topic">{question.topic}</small>
-        <div className="practice-options">{question.options.map((option, optionIndex) => <label className={submitted && optionIndex === question.answer ? "is-correct" : submitted && answers[index] === optionIndex ? "is-wrong" : ""} key={option}><input type="radio" name={"question-" + index} checked={answers[index] === optionIndex} onChange={() => choose(index, optionIndex)} /><span>{option}</span></label>)}</div>
+        <div className="practice-options">{question.options.map((option, optionIndex) => <label className={submitted && optionIndex === question.answer ? "is-correct" : submitted && answers[index] === optionIndex ? "is-wrong" : ""} key={option}>
+          <input type="radio" name={"question-" + index} checked={answers[index] === optionIndex} onChange={() => choose(index, optionIndex)} />
+          <span>{option}</span>
+        </label>)}</div>
         {submitted && <p className="practice-explanation"><strong>{answers[index] === question.answer ? "Correct." : "Review this one."}</strong> {question.explanation}</p>}
       </fieldset>)}
-      <div className="practice-actions">{!submitted ? <button className="button button-dark" type="button" onClick={submit} disabled={Object.keys(answers).length !== questions.length}>Check answers <span>↗</span></button> : <><p className="practice-result">Your score <strong>{score} / {questions.length}</strong></p><button className="button button-dark" type="button" onClick={reset}>Try again <span>↻</span></button></>}</div>
+      <div className="practice-actions">
+        {!submitted
+          ? <button className="button button-dark" type="button" onClick={() => void finish()} disabled={answeredCount !== starterQuestions.length || isSaving}>Submit answers <span>↗</span></button>
+          : <><p className="practice-result">Your score <strong>{finalScore ?? score} / {starterQuestions.length}</strong></p><button className="button button-dark" type="button" onClick={reset}>Try again <span>↻</span></button></>}
+      </div>
+      {saveMessage && <p className="roadmap-footnote" role="status">{saveMessage}</p>}
+      {isSaving && <p className="roadmap-footnote">Saving attempt…</p>}
+      {history.length > 0 && <section className="practice-history"><span className="eyebrow">RECENT ACCOUNT ATTEMPTS</span>{history.slice(0, 5).map((attempt, index) => <p key={attempt.id ?? attempt.completed_at + index}>{attempt.score}/{attempt.total_questions} · {Math.floor(attempt.duration_seconds / 60)}m {attempt.duration_seconds % 60}s · {new Date(attempt.completed_at).toLocaleDateString("en-IN")}</p>)}</section>}
     </section>
     <aside className="practice-sidebar">
       <span className="eyebrow">SYLLABUS CHECKLIST</span><h2>Know what<br /><em>to work on.</em></h2>
       <p>Use this general topic checklist as a starting point. Match it to the latest syllabus published by your exam authority.</p>
       {topics.map((topic) => <label className="syllabus-topic" key={topic}><input type="checkbox" checked={completed.includes(topic)} onChange={() => toggleTopic(topic)} /><span>{topic}</span><small>{completed.includes(topic) ? "Reviewed" : "To review"}</small></label>)}
-      <p className="roadmap-footnote">Checklist state is held for this session. Account sync will be added with secure student sign-in.</p>
+      <p className="roadmap-footnote">The starter set is original practice material. It is not affiliated with an examination authority.</p>
     </aside>
   </div>;
 }
