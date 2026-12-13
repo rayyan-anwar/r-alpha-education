@@ -15,7 +15,7 @@ The first migration creates:
 - `profiles`: student profile basics, keyed to Supabase Auth.
 - `user_roles`: separate protected role grants. Client users cannot grant themselves teacher, editor or admin.
 - `sources`: issuing authorities and official source URLs.
-- `opportunities`: editorially managed listings with eligibility, dates, status and verification metadata.
+- `opportunities` and `scholarships`: editorially managed listings with eligibility, dates, status and verification metadata.
 - `opportunity_applications`: each student's private Opportunity Passport entries and stages.
 - `exam_events`: sourced exam notices with confirmed/tentative status and verification metadata.
 - `study_progress`: private checklist progress.
