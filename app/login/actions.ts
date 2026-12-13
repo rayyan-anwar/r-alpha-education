@@ -22,3 +22,15 @@ export async function sendMagicLink(formData: FormData) {
   if (error) redirect("/login?error=send");
   redirect("/login?sent=1");
 }
+
+export async function signInWithGoogle() {
+  const supabase = await createClient();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://r-alpha-education.vercel.app";
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${siteUrl}/auth/callback?next=/dashboard` },
+  });
+
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
+}
