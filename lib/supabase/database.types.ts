@@ -14,6 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      courses: {
+        Row: {
+          access_type: string
+          created_at: string
+          delivery_mode: string
+          description: string
+          enrollment_url: string
+          id: string
+          instructor_id: string | null
+          level: string
+          price_inr: number
+          published_at: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          subject: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_type: string
+          created_at?: string
+          delivery_mode: string
+          description: string
+          enrollment_url: string
+          id?: string
+          instructor_id?: string | null
+          level: string
+          price_inr?: number
+          published_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          subject: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          access_type?: string
+          created_at?: string
+          delivery_mode?: string
+          description?: string
+          enrollment_url?: string
+          id?: string
+          instructor_id?: string | null
+          level?: string
+          price_inr?: number
+          published_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          subject?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courses_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       exam_events: {
         Row: {
           created_at: string
