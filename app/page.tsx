@@ -14,7 +14,7 @@ const sources = [
 ];
 
 export default function Home() {
-  return <><SiteHeader /><main>
+  return <><SiteHeader /><main id="main-content">
     <section className="home-hero page-wrap">
       <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward</div>
       <div className="hero-grid"><div>
