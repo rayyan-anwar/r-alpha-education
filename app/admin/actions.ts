@@ -305,7 +305,7 @@ export async function reviewDataRequest(formData: FormData) {
     reviewed_by: userId,
     reviewed_at: new Date().toISOString(),
     resolution_note: resolutionNote || null,
-  }).eq("id", id).eq("status", "pending");
+  }).eq("id", id).in("status", ["pending", "in_progress"]);
   if (error) redirect("/admin?error=data-request");
   revalidatePath("/admin");
   revalidatePath("/account");
