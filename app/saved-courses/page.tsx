@@ -27,7 +27,7 @@ export default async function SavedCoursesPage() {
   return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
     <section className="page-hero"><span className="eyebrow">YOUR LEARNING LIST</span><h1>Keep good courses<br /><em>within reach.</em></h1><p className="page-lead">This list is private to your account. Course providers handle enrolment and payment on their own platforms.</p></section>
     {ordered.length === 0
-      ? <div className="calendar-empty"><span className="eyebrow">SAVED COURSES</span><h2>A place for<br /><em>what&apos;s next.</em></h2><p>You have not saved a course yet. Browse the reviewed course directory and save programmes to revisit.</p><Link className="underlined-link" href="/courses">Explore courses ↗</Link></div>
+      ? <div className="calendar-empty"><span className="eyebrow">SAVED COURSES</span><h2>A place for<br /><em>what is next.</em></h2><p>You have not saved a course yet. Browse the reviewed course directory and save programmes to revisit.</p><Link className="underlined-link" href="/courses">Explore courses ↗</Link></div>
       : <div className="course-directory">{ordered.map((course) => <article className="course-card" key={course.id}>
         <div className="course-card-top"><span>{course.subject} · {course.level}</span><strong>{course.access_type === "free" ? "Free" : `₹${course.price_inr.toLocaleString("en-IN")}`}</strong></div>
         <h2>{course.title}</h2><p>{course.description}</p>
