@@ -19,14 +19,21 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = (params.q ?? "").trim().slice(0, 60);
   const place = (params.place ?? "").trim().slice(0, 60);
-  const status = params.status === "tentative" ? "tentative" : params.status === "published" ? "published" : null;\n  const qualification = (params.qualification ?? "").trim().slice(0, 80);\n  const category = (params.category ?? "").trim().slice(0, 40);\n  const age = Number(params.age);\n  const validAge = Number.isInteger(age) && age >= 0 && age <= 100;
+  const status = params.status === "tentative" ? "tentative" : params.status === "published" ? "published" : null;
+  const qualification = (params.qualification ?? "").trim().slice(0, 80);
+  const category = (params.category ?? "").trim().slice(0, 40);
+  const age = Number(params.age);
+  const validAge = Boolean(params.age?.trim()) && Number.isInteger(age) && age >= 0 && age <= 100;
   const supabase = await createClient();
   let listingQuery = supabase.from("opportunities")
     .select("id,title,summary,eligibility,location,deadline,publication_date,status,verified_at,official_notice_url,minimum_qualification,age_minimum,age_maximum,eligible_categories,sources(name)")
     .in("status", ["published", "tentative"]);
   if (query) listingQuery = listingQuery.ilike("title", `%${query.replace(/[%_]/g, "")}%`);
   if (place) listingQuery = listingQuery.ilike("location", `%${place.replace(/[%_]/g, "")}%`);
-  if (status) listingQuery = listingQuery.eq("status", status);\n  if (qualification) listingQuery = listingQuery.ilike("minimum_qualification", `%${qualification.replace(/[%_]/g, "")}%`);\n  if (category) listingQuery = listingQuery.contains("eligible_categories", [category]);\n  if (validAge) listingQuery = listingQuery.or(`age_minimum.is.null,age_minimum.lte.${age}`).or(`age_maximum.is.null,age_maximum.gte.${age}`);
+  if (status) listingQuery = listingQuery.eq("status", status);
+  if (qualification) listingQuery = listingQuery.ilike("minimum_qualification", `%${qualification.replace(/[%_]/g, "")}%`);
+  if (category) listingQuery = listingQuery.contains("eligible_categories", [category]);
+  if (validAge) listingQuery = listingQuery.or(`age_minimum.is.null,age_minimum.lte.${age}`).or(`age_maximum.is.null,age_maximum.gte.${age}`);
   const { data: listings } = await listingQuery.order("deadline", { ascending: true }).limit(100);
 
   return <><SiteHeader /><main id="main-content">
