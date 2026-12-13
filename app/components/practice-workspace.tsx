@@ -131,9 +131,9 @@ export function PracticeWorkspace() {
     <section className="practice-panel">
       <div className="practice-heading">
         <div><span className="eyebrow">TIMED STARTER MOCK</span><h2>Build the habit<br /><em>of practice.</em></h2></div>
-        <span className="practice-count">08 QUESTIONS</span>
+        <span className="practice-count">{String(starterQuestions.length).padStart(2, "0")} QUESTIONS</span>
       </div>
-      <p className="practice-intro">An original mixed aptitude familiarisation set. This is not an official exam paper or a substitute for an exam-specific syllabus. You have 10 minutes once you answer the first question.</p>
+      <p className="practice-intro">An original mixed aptitude familiarisation set. This is not an official exam paper or a substitute for an exam-specific syllabus. You have 15 minutes once you answer the first question.</p>
       <div className="practice-heading" aria-live="polite">
         <span className="practice-topic">{answeredCount} of {starterQuestions.length} answered</span>
         <strong className="practice-count">TIME {minutes}:{seconds}</strong>
