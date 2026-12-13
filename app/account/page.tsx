@@ -15,7 +15,7 @@ export default async function AccountPage({ searchParams }: Props) {
   const id = String(claims.claims.sub);
   const { data: profile } = await supabase.from("profiles").select("display_name,state,education_level").eq("id", id).maybeSingle();
 
-  return <><SiteHeader /><main className="page-wrap auth-page">
+  return <><SiteHeader /><main id="main-content" className="page-wrap auth-page">
     <section className="auth-card">
       <span className="eyebrow">YOUR STUDENT PROFILE</span>
       <h1>Make it <em>yours.</em></h1>
