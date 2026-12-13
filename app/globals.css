@@ -104,3 +104,14 @@
 .teacher-subjects{display:flex;flex-wrap:wrap;gap:7px}
 .teacher-subjects span{padding:7px 9px;border:1px solid var(--line);font-size:9px;color:#566354}
 @media(max-width:600px){.teacher-directory{grid-template-columns:1fr}.teacher-card{padding:22px}}
+
+
+.course-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.course-card{background:var(--paper);padding:25px;min-height:260px;display:flex;flex-direction:column;align-items:flex-start}
+.course-card-top,.course-card-meta{width:100%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.course-card-top span,.course-card-meta span{font-size:9px;color:var(--muted)}
+.course-card-top strong{font-size:10px;color:var(--forest)}
+.course-card h2{font:28px var(--serif);font-weight:400;margin:18px 0 10px}
+.course-card>p{font-size:11px;line-height:1.8;color:var(--muted);flex:1}
+.course-card-meta{padding:13px 0;margin:12px 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.course-directory{grid-template-columns:1fr}.course-card{padding:21px}}
