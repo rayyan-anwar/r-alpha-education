@@ -28,13 +28,13 @@ export default async function DashboardPage() {
         <div className="account-grid">
           <Link href="/passport"><span>01 · APPLICATION TRACKER</span><strong>Opportunity Passport</strong><small>Keep your applications and next steps in one place.</small></Link>
           <Link href="/roadmap"><span>02 · STUDY PLANNER</span><strong>Study Roadmap</strong><small>Build a steady weekly preparation habit.</small></Link>
-          <Link href="/practice"><span>03 · PRACTICE</span><strong>Practice workspace</strong><small>Try questions and review explanations.</small></Link>
-          <Link href="/calendar"><span>04 · EXAM NOTICES</span><strong>Official calendar</strong><small>Find issuing authorities and published notices.</small></Link>
-          <Link href="/saved-courses"><span>05 · LEARNING LIST</span><strong>Saved courses</strong><small>Return to courses you want to explore.</small></Link>
-          {isTeacher && <Link href="/teach"><span>06 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link> }
-          <Link href="/account"><span>07 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>
-          <Link href="/teach/apply"><span>08 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>
-          {isEditor && <Link href="/admin"><span>09 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
+          <Link href="/practice"><span>03 · PRACTICE</span><strong>Practice workspace</strong><small>Try questions and review explanations.</small></Link>\n          <Link href="/analytics"><span>04 · PERFORMANCE</span><strong>Learning analytics</strong><small>Review attempts, accuracy and topic performance.</small></Link>
+          <Link href="/calendar"><span>05 · EXAM NOTICES</span><strong>Official calendar</strong><small>Find issuing authorities and published notices.</small></Link>
+          <Link href="/saved-courses"><span>06 · LEARNING LIST</span><strong>Saved courses</strong><small>Return to courses you want to explore.</small></Link>
+          {isTeacher && <Link href="/teach"><span>07 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link> }
+          <Link href="/account"><span>08 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>
+          <Link href="/teach/apply"><span>09 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>
+          {isEditor && <Link href="/admin"><span>10 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
         </div>
         <section className="account-profile">
           <div><span className="eyebrow">ACCOUNT DETAILS</span><p>{String(data.claims.email ?? "")}</p><small>Role: {roleNames.join(", ") || "student"}</small></div>
