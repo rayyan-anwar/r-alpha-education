@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      course_enrollments: {
+        Row: { course_id: string; enrolled_at: string; id: string; status: string; user_id: string }
+        Insert: { course_id: string; enrolled_at?: string; id?: string; status?: string; user_id: string }
+        Update: { course_id?: string; enrolled_at?: string; id?: string; status?: string; user_id?: string }
+        Relationships: [{ foreignKeyName: "course_enrollments_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }]
+      }
+      course_sections: {
+        Row: { course_id: string; created_at: string; description: string; id: string; position: number; title: string; updated_at: string }
+        Insert: { course_id: string; created_at?: string; description?: string; id?: string; position?: number; title: string; updated_at?: string }
+        Update: { course_id?: string; created_at?: string; description?: string; id?: string; position?: number; title?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "course_sections_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }]
+      }
+      course_lessons: {
+        Row: { body_markdown: string; content_url: string | null; created_at: string; duration_minutes: number; id: string; is_preview: boolean; lesson_type: string; position: number; published: boolean; section_id: string; title: string; updated_at: string }
+        Insert: { body_markdown?: string; content_url?: string | null; created_at?: string; duration_minutes?: number; id?: string; is_preview?: boolean; lesson_type?: string; position?: number; published?: boolean; section_id: string; title: string; updated_at?: string }
+        Update: { body_markdown?: string; content_url?: string | null; created_at?: string; duration_minutes?: number; id?: string; is_preview?: boolean; lesson_type?: string; position?: number; published?: boolean; section_id?: string; title?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "course_lessons_section_id_fkey"; columns: ["section_id"]; isOneToOne: false; referencedRelation: "course_sections"; referencedColumns: ["id"] }]
+      }
+      lesson_progress: {
+        Row: { completed_at: string; lesson_id: string; user_id: string }
+        Insert: { completed_at?: string; lesson_id: string; user_id: string }
+        Update: { completed_at?: string; lesson_id?: string; user_id?: string }
+        Relationships: [{ foreignKeyName: "lesson_progress_lesson_id_fkey"; columns: ["lesson_id"]; isOneToOne: false; referencedRelation: "course_lessons"; referencedColumns: ["id"] }]
+      }
       courses: {
         Row: {
           access_type: string
