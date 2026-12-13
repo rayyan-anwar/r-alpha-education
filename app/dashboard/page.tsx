@@ -29,7 +29,7 @@ export default async function DashboardPage() {
           <Link href="/roadmap"><span>02 · STUDY PLANNER</span><strong>Study Roadmap</strong><small>Build a steady weekly preparation habit.</small></Link>
           <Link href="/practice"><span>03 · PRACTICE</span><strong>Practice workspace</strong><small>Try questions and review explanations.</small></Link>
           <Link href="/calendar"><span>04 · EXAM NOTICES</span><strong>Official calendar</strong><small>Find issuing authorities and published notices.</small></Link>
-          {isEditor && <Link href="/admin"><span>05 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
+          <Link href="/account"><span>05 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>\n          <Link href="/teach/apply"><span>06 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>\n          {isEditor && <Link href="/admin"><span>07 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
         </div>
         <section className="account-profile">
           <div><span className="eyebrow">ACCOUNT DETAILS</span><p>{String(data.claims.email ?? "")}</p><small>Role: {roleNames.join(", ") || "student"}</small></div>
