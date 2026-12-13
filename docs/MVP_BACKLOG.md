@@ -7,7 +7,7 @@
 - [x] Product, verification, design and performance documentation.
 - [x] ESLint, TypeScript and production build checks in CI (rerun after latest changes).
 - [x] R-Alpha design tokens, component rules and accessibility release checklist.
-- [ ] Keyboard, screen-reader and mobile browser QA.
+- [ ] Keyboard, screen-reader and mobile browser QA on physical devices.
 
 ## Phase 2: opportunity catalogue
 - [x] Dedicated R-Alpha Education Supabase project created in Mumbai.
@@ -52,11 +52,11 @@
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
 - [ ] Add full editorial editing, audit history and multi-editor review controls.
-- [ ] Privacy policy, terms, consent and data retention/deletion controls.
+- [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.\n- [x] Student self-service export/correction/deletion request submission and admin review queue.\n- [ ] Final legal approval, consent flows and published retention/deletion schedule.
 - [ ] Notifications with user controls.
 - [ ] Rate limiting, audit logs, backups and monitoring.
-- [ ] Security, accessibility, performance and recovery testing.
-- [ ] Production deployment verification and release checklist.
+- [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.\n- [x] Supabase security advisor: no warning or critical security findings at last scan.
+- [x] Production deployment is READY on the canonical Vercel domain; GitHub lint, typecheck, dependency audit and build workflow passed.\n- [ ] End-to-end sign-in, admin provisioning and production release checklist.
 
 ## Remaining external setup
 - Supabase project and schema are created. Vercel has the public Supabase URL, publishable key and canonical site URL configured.
