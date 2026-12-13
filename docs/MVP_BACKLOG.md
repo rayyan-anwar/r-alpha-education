@@ -40,13 +40,13 @@
 ## Phase 4: accounts and learning
 - [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.\n- [x] Private saved-course list with per-user RLS and dashboard access.
 - [x] Free/paid course labels, INR pricing metadata and optional approved teacher assignment.
-- [ ] Recorded lesson hosting, live class scheduling, enrollment tracking and payment processing.
-- [x] Email magic-link authentication foundation using Supabase SSR.
+- [x] Approved teacher workspace to submit course drafts for editorial review and track own listings.\n- [ ] Recorded lesson hosting, live class scheduling, enrollment tracking and payment processing.
+- [x] Email magic-link authentication foundation using Supabase SSR.\n- [x] Google OAuth sign-in action and login option; provider credentials/configuration remain external.
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
 - [ ] Finish Auth redirect/email configuration and test real sign-in end to end.
-- [ ] Course catalogue, recorded lessons, live class integration and enrollment.
+- [x] Private saved-course list and student dashboard entry.\n- [ ] Course catalogue, recorded lessons, live class integration and enrollment.
 
 ## Phase 5: administration and production readiness
 - [x] Editorial dashboard for opportunity and exam notice drafts.
