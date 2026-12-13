@@ -44,7 +44,7 @@ export default async function CoursesPage({ searchParams }: Props) {
           const teacher = Array.isArray(course.teacher_profiles) ? course.teacher_profiles[0] : course.teacher_profiles;
           return <article className="course-card" key={course.id}>
             <div className="course-card-top"><span>{course.subject} · {course.level}</span><strong>{course.access_type === "free" ? "Free" : `₹${course.price_inr.toLocaleString("en-IN")}`}</strong></div>
-            <h2>{course.title}</h2><p>{course.description}</p>
+            <h2><Link href={"/courses/" + course.id}>{course.title}</Link></h2><p>{course.description}</p>
             <div className="course-card-meta"><span>{course.delivery_mode.replace("_"," ")}</span><span>{teacher?.display_name ?? "Provider course"}</span></div>
             <div className="course-card-actions">
               <a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">View course and enrol ↗</a>
