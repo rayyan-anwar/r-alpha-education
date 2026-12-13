@@ -20,27 +20,30 @@ export function PassportWorkspace({ initialEntries }: Props) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (accountMode) {
-      setEntries(initialEntries ?? []);
-      setReady(true);
-      return;
-    }
+    if (accountMode) return;
+    let savedEntries: PassportEntry[] | null = null;
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setEntries(parsed as PassportEntry[]);
+        if (Array.isArray(parsed)) savedEntries = parsed as PassportEntry[];
       }
     } catch {
-      setError("Saved browser data could not be read. You can still use this page in this session.");
+      // Browser storage is optional; keep the in-session workspace available.
     }
-    setReady(true);
-  }, [accountMode, initialEntries]);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (savedEntries) setEntries(savedEntries);
+      setReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [accountMode]);
 
   useEffect(() => {
     if (ready && !accountMode) {
       try { window.localStorage.setItem(storageKey, JSON.stringify(entries)); }
-      catch { setError("Your browser could not save changes. Check available storage."); }
+      catch { /* Browser storage is optional. */ }
     }
   }, [entries, ready, accountMode]);
 
