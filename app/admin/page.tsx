@@ -54,6 +54,10 @@ export default async function AdminPage({ searchParams }: Props) {
               <label>Publication date<input name="publicationDate" type="date" /></label>
               <label>Application deadline<input name="deadline" type="date" /></label>
               <label>Location or state <span className="optional">(optional)</span><input name="location" maxLength={120} placeholder="e.g. All India / Uttar Pradesh" /></label>
+              <label>Minimum qualification <span className="optional">(optional)</span><input name="minimumQualification" maxLength={160} placeholder="e.g. 10+2 / Graduate / Diploma" /></label>
+              <label>Minimum age <span className="optional">(optional)</span><input name="ageMinimum" type="number" min="0" max="100" /></label>
+              <label>Maximum age <span className="optional">(optional)</span><input name="ageMaximum" type="number" min="0" max="100" /></label>
+              <label>Eligible categories <span className="optional">(comma-separated, optional)</span><input name="eligibleCategories" maxLength={300} placeholder="General, OBC, SC, ST, EWS" /></label>
               <label>Short summary<textarea name="summary" required maxLength={1200} /></label>
               <label>Eligibility<textarea name="eligibility" required maxLength={1200} /></label>
             </div>
@@ -86,6 +90,10 @@ export default async function AdminPage({ searchParams }: Props) {
               <label>Publication date<input name="scholarshipPublicationDate" type="date" /></label>
               <label>Application deadline<input name="scholarshipDeadline" type="date" /></label>
               <label>State or coverage <span className="optional">(optional)</span><input name="scholarshipLocation" maxLength={120} placeholder="e.g. All India" /></label>
+              <label>Minimum qualification <span className="optional">(optional)</span><input name="scholarshipMinimumQualification" maxLength={160} placeholder="e.g. Class 12 / Undergraduate" /></label>
+              <label>Minimum age <span className="optional">(optional)</span><input name="scholarshipAgeMinimum" type="number" min="0" max="100" /></label>
+              <label>Maximum age <span className="optional">(optional)</span><input name="scholarshipAgeMaximum" type="number" min="0" max="100" /></label>
+              <label>Eligible categories <span className="optional">(comma-separated, optional)</span><input name="scholarshipCategories" maxLength={300} placeholder="General, OBC, SC, ST, EWS" /></label>
               <label>Short summary<textarea name="scholarshipSummary" required maxLength={1200} /></label>
               <label>Eligibility<textarea name="scholarshipEligibility" required maxLength={1200} /></label>
             </div>
