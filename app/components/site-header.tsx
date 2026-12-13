@@ -21,7 +21,7 @@ export function SiteHeader() {
       <nav className="main-nav" aria-label="Main navigation">
         {links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}
       </nav>
-      <Link className="header-action" href="/passport">My passport <span>↗</span></Link>
+      <Link className="header-action" href="/login">Sign in <span>↗</span></Link>
     </header>
   );
 }
