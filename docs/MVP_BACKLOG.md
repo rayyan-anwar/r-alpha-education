@@ -15,9 +15,11 @@
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [ ] Full editorial CRUD, expiry and correction history.
-- [ ] Search and filters: qualification, age, state/location, category eligibility and deadline.
+- [x] Basic opportunity title/location/status and scholarship title/location search filters.
+- [ ] Advanced filters: qualification, age, state/location, category eligibility and deadline.
 - [x] Official source URL, eligibility, publication/deadline fields, status and verification timestamp.
-- [x] Public opportunity page reads only published/tentative database records; official directories remain clearly labelled.
+- [x] Scholarship scheme table, RLS and manual draft/publish workflow.
+- [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
 - [x] Opportunity Passport: local use for guests and account-backed cross-device sync for signed-in students.
 - [ ] Automated deadline reminders and verified opportunity change alerts.
 
