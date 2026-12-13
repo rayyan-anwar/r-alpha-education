@@ -49,7 +49,7 @@ npm run dev
 1. An editor creates an opportunity, scholarship, exam notice or course as a draft.
 2. The editor opens the original official notice and checks the issuing authority, eligibility, dates and current status.
 3. The editor confirms the review checkbox and publishes.
-4. Public pages display only published records (and explicitly tentative records) with the original notice and verification timestamp. Course listings are published only after reviewing the programme and destination.
+4. Public pages display only published records (and explicitly tentative records) with the original notice and verification timestamp. Course listings are published only after reviewing the programme and destination. Teacher approval runs transactionally, creates the approved public profile and grants the teacher role.
 
 A source directory is not a live vacancy feed. Do not seed examples that could be mistaken for real opportunities. Review records again when the issuing authority updates or withdraws a notice.
 
