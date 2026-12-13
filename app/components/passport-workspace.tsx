@@ -2,15 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Stage = "Saved" | "Preparing" | "Applied" | "Exam" | "Interview" | "Result" | "Closed";
-type Entry = { id: string; title: string; organisation: string; source: string; deadline: string; stage: Stage; createdAt: number };
-type Props = { initialEntries?: Entry[] };
-const stages: Stage[] = ["Saved", "Preparing", "Applied", "Exam", "Interview", "Result", "Closed"];
+export type PassportStage = "Saved" | "Preparing" | "Applied" | "Exam" | "Interview" | "Result" | "Closed";
+export type PassportEntry = { id: string; title: string; organisation: string; source: string; deadline: string; stage: PassportStage; createdAt: number };
+type Props = { initialEntries?: PassportEntry[] };
+const stages: PassportStage[] = ["Saved", "Preparing", "Applied", "Exam", "Interview", "Result", "Closed"];
 const storageKey = "ralpha-education-opportunity-passport-v1";
 
 export function PassportWorkspace({ initialEntries }: Props) {
   const accountMode = initialEntries !== undefined;
-  const [entries, setEntries] = useState<Entry[]>(initialEntries ?? []);
+  const [entries, setEntries] = useState<PassportEntry[]>(initialEntries ?? []);
   const [ready, setReady] = useState(accountMode);
   const [filter, setFilter] = useState<Stage | "All">("All");
   const [title, setTitle] = useState("");
@@ -29,7 +29,7 @@ export function PassportWorkspace({ initialEntries }: Props) {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setEntries(parsed as Entry[]);
+        if (Array.isArray(parsed)) setEntries(parsed as PassportEntry[]);
       }
     } catch {
       setError("Saved browser data could not be read. You can still use this page in this session.");
@@ -95,11 +95,11 @@ export function PassportWorkspace({ initialEntries }: Props) {
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="button button-dark" type="submit">Save opportunity <span>+</span></button>
     </form>
-    <div className="passport-list-head"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>A record of <em>progress.</em></h2></div><label className="filter-label">Show<select value={filter} onChange={(event) => setFilter(event.target.value as Stage | "All")}><option>All</option>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label></div>
+    <div className="passport-list-head"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>A record of <em>progress.</em></h2></div><label className="filter-label">Show<select value={filter} onChange={(event) => setFilter(event.target.value as PassportStage | "All")}><option>All</option>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label></div>
     {!ready ? <p className="empty-state">Loading your saved opportunities…</p> : visible.length === 0 ? <div className="empty-state"><strong>{entries.length ? "No entries in this stage." : "Your passport starts here."}</strong><p>Add an opportunity above. Keep its official notice handy and update the stage as you progress.</p></div> :
       <div className="passport-entries">{visible.map((entry) => <article className="passport-entry" key={entry.id}>
         <div className="entry-main"><span className="entry-org">{entry.organisation}</span><h3>{entry.title}</h3><div className="entry-meta">{entry.deadline ? <>Closing date: {new Date(entry.deadline + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</> : "No closing date recorded"}{entry.source && <> · <a href={entry.source} target="_blank" rel="noreferrer">Open source ↗</a></>}</div></div>
-        <label className="stage-control">Stage<select value={entry.stage} onChange={(event) => updateStage(entry.id, event.target.value as Stage)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label>
+        <label className="stage-control">Stage<select value={entry.stage} onChange={(event) => updateStage(entry.id, event.target.value as PassportStage)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label>
         <button className="remove-entry" type="button" onClick={() => removeEntry(entry.id)} aria-label={`Remove ${entry.title}`}>Remove</button>
       </article>)}</div>}
   </div>;
