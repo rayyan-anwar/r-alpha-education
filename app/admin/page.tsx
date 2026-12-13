@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -150,6 +150,31 @@ export default async function AdminPage({ searchParams }: Props) {
                 <form action={publishCourse}><input type="hidden" name="courseId" value={item.id} /><label><input type="checkbox" name="courseConfirmed" value="yes" required /> I reviewed this course</label><button type="submit">Publish course</button></form>
               </article>
             ))}
+          </section>
+          <section className="admin-calendar-section">
+            <div className="section-intro compact"><div><span className="eyebrow">COURSE CONTENT AUTHORING</span><h2>Build the <em>lessons.</em></h2></div><p>Add ordered sections and lesson resources to reviewed courses. Publish a lesson only after checking its material and rights.</p></div>
+            <form action={createCourseSection} className="admin-form">
+              <h3>Add course section</h3>
+              <label>Course<select name="courseId" required defaultValue=""><option value="" disabled>Select a course</option>{(contentCourses ?? []).map((course) => <option key={course.id} value={course.id}>{course.title} · {course.status}</option>)}</select></label>
+              <label>Section title<input name="sectionTitle" required maxLength={180}/></label>
+              <label>Description<textarea name="sectionDescription" maxLength={800}/></label>
+              <label>Position<input name="sectionPosition" type="number" min="0" max="500" defaultValue="0"/></label>
+              <button className="button button-dark" type="submit">Save section</button>
+            </form>
+            <form action={createCourseLesson} className="admin-form">
+              <h3>Add lesson</h3>
+              <label>Section<select name="sectionId" required defaultValue=""><option value="" disabled>Select a section</option>{(contentSections ?? []).map((section) => <option key={section.id} value={section.id}>{section.title} · {(contentCourses ?? []).find((course) => course.id === section.course_id)?.title ?? "Course"}</option>)}</select></label>
+              <label>Lesson title<input name="lessonTitle" required maxLength={180}/></label>
+              <label>Type<select name="lessonType" defaultValue="text"><option value="text">Text / notes</option><option value="video">Video link</option><option value="external">External resource</option></select></label>
+              <label>Lesson notes<textarea name="lessonBody" maxLength={12000} rows={5}/></label>
+              <label>HTTPS resource URL<input name="lessonUrl" type="url" placeholder="https://..."/></label>
+              <label>Duration (minutes)<input name="lessonDuration" type="number" min="0" max="600" defaultValue="0"/></label>
+              <label>Position<input name="lessonPosition" type="number" min="0" max="1000" defaultValue="0"/></label>
+              <label><input type="checkbox" name="lessonPreview" value="yes"/> Free preview lesson</label>
+              <label><input type="checkbox" name="lessonPublish" value="yes"/> Publish lesson now</label>
+              <label><input type="checkbox" name="lessonReviewed" value="yes"/> I reviewed the content and have permission to publish it</label>
+              <button className="button button-dark" type="submit">Save lesson</button>
+            </form>
           </section>
           {isAdmin && (
             <section className="admin-calendar-section">
