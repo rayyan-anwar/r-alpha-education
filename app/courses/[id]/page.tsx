@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { SiteHeader } from "@/app/components/site-header";
+import { SiteFooter } from "@/app/components/site-footer";
+import { enrollFreeCourse, markLessonComplete } from "../actions";
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ enrolled?: string; lesson?: string; error?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: course } = await supabase.from("courses").select("title,description")
+    .eq("id", id).eq("status", "published").maybeSingle();
+  return { title: course ? course.title + " | R-Alpha Education" : "Course | R-Alpha Education", description: course?.description ?? "Reviewed learning course." };
+}
+
+export default async function CourseDetailPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  const notice = await searchParams;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  const supabase = await createClient();
+  const [{ data: course }, { data: claims }] = await Promise.all([
+    supabase.from("courses").select("id,title,description,subject,level,delivery_mode,access_type,price_inr,enrollment_url,instructor_id")
+      .eq("id", id).eq("status", "published").maybeSingle(),
+    supabase.auth.getClaims(),
+  ]);
+  if (!course) notFound();
+
+  const userId = claims?.claims ? String(claims.claims.sub) : null;
+  const [{ data: sections }, { data: enrollment }, { data: teacher }] = await Promise.all([
+    supabase.from("course_sections").select("id,title,description,position").eq("course_id", id).order("position"),
+    userId ? supabase.from("course_enrollments").select("id,status").eq("user_id", userId).eq("course_id", id).maybeSingle() : Promise.resolve({ data: null }),
+    course.instructor_id ? supabase.from("teacher_profiles").select("display_name").eq("user_id", course.instructor_id).eq("approved", true).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const sectionIds = (sections ?? []).map((section) => section.id);
+  const [{ data: lessons }, { data: progress }] = await Promise.all([
+    sectionIds.length ? supabase.from("course_lessons").select("id,section_id,title,lesson_type,body_markdown,content_url,duration_minutes,position,is_preview")
+      .in("section_id", sectionIds).eq("published", true).order("position") : Promise.resolve({ data: [] }),
+    userId ? supabase.from("lesson_progress").select("lesson_id").eq("user_id", userId) : Promise.resolve({ data: [] }),
+  ]);
+  const enrolled = enrollment?.status === "active";
+  const completed = new Set((progress ?? []).map((item) => item.lesson_id));
+  const visibleLessons = (lessons ?? []).filter((lesson) => enrolled || lesson.is_preview);
+  const totalLessons = (lessons ?? []).length;
+  const completedCount = (lessons ?? []).filter((lesson) => completed.has(lesson.id)).length;
+
+  return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
+    <section className="page-hero">
+      <span className="eyebrow">COURSE / {course.subject.toUpperCase()}</span>
+      <h1>{course.title}</h1>
+      <p className="page-lead">{course.description}</p>
+      <div className="course-card-meta"><span>{course.level}</span><span>{course.delivery_mode.replace("_", " ")}</span><span>{teacher?.display_name ?? "Reviewed provider"}</span><strong>{course.access_type === "free" ? "Free" : "₹" + course.price_inr.toLocaleString("en-IN")}</strong></div>
+    </section>
+    {notice.enrolled === "1" && <p className="auth-message" role="status">You are enrolled. Your learning progress will be saved to your account.</p>}
+    {notice.lesson === "done" && <p className="auth-message" role="status">Lesson marked complete.</p>}
+    {notice.error && <p className="auth-error" role="alert">That action could not be completed. Please sign in and try again.</p>}
+    <section className="content-section">
+      <div className="section-intro compact"><div><span className="eyebrow">COURSE CONTENT</span><h2>Learn at<br /><em>your pace.</em></h2></div><p>{enrolled ? completedCount + " of " + totalLessons + " lessons completed." : "Preview available lessons. Enrol to access the complete course and save progress."}</p></div>
+      {!enrolled && course.access_type === "free" && (userId ? <form action={enrollFreeCourse}><input type="hidden" name="courseId" value={id}/><button className="button button-dark" type="submit">Enrol for free ↗</button></form> : <Link className="button button-dark" href="/login">Sign in to enrol ↗</Link>)}
+      {!enrolled && course.access_type === "paid" && <div className="status-note"><strong>Paid course</strong><p>R-Alpha does not process payments yet. The provider handles enrolment and payment on its official destination.</p><a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">Continue to provider ↗</a></div>}
+      {(sections ?? []).length === 0 ? <div className="calendar-empty"><h2>Course content is being prepared.</h2><p>The provider has not published lesson material yet. Check back later.</p></div> : (sections ?? []).map((section) => {
+        const sectionLessons = visibleLessons.filter((lesson) => lesson.section_id === section.id);
+        return <section className="admin-calendar-section" key={section.id}>
+          <h2>{section.title}</h2>{section.description && <p>{section.description}</p>}
+          {sectionLessons.length === 0 ? <p className="roadmap-footnote">Lessons in this section are available after enrolment.</p> : sectionLessons.map((lesson) => <article className="admin-record" key={lesson.id}>
+            <div><span className="eyebrow">{lesson.lesson_type} · {lesson.duration_minutes ? lesson.duration_minutes + " min" : "Lesson"}</span><h3>{lesson.title}</h3>
+              {lesson.body_markdown && <p>{lesson.body_markdown}</p>}
+              {lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">Open lesson resource ↗</a>}
+              {enrolled && completed.has(lesson.id) && <small>Completed</small>}
+            </div>
+            {enrolled && !completed.has(lesson.id) && <form action={markLessonComplete}><input type="hidden" name="lessonId" value={lesson.id}/><input type="hidden" name="courseId" value={id}/><button type="submit">Mark complete</button></form>}
+          </article>)}
+        </section>;
+      })}
+    </section>
+    <Link className="underlined-link" href="/courses">← Back to courses</Link>
+  </main><SiteFooter /></>;
+}
