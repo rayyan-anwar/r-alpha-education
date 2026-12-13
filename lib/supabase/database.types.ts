@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      editorial_audit_log: {
+        Row: { action: string; actor_id: string | null; changed_at: string; id: number; new_record: Json | null; old_record: Json | null; record_id: string; table_name: string }
+        Insert: { action: string; actor_id?: string | null; changed_at?: string; id?: number; new_record?: Json | null; old_record?: Json | null; record_id: string; table_name: string }
+        Update: { action?: string; actor_id?: string | null; changed_at?: string; id?: number; new_record?: Json | null; old_record?: Json | null; record_id?: string; table_name?: string }
+        Relationships: []
+      }
       notification_preferences: {
         Row: { course_updates: boolean; deadline_reminders: boolean; email_enabled: boolean; in_app_enabled: boolean; updated_at: string; user_id: string; weekly_learning_summary: boolean }
         Insert: { course_updates?: boolean; deadline_reminders?: boolean; email_enabled?: boolean; in_app_enabled?: boolean; updated_at?: string; user_id: string; weekly_learning_summary?: boolean }
