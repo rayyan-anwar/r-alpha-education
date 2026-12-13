@@ -33,31 +33,42 @@
 - [x] Basic editor workflow to draft and publish manually verified exam notices.
 - [x] Public calendar renders only published exam notices and their source links.
 - [ ] Expand beyond the original 24-question mixed set into exam-specific topic banks with reviewed provenance.
-- [x] Timed 15-minute, 24-question mixed starter mock with automatic timeout and answer explanations.\n- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
-- [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.\n- [x] Starter-mock analytics: attempt history, average/best accuracy and topic-level performance for the original mixed question set.\n- [ ] Exam-specific analytics across independently reviewed question banks.
+- [x] Timed 15-minute, 24-question mixed starter mock with automatic timeout and answer explanations.
+- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
+- [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.
+- [x] Starter-mock analytics: attempt history, average/best accuracy and topic-level performance for the original mixed question set.
+- [ ] Exam-specific analytics across independently reviewed question banks.
 - [ ] Content licensing and provenance checks.
 
 ## Phase 4: accounts and learning
-- [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.\n- [x] Private saved-course list with per-user RLS and dashboard access.
+- [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.
+- [x] Private saved-course list with per-user RLS and dashboard access.
 - [x] Free/paid course labels, INR pricing metadata and optional approved teacher assignment.
-- [x] Approved teacher workspace to submit course drafts for editorial review and track own listings.\n- [x] Course sections and lesson metadata, published lesson access, free-course enrolment and per-lesson progress tracking.\n- [ ] Recorded lesson file hosting, live class scheduling, paid enrolment and payment processing.
-- [x] Email magic-link authentication foundation using Supabase SSR.\n- [x] Google OAuth sign-in action and login option; provider credentials/configuration remain external.
+- [x] Approved teacher workspace to submit course drafts for editorial review and track own listings.
+- [x] Course sections and lesson metadata, published lesson access, free-course enrolment and per-lesson progress tracking.
+- [ ] Recorded lesson file hosting, live class scheduling, paid enrolment and payment processing.
+- [x] Email magic-link authentication foundation using Supabase SSR.
+- [x] Google OAuth sign-in action and login option; provider credentials/configuration remain external.
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
 - [ ] Finish Auth redirect/email configuration, add Google OAuth credentials, and test real sign-in end to end.
-- [x] Private saved-course list and student dashboard entry.\n- [ ] Course catalogue, recorded lessons, live class integration and enrollment.
+- [x] Private saved-course list and student dashboard entry.
+- [ ] Course catalogue, recorded lessons, live class integration and enrollment.
 
 ## Phase 5: administration and production readiness
 - [x] Editorial dashboard for opportunity and exam notice drafts.
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
-- [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.\n- [ ] Full editorial editing UI, correction history review screen and multi-editor review controls.
+- [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
+- [ ] Full editorial editing UI, correction history review screen and multi-editor review controls.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
-- [x] Per-user notification preference storage schema and student settings UI.\n- [ ] Notification delivery workers and email/push/WhatsApp integrations.
-- [x] Editorial audit log capture, admin-only read policy and recent-history viewer.\n- [ ] API rate limiting, backup/restore drills and production monitoring.
+- [x] Per-user notification preference storage schema and student settings UI.
+- [ ] Notification delivery workers and email/push/WhatsApp integrations.
+- [x] Editorial audit log capture, admin-only read policy and recent-history viewer.
+- [ ] API rate limiting, backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
 - [x] Production deployment is READY on the canonical Vercel domain for source commit `d9d7e0092de420ed94d0bc6cb7cc13886c83e5ea`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
