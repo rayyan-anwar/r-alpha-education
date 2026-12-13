@@ -143,3 +143,49 @@ export async function publishExamEvent(formData: FormData) {
   revalidatePath("/calendar");
   redirect("/admin?exam-published=1");
 }
+
+async function requireAdmin() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims) redirect("/login");
+  const userId = String(data.claims.sub);
+  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  if (!(roles ?? []).some((item) => item.role === "admin")) redirect("/dashboard");
+  return { supabase, userId };
+}
+
+export async function reviewTeacherApplication(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const id = required(formData, "applicationId");
+  const decision = required(formData, "decision");
+  if (!id || !["approved", "rejected"].includes(decision)) redirect("/admin?error=teacher-review");
+
+  const { data: application, error: fetchError } = await supabase.from("teacher_applications")
+    .select("user_id,display_name,subject,experience_summary")
+    .eq("id", id).eq("status", "pending").single();
+  if (fetchError || !application) redirect("/admin?error=teacher-review");
+
+  if (decision === "approved") {
+    const { error: profileError } = await supabase.from("teacher_profiles").insert({
+      user_id: application.user_id,
+      display_name: application.display_name,
+      subjects: [application.subject],
+      bio: application.experience_summary,
+      approved: true,
+      updated_at: new Date().toISOString(),
+    });
+    if (profileError) redirect("/admin?error=teacher-profile");
+  }
+
+  const { error } = await supabase.from("teacher_applications").update({
+    status: decision,
+    reviewed_by: userId,
+    reviewed_at: new Date().toISOString(),
+  }).eq("id", id).eq("status", "pending");
+  if (error) {
+    if (decision === "approved") await supabase.from("teacher_profiles").delete().eq("user_id", application.user_id);
+    redirect("/admin?error=teacher-save");
+  }
+  revalidatePath("/admin");
+  redirect("/admin?teacher-reviewed=1");
+}
