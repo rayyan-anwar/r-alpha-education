@@ -37,6 +37,9 @@
 - [ ] Content licensing and provenance checks.
 
 ## Phase 4: accounts and learning
+- [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.
+- [x] Free/paid course labels, INR pricing metadata and optional approved teacher assignment.
+- [ ] Recorded lesson hosting, live class scheduling, enrollment tracking and payment processing.
 - [x] Email magic-link authentication foundation using Supabase SSR.
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
