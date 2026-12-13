@@ -254,6 +254,43 @@ export type Database = {
           },
         ]
       }
+      quiz_attempts: {
+        Row: {
+          answers: Json
+          completed_at: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          quiz_key: string
+          score: number
+          total_questions: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: Json
+          completed_at?: string
+          created_at?: string
+          duration_seconds: number
+          id?: string
+          quiz_key: string
+          score: number
+          total_questions: number
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          completed_at?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          quiz_key?: string
+          score?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
