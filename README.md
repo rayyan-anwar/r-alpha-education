@@ -16,7 +16,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ### Public experience
 - Responsive editorial-style homepage and shared navigation.
-- Learning, Exam Preparation, Practice, Official Exam Calendar, Opportunities and Scholarships pages.
+- Learning, Exam Preparation, Practice, Course Catalogue, Verified Teachers, Official Exam Calendar, Opportunities and Scholarships pages.
 - Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS, Employment News, National Career Service, National Scholarship Portal and Apprenticeship India.
 - Public opportunity and scholarship listings read only manually reviewed, published database records.
 - Public exam calendar reads published notices only and distinguishes confirmed, tentative and notice-only dates.
@@ -33,7 +33,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ### Editorial experience
 - Role-checked admin/editor dashboard.
-- Create opportunity, scholarship and exam notice drafts with official authority and notice URLs.
+- Create opportunity, scholarship and exam notice drafts, plus course drafts with provider destinations.
 - Manual review attestation before publishing.
 - Admin-only teacher application approval/rejection.
 - Initial RLS-protected database schema, indexes and private authorization helpers.
@@ -41,15 +41,15 @@ R-Alpha Education is a free-first student learning and career information platfo
 ### Important scope limits
 - The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
 - Practice currently contains an original eight-question mixed aptitude starter set, not official exam papers or a complete syllabus.
-- The editorial dashboard supports initial create-and-publish workflows; full editing, correction history, expiry automation, search/filtering and audit history remain pending.
+- The editorial dashboard supports initial create-and-publish workflows; full editing, correction history, expiry automation, advanced eligibility filters and audit history remain pending.
 - Email sign-in must be tested after configuring Supabase Auth redirect URLs. The first owner admin role must be granted once through the documented SQL procedure.
-- This is not yet a production-ready learning management system. Courses, recorded/live lessons, payments, notifications, legal controls, monitoring and recovery testing remain future work.
+- This is not yet a production-ready learning management system. Recorded/live lesson delivery, in-app enrolment and payments, notifications, legal controls, monitoring and recovery testing remain future work.
 
 ## Stack and performance
 - Next.js App Router, TypeScript and React.
 - Supabase Postgres, Auth and row-level security.
 - CSS-first styling, system fonts, no UI framework, no animation library and no remote font dependency.
-- Server-rendered public pages and lightweight client-side workspaces.
+- Server-rendered public pages, lightweight client-side workspaces and baseline security response headers.
 
 ## Local development
 - Node.js 22.x.
