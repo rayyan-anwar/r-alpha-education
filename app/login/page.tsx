@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { sendMagicLink } from "./actions";
+import { sendMagicLink, signInWithGoogle } from "./actions";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 
@@ -15,6 +15,7 @@ export default async function LoginPage({ searchParams }: Props) {
           <span className="eyebrow">R-ALPHA EDUCATION · STUDENT ACCOUNT</span>
           <h1>Welcome <em>back.</em></h1>
           <p className="auth-lead">Sign in with a secure email link. No password to remember.</p>
+          {params.error === "google" && <p className="auth-error" role="alert">Google sign-in is unavailable until the Google provider is configured in Supabase.</p>}
           {params.sent === "1" ? (
             <div className="auth-message" role="status">
               <strong>Check your inbox.</strong>
@@ -30,6 +31,7 @@ export default async function LoginPage({ searchParams }: Props) {
               <button className="button button-dark" type="submit">Send secure sign-in link <span>↗</span></button>
             </form>
           )}
+          <form action={signInWithGoogle} className="auth-form"><button className="button button-light" type="submit">Continue with Google</button></form>
           <p className="auth-footnote">New here? Enter your email and we will create a student account after verification. By continuing, you agree to use the platform responsibly.</p>
           <Link className="underlined-link" href="/">Back to home</Link>
         </section>
