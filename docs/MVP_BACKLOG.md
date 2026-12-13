@@ -21,7 +21,7 @@
 - [x] Scholarship scheme table, RLS and manual draft/publish workflow.
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
 - [x] Opportunity Passport: local use for guests and account-backed cross-device sync for signed-in students.
-- [ ] Automated deadline reminders and verified opportunity change alerts.
+- [x] Daily India-time automatic expiry for published opportunities and scholarships.\n- [ ] Automated deadline reminders and verified opportunity change alerts.
 
 ## Phase 3: exam practice and planning
 - [x] Seven-day study roadmap with browser-local guest progress and account-backed progress sync.
