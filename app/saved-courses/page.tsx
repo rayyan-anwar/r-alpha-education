@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
+import { toggleCourseSave } from "@/app/courses/actions";
 
 export const metadata = { title: "Saved courses | R-Alpha Education", description: "Your private list of courses saved for later." };
 
@@ -31,7 +32,7 @@ export default async function SavedCoursesPage() {
       : <div className="course-directory">{ordered.map((course) => <article className="course-card" key={course.id}>
         <div className="course-card-top"><span>{course.subject} · {course.level}</span><strong>{course.access_type === "free" ? "Free" : `₹${course.price_inr.toLocaleString("en-IN")}`}</strong></div>
         <h2>{course.title}</h2><p>{course.description}</p>
-        <a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">View course and enrol ↗</a>
+        <div className="course-card-actions"><a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">View course and enrol ↗</a><form action={toggleCourseSave}><input type="hidden" name="courseId" value={course.id} /><button type="submit">Remove from saved courses</button></form></div>
       </article>)}</div>}
     <Link className="underlined-link" href="/dashboard">Back to dashboard</Link>
   </main><SiteFooter /></>;
