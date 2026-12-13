@@ -20,7 +20,7 @@ export function StudyRoadmap() {
   const [syncMessage, setSyncMessage] = useState("");
 
   useEffect(() => {
-    try { const value = window.localStorage.getItem(key); if (value) { const parsed: unknown = JSON.parse(value); if (Array.isArray(parsed)) setDone(parsed.filter((item): item is string => typeof item === "string" && tasks.some((task) => task.day === item))); } } catch { /* Keep a usable in-session checklist. */ }
+    try { const value = window.localStorage.getItem(key); if (value) { const parsed: unknown = JSON.parse(value); if (Array.isArray(parsed)) { const savedDone = parsed.filter((item): item is string => typeof item === "string" && tasks.some((task) => task.day === item)); queueMicrotask(() => setDone(savedDone)); } } } catch { /* Keep a usable in-session checklist. */ }
     setLoaded(true);
     fetch("/api/progress").then(async (response) => {
       if (!response.ok) return;
