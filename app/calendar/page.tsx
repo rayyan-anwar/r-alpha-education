@@ -18,7 +18,7 @@ export default async function CalendarPage() {
     .order("event_date", { ascending: true })
     .limit(100);
 
-  return <><SiteHeader /><main>
+  return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Use the issuing authority’s own calendar and notices for confirmed dates. Tentative schedules must never be mistaken for final dates.</p></section>
     <section className="content-section page-wrap">
       {(events ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">VERIFICATION FIRST</span><h2>No dates published<br /><em>without a notice.</em></h2><p>There are no independently verified exam dates in this calendar yet. We will publish a date only after checking the official notice, its publication date and whether the schedule is confirmed or tentative.</p></div> :
