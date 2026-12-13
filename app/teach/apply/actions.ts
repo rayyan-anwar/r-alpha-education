@@ -8,6 +8,8 @@ export async function submitTeacherApplication(formData: FormData) {
   const { data: claims, error: authError } = await supabase.auth.getClaims();
   if (authError || !claims?.claims) redirect("/login");
   const userId = String(claims.claims.sub);
+  const { data: pending } = await supabase.from("teacher_applications").select("id").eq("user_id", userId).eq("status", "pending").maybeSingle();
+  if (pending) redirect("/teach/apply?pending=1");
   const displayName = String(formData.get("displayName") ?? "").trim().slice(0, 120);
   const subject = String(formData.get("subject") ?? "").trim().slice(0, 120);
   const experience = String(formData.get("experience") ?? "").trim().slice(0, 1600);
