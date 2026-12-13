@@ -53,3 +53,7 @@ A record is publishable only when its official source, eligibility, publication 
 The dedicated database reference is `sgpikbtpcbrdgfwscsxx`. The project is in `ap-south-1`. Vercel environment variables are configured for production, preview and development. No service-role key is exposed to the client.
 
 The Supabase security advisor returned no security lints after the initial schema was applied. Performance advisor warnings were reviewed; foreign-key indexes were added and editor management policies were split by action to avoid duplicate permissive SELECT policies. Re-run advisors after future schema changes.
+
+
+## Latest database advisor review
+The Supabase security advisor reports no security lints. The performance advisor currently reports unused-index informational notices because the new project has no production rows or query workload yet. Keep the foreign-key and filter indexes until real query plans and traffic demonstrate that any are unnecessary; do not remove them based only on an empty database.
