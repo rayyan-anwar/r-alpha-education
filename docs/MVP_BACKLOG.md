@@ -43,7 +43,7 @@
 - [x] Email magic-link authentication foundation using Supabase SSR.
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
-- [x] Teacher application form, admin-only approval/rejection workflow and public approved-teacher directory.
+- [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
 - [ ] Finish Auth redirect/email configuration and test real sign-in end to end.
 - [ ] Course catalogue, recorded lessons, live class integration and enrollment.
 
