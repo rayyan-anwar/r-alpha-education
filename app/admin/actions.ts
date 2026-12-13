@@ -34,6 +34,7 @@ export async function createOpportunityDraft(formData: FormData) {
   const title = required(formData, "title");
   const summary = required(formData, "summary");
   const eligibility = required(formData, "eligibility");
+  const location = required(formData, "location");
   const noticeUrl = required(formData, "noticeUrl");
   const publicationDate = required(formData, "publicationDate") || null;
   const deadline = required(formData, "deadline") || null;
@@ -55,6 +56,7 @@ export async function createOpportunityDraft(formData: FormData) {
     title,
     summary,
     eligibility,
+    location: location || null,
     official_notice_url: noticeUrl,
     publication_date: publicationDate,
     deadline,
