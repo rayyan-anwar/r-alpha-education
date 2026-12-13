@@ -293,3 +293,21 @@ export async function publishCourse(formData: FormData) {
   revalidatePath("/courses");
   redirect("/admin?course-published=1");
 }
+
+export async function reviewDataRequest(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const id = required(formData, "requestId");
+  const status = required(formData, "requestStatus");
+  const resolutionNote = required(formData, "resolutionNote").slice(0, 1000);
+  if (!id || !["in_progress", "completed", "rejected"].includes(status)) redirect("/admin?error=data-request");
+  const { error } = await supabase.from("user_data_requests").update({
+    status,
+    reviewed_by: userId,
+    reviewed_at: new Date().toISOString(),
+    resolution_note: resolutionNote || null,
+  }).eq("id", id).eq("status", "pending");
+  if (error) redirect("/admin?error=data-request");
+  revalidatePath("/admin");
+  revalidatePath("/account");
+  redirect("/admin?data-request-reviewed=1");
+}
