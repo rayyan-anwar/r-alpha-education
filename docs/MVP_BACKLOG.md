@@ -34,13 +34,13 @@
 - [x] Public calendar renders only published exam notices and their source links.
 - [ ] Expand beyond the original 24-question mixed set into exam-specific topic banks with reviewed provenance.
 - [x] Timed 15-minute, 24-question mixed starter mock with automatic timeout and answer explanations.\n- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
-- [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.\n- [ ] Detailed learning analytics and topic-level performance trends.
+- [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.\n- [x] Starter-mock analytics: attempt history, average/best accuracy and topic-level performance for the original mixed question set.\n- [ ] Exam-specific analytics across independently reviewed question banks.
 - [ ] Content licensing and provenance checks.
 
 ## Phase 4: accounts and learning
 - [x] Course catalogue schema with RLS, editor draft/publish workflow and public search/filter page.\n- [x] Private saved-course list with per-user RLS and dashboard access.
 - [x] Free/paid course labels, INR pricing metadata and optional approved teacher assignment.
-- [x] Approved teacher workspace to submit course drafts for editorial review and track own listings.\n- [ ] Recorded lesson hosting, live class scheduling, enrollment tracking and payment processing.
+- [x] Approved teacher workspace to submit course drafts for editorial review and track own listings.\n- [x] Course sections and lesson metadata, published lesson access, free-course enrolment and per-lesson progress tracking.\n- [ ] Recorded lesson file hosting, live class scheduling, paid enrolment and payment processing.
 - [x] Email magic-link authentication foundation using Supabase SSR.\n- [x] Google OAuth sign-in action and login option; provider credentials/configuration remain external.
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
@@ -52,12 +52,12 @@
 - [x] Editorial dashboard for opportunity and exam notice drafts.
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
-- [ ] Add full editorial editing, audit history and multi-editor review controls.
+- [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.\n- [ ] Full editorial editing UI, correction history review screen and multi-editor review controls.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
-- [ ] Notifications with user controls.
-- [ ] Rate limiting, audit logs, backups and monitoring.
+- [x] Per-user notification preference storage schema.\n- [ ] Notification settings UI, delivery workers and email/push/WhatsApp integrations.
+- [x] Editorial audit log capture and admin-only read policy.\n- [ ] API rate limiting, backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
 - [x] Production deployment is READY on the canonical Vercel domain for source commit `d9d7e0092de420ed94d0bc6cb7cc13886c83e5ea`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
@@ -71,3 +71,13 @@
 
 ## Release gate
 The app is not yet production-ready. Do not describe it as complete until real sign-in and email delivery are verified, the first admin is provisioned, full editorial controls are tested, legal/privacy controls are present, and security/accessibility/performance/recovery checks pass.
+
+
+## Priority 0-5 implementation update (2026-12-13)
+
+- Course delivery foundations now include ordered sections, published lesson metadata, secure free enrolment and account-scoped lesson completion. The current release supports external HTTPS lesson resources and text content; it does not host uploaded video files.
+- Student analytics now summarize saved starter-mock attempts and topic-level accuracy. They are not exam-specific rank predictions.
+- Editorial changes to courses, opportunities, exam events and scholarships are captured in an append-only audit table. Admin-only access is enforced with RLS.
+- Notification preferences have a database schema. No email, push or WhatsApp delivery worker is active yet.
+- Paid enrolment is intentionally not enabled. No payment provider account or webhook secret is configured, and paid courses continue to use their provider's external enrolment destination.
+- The new schema and UI still require production build, mobile QA, authenticated end-to-end testing and review of Supabase advisors before release.
