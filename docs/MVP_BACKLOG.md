@@ -69,7 +69,8 @@
 - [x] Per-user notification preference storage schema and student settings UI.
 - [ ] Notification delivery workers and email/push/WhatsApp integrations.
 - [x] Editorial audit log capture, admin-only read policy and recent-history viewer.
-- [ ] API rate limiting, backup/restore drills and production monitoring.
+- [x] Authenticated per-user API rate limiting for quiz submissions (10/minute), Passport (30/minute) and study progress (60/minute) via a server-side database function.
+- [ ] Backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
 - [x] Production deployment is READY on the canonical Vercel domain for source commit `d9d7e0092de420ed94d0bc6cb7cc13886c83e5ea`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
@@ -92,4 +93,4 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - Editorial changes to courses, opportunities, exam events and scholarships are captured in an append-only audit table. Admin-only access is enforced with RLS.
 - Notification preferences have a database schema. No email, push or WhatsApp delivery worker is active yet.
 - Paid enrolment is intentionally not enabled. No payment provider account or webhook secret is configured, and paid courses continue to use their provider's external enrolment destination.
-- Structured qualification, age and eligible-category fields now power opportunity and scholarship filters. The new schema and UI still require production build, mobile QA, authenticated end-to-end testing and review of Supabase advisors before release.
+- Structured qualification, age and eligible-category fields now power opportunity and scholarship filters. Authenticated quiz submissions now have database-enforced per-user rate limits. The changes still require production build, mobile QA, authenticated end-to-end testing and review of Supabase advisors before release.
