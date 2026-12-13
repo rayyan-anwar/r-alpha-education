@@ -18,7 +18,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Responsive editorial-style homepage and shared navigation.
 - Learning, Exam Preparation, Practice, Course Catalogue, Verified Teachers, Official Exam Calendar, Opportunities and Scholarships pages.
 - Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS, Employment News, National Career Service, National Scholarship Portal and Apprenticeship India.
-- Public opportunity and scholarship listings read only manually reviewed, published database records.
+- Public opportunity and scholarship listings read only manually reviewed, published database records, with filters for qualification, age range, location and eligible categories.
 - Public exam calendar reads published notices only and distinguishes confirmed, tentative and notice-only dates.
 - Empty states explicitly say when no verified records are available.
 
@@ -26,7 +26,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Email magic-link authentication foundation using Supabase SSR.
 - Protected student dashboard, private profile editing and sign-out.
 - Student role is assigned automatically on registration. Elevated roles cannot be granted from the browser.
-- Opportunity Passport saves to the student's account and syncs across devices when signed in; guests use browser-local storage.
+- Opportunity Passport saves to the student's account and syncs across devices when signed in; guests use browser-local storage. Authenticated Passport, study-progress and quiz-write APIs have per-user database-enforced rate limits.
 - Seven-day Study Roadmap syncs to the account when signed in; guests use browser-local storage.
 - Teacher application form with admin-only transactional moderation, teacher role grant and a public directory of approved teacher profiles.
 - Course catalogue with editor-reviewed drafts, optional approved instructor assignment and public publishing.
