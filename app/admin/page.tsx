@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -16,11 +16,13 @@ export default async function AdminPage({ searchParams }: Props) {
   const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
   if (!(roles ?? []).some((item) => item.role === "admin" || item.role === "editor")) redirect("/dashboard");
 
-  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }, { data: scholarshipDrafts }] = await Promise.all([
+  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }, { data: scholarshipDrafts }, { data: courseDrafts }, { data: approvedTeachers }] = await Promise.all([
     supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
     supabase.from("scholarships").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
+    supabase.from("courses").select("id,title,description,subject,level,delivery_mode,access_type,price_inr,enrollment_url").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
+    supabase.from("teacher_profiles").select("user_id,display_name,subjects").eq("approved", true).order("display_name", { ascending: true }).limit(100),
   ]);
 
   return (
@@ -82,6 +84,22 @@ export default async function AdminPage({ searchParams }: Props) {
             <button className="button button-dark" type="submit">Save scholarship draft <span>↗</span></button>
           </form>
 
+          <form action={createCourseDraft} className="admin-form">
+            <h2>New course draft</h2>
+            <div className="admin-form-grid">
+              <label>Course title<input name="courseTitle" required maxLength={180} /></label>
+              <label>Subject<input name="courseSubject" required maxLength={100} /></label>
+              <label>Level or exam family<input name="courseLevel" required maxLength={100} placeholder="e.g. Beginner / SSC CGL" /></label>
+              <label>Delivery format<select name="deliveryMode" defaultValue="self_paced"><option value="self_paced">Self-paced</option><option value="live">Live classes</option><option value="cohort">Cohort / batch</option></select></label>
+              <label>Access type<select name="accessType" defaultValue="free"><option value="free">Free</option><option value="paid">Paid</option></select></label>
+              <label>Price in INR<input name="priceInr" type="number" min="0" step="1" defaultValue="0" /></label>
+              <label>Approved teacher <span className="optional">(optional)</span><select name="instructorId" defaultValue=""><option value="">No instructor assigned</option>{(approvedTeachers ?? []).map((teacher) => <option key={teacher.user_id} value={teacher.user_id}>{teacher.display_name} · {teacher.subjects.join(", ")}</option>)}</select></label>
+              <label>Course or enrollment URL<input name="enrollmentUrl" type="url" required placeholder="https://..." /></label>
+              <label>Course description<textarea name="courseDescription" required maxLength={1600} /></label>
+            </div>
+            <button className="button button-dark" type="submit">Save course draft <span>↗</span></button>
+          </form>
+
           <section>
             <div className="section-intro compact">
               <div><span className="eyebrow">AWAITING HUMAN REVIEW</span><h2>Opportunity <em>drafts.</em></h2></div>
@@ -116,6 +134,18 @@ export default async function AdminPage({ searchParams }: Props) {
               <article className="admin-record" key={item.id}>
                 <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.summary}</p><p>Deadline: {item.deadline ?? "Not specified"} · Publication: {item.publication_date ?? "Not specified"}</p><Link className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Open official scheme notice ↗</Link></div>
                 <form action={publishScholarship}><input type="hidden" name="scholarshipId" value={item.id} /><label><input type="checkbox" name="scholarshipConfirmed" value="yes" required /> I verified this scheme</label><button type="submit">Publish after review</button></form>
+              </article>
+            ))}
+          </section>
+          <section className="admin-calendar-section">
+            <div className="section-intro compact">
+              <div><span className="eyebrow">COURSE REVIEW</span><h2>Course <em>drafts.</em></h2></div>
+              <p>Review the syllabus, delivery format, instructor and destination before listing a course publicly.</p>
+            </div>
+            {(courseDrafts ?? []).length === 0 ? <div className="admin-empty">No course drafts yet.</div> : (courseDrafts ?? []).map((item) => (
+              <article className="admin-record" key={item.id}>
+                <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.subject} · {item.level} · {item.delivery_mode.replace("_"," ")} · {item.access_type === "free" ? "Free" : `₹${item.price_inr}`}</p><p>{item.description}</p><Link className="underlined-link" href={item.enrollment_url} target="_blank" rel="noreferrer">Review course destination ↗</Link></div>
+                <form action={publishCourse}><input type="hidden" name="courseId" value={item.id} /><label><input type="checkbox" name="courseConfirmed" value="yes" required /> I reviewed this course</label><button type="submit">Publish course</button></form>
               </article>
             ))}
           </section>
