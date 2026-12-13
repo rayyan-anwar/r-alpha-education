@@ -356,6 +356,10 @@ export type Database = {
       }
       opportunities: {
         Row: {
+          age_maximum: number | null
+          age_minimum: number | null
+          eligible_categories: string[]
+          minimum_qualification: string | null
           created_at: string
           deadline: string | null
           eligibility: string
@@ -374,6 +378,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age_maximum?: number | null
+          age_minimum?: number | null
+          eligible_categories?: string[]
+          minimum_qualification?: string | null
           created_at?: string
           deadline?: string | null
           eligibility: string
@@ -391,6 +399,10 @@ export type Database = {
           verified_at?: string | null
         }
         Update: {
+          age_maximum?: number | null
+          age_minimum?: number | null
+          eligible_categories?: string[]
+          minimum_qualification?: string | null
           created_at?: string
           deadline?: string | null
           eligibility?: string
@@ -1100,6 +1112,10 @@ export type Database = {
       }
       scholarships: {
         Row: {
+          age_maximum: number | null
+          age_minimum: number | null
+          eligible_categories: string[]
+          minimum_qualification: string | null
           created_at: string
           deadline: string | null
           eligibility: string
@@ -1118,6 +1134,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age_maximum?: number | null
+          age_minimum?: number | null
+          eligible_categories?: string[]
+          minimum_qualification?: string | null
           created_at?: string
           deadline?: string | null
           eligibility: string
@@ -1135,6 +1155,10 @@ export type Database = {
           verified_at?: string | null
         }
         Update: {
+          age_maximum?: number | null
+          age_minimum?: number | null
+          eligible_categories?: string[]
+          minimum_qualification?: string | null
           created_at?: string
           deadline?: string | null
           eligibility?: string
