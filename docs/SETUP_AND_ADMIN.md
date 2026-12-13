@@ -6,6 +6,7 @@
 - Region: `ap-south-1` (Mumbai)
 - Database: dedicated to R-Alpha Education; never share with CampusPulse.
 - Browser-safe API configuration is already stored in Vercel project environment variables.
+- Vercel Node runtime is pinned to 22.x and the serverless function region is set to Mumbai (bom1), close to the Supabase database.
 
 ## One-time Auth URL configuration
 
