@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 const tasks = [
   { day: "01", title: "Read the official syllabus", detail: "Mark topics as familiar, new or difficult." },
@@ -11,34 +11,62 @@ const tasks = [
   { day: "06", title: "Revise difficult areas", detail: "Return to topics that need another pass." },
   { day: "07", title: "Review and reset", detail: "Record progress and plan the next week." },
 ];
-const key = "ralpha-education-roadmap-v1";
+const storageKey = "ralpha-education-roadmap-v1";
+const changeEvent = "ralpha-roadmap-change";
+
+function subscribeToLocalProgress(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(changeEvent, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(changeEvent, onChange);
+  };
+}
+
+function getLocalProgress() {
+  return window.localStorage.getItem(storageKey) ?? "[]";
+}
+
+function getServerProgress() {
+  return "[]";
+}
+
+function parseProgress(value: string) {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string" && tasks.some((task) => task.day === item))
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 export function StudyRoadmap() {
-  const [done, setDone] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [accountSync, setAccountSync] = useState(false);
+  const localSnapshot = useSyncExternalStore(subscribeToLocalProgress, getLocalProgress, getServerProgress);
+  const localDone = useMemo(() => parseProgress(localSnapshot), [localSnapshot]);
+  const [accountDone, setAccountDone] = useState<string[] | null>(null);
   const [syncMessage, setSyncMessage] = useState("");
+  const accountSync = accountDone !== null;
+  const done = accountDone ?? localDone;
 
   useEffect(() => {
-    try { const value = window.localStorage.getItem(key); if (value) { const parsed: unknown = JSON.parse(value); if (Array.isArray(parsed)) { const savedDone = parsed.filter((item): item is string => typeof item === "string" && tasks.some((task) => task.day === item)); queueMicrotask(() => setDone(savedDone)); } } } catch { /* Keep a usable in-session checklist. */ }
-    setLoaded(true);
     fetch("/api/progress").then(async (response) => {
       if (!response.ok) return;
       const result = await response.json();
       if (Array.isArray(result.done)) {
-        setDone(result.done.filter((item: unknown): item is string => typeof item === "string" && tasks.some((task) => task.day === item)));
-        setAccountSync(true);
+        const saved = result.done.filter((item: unknown): item is string => typeof item === "string" && tasks.some((task) => task.day === item));
+        setAccountDone(saved);
         setSyncMessage("Progress syncs to your student account.");
       }
     }).catch(() => undefined);
   }, []);
 
-  useEffect(() => { if (loaded) { try { window.localStorage.setItem(key, JSON.stringify(done)); } catch { /* Storage is optional. */ } } }, [done, loaded]);
-
   const toggle = (day: string) => {
     const completed = !done.includes(day);
-    setDone((current) => completed ? [...current, day] : current.filter((item) => item !== day));
+    const nextDone = completed ? [...done, day] : done.filter((item) => item !== day);
     if (accountSync) {
+      setAccountDone(nextDone);
       fetch("/api/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -46,6 +74,14 @@ export function StudyRoadmap() {
       }).then((response) => {
         if (!response.ok) setSyncMessage("Could not sync this change. Please refresh and try again.");
       }).catch(() => setSyncMessage("Could not sync this change. Please check your connection."));
+      return;
+    }
+
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(nextDone));
+      window.dispatchEvent(new Event(changeEvent));
+    } catch {
+      setSyncMessage("Browser storage is unavailable. Progress will remain for this session only.");
     }
   };
 
