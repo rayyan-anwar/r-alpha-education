@@ -23,7 +23,8 @@ export default async function AdminPage({ searchParams }: Props) {
     supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
     supabase.from("scholarships").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("courses").select("id,title,description,subject,level,delivery_mode,access_type,price_inr,enrollment_url").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
-    supabase.from("teacher_profiles").select("user_id,display_name,subjects").eq("approved", true).order("display_name", { ascending: true }).limit(100),\n    isAdmin ? supabase.from("user_data_requests").select("id,user_id,request_type,details,status,created_at").in("status", ["pending", "in_progress"]).order("created_at", { ascending: true }).limit(100) : Promise.resolve({ data: [] }),
+    supabase.from("teacher_profiles").select("user_id,display_name,subjects").eq("approved", true).order("display_name", { ascending: true }).limit(100),
+    isAdmin ? supabase.from("user_data_requests").select("id,user_id,request_type,details,status,created_at").in("status", ["pending", "in_progress"]).order("created_at", { ascending: true }).limit(100) : Promise.resolve({ data: [] }),
   ]);
 
   return (
