@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -16,10 +16,11 @@ export default async function AdminPage({ searchParams }: Props) {
   const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
   if (!(roles ?? []).some((item) => item.role === "admin" || item.role === "editor")) redirect("/dashboard");
 
-  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }] = await Promise.all([
+  const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }, { data: scholarshipDrafts }] = await Promise.all([
     supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
     supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
+    supabase.from("scholarships").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
   ]);
 
   return (
@@ -65,6 +66,22 @@ export default async function AdminPage({ searchParams }: Props) {
             <button className="button button-dark" type="submit">Save exam notice draft <span>↗</span></button>
           </form>
 
+          <form action={createScholarshipDraft} className="admin-form">
+            <h2>New scholarship draft</h2>
+            <div className="admin-form-grid">
+              <label>Issuing authority<input name="scholarshipSourceName" required maxLength={160} placeholder="e.g. National Scholarship Portal" /></label>
+              <label>Official authority URL<input name="scholarshipSourceUrl" type="url" required placeholder="https://..." /></label>
+              <label>Scheme or scholarship title<input name="scholarshipTitle" required maxLength={200} /></label>
+              <label>Official scheme notice URL<input name="scholarshipNoticeUrl" type="url" required placeholder="https://..." /></label>
+              <label>Publication date<input name="scholarshipPublicationDate" type="date" /></label>
+              <label>Application deadline<input name="scholarshipDeadline" type="date" /></label>
+              <label>State or coverage <span className="optional">(optional)</span><input name="scholarshipLocation" maxLength={120} placeholder="e.g. All India" /></label>
+              <label>Short summary<textarea name="scholarshipSummary" required maxLength={1200} /></label>
+              <label>Eligibility<textarea name="scholarshipEligibility" required maxLength={1200} /></label>
+            </div>
+            <button className="button button-dark" type="submit">Save scholarship draft <span>↗</span></button>
+          </form>
+
           <section>
             <div className="section-intro compact">
               <div><span className="eyebrow">AWAITING HUMAN REVIEW</span><h2>Opportunity <em>drafts.</em></h2></div>
@@ -87,6 +104,18 @@ export default async function AdminPage({ searchParams }: Props) {
               <article className="admin-record" key={item.id}>
                 <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.exam_name} · {item.event_type} · {item.date_status.replace("_"," ")}</p><p>Event date: {item.event_date ?? "Not stated"} · Notice date: {item.publication_date ?? "Not stated"}</p><Link className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Open official notice ↗</Link></div>
                 <form action={publishExamEvent}><input type="hidden" name="examId" value={item.id} /><label><input type="checkbox" name="examConfirmed" value="yes" required /> I verified this notice</label><button type="submit">Publish after review</button></form>
+              </article>
+            ))}
+          </section>
+          <section className="admin-calendar-section">
+            <div className="section-intro compact">
+              <div><span className="eyebrow">SCHOLARSHIP NOTICE REVIEW</span><h2>Scholarship <em>drafts.</em></h2></div>
+              <p>Verify the official scheme notice, eligibility rules and application window before publication.</p>
+            </div>
+            {(scholarshipDrafts ?? []).length === 0 ? <div className="admin-empty">No scholarship drafts yet.</div> : (scholarshipDrafts ?? []).map((item) => (
+              <article className="admin-record" key={item.id}>
+                <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.summary}</p><p>Deadline: {item.deadline ?? "Not specified"} · Publication: {item.publication_date ?? "Not specified"}</p><Link className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Open official scheme notice ↗</Link></div>
+                <form action={publishScholarship}><input type="hidden" name="scholarshipId" value={item.id} /><label><input type="checkbox" name="scholarshipConfirmed" value="yes" required /> I verified this scheme</label><button type="submit">Publish after review</button></form>
               </article>
             ))}
           </section>
