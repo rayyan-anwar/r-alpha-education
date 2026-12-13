@@ -14,6 +14,7 @@ export default async function AdminPage({ searchParams }: Props) {
   if (authError || !claims?.claims) redirect("/login");
   const userId = String(claims.claims.sub);
   const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  const isAdmin = (roles ?? []).some((item) => item.role === "admin");
   if (!(roles ?? []).some((item) => item.role === "admin" || item.role === "editor")) redirect("/dashboard");
 
   const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }, { data: scholarshipDrafts }, { data: courseDrafts }, { data: approvedTeachers }] = await Promise.all([
@@ -149,18 +150,20 @@ export default async function AdminPage({ searchParams }: Props) {
               </article>
             ))}
           </section>
-          <section className="admin-calendar-section">
-            <div className="section-intro compact">
-              <div><span className="eyebrow">TEACHER VERIFICATION</span><h2>Applicants <em>to review.</em></h2></div>
-              <p>Only an administrator can approve teacher profiles. Check qualifications and references before deciding.</p>
-            </div>
-            {(teacherApplications ?? []).length === 0 ? <div className="admin-empty">No teacher applications awaiting review.</div> : (teacherApplications ?? []).map((item) => (
-              <article className="admin-record" key={item.id}>
-                <div><span className="eyebrow">PENDING APPLICATION</span><h3>{item.display_name}</h3><p>Subject: {item.subject}</p><p>{item.experience_summary}</p>{item.credentials_url && <Link className="underlined-link" href={item.credentials_url} target="_blank" rel="noreferrer">Review credentials ↗</Link>}</div>
-                <form action={reviewTeacherApplication}><input type="hidden" name="applicationId" value={item.id} /><button name="decision" value="approved" type="submit">Approve profile</button><button name="decision" value="rejected" type="submit">Reject application</button></form>
-              </article>
-            ))}
-          </section>
+          {isAdmin && (
+            <section className="admin-calendar-section">
+              <div className="section-intro compact">
+                <div><span className="eyebrow">TEACHER VERIFICATION</span><h2>Applicants <em>to review.</em></h2></div>
+                <p>Only an administrator can approve teacher profiles. Check qualifications and references before deciding.</p>
+              </div>
+              {(teacherApplications ?? []).length === 0 ? <div className="admin-empty">No teacher applications awaiting review.</div> : (teacherApplications ?? []).map((item) => (
+                <article className="admin-record" key={item.id}>
+                  <div><span className="eyebrow">PENDING APPLICATION</span><h3>{item.display_name}</h3><p>Subject: {item.subject}</p><p>{item.experience_summary}</p>{item.credentials_url && <Link className="underlined-link" href={item.credentials_url} target="_blank" rel="noreferrer">Review credentials ↗</Link>}</div>
+                  <form action={reviewTeacherApplication}><input type="hidden" name="applicationId" value={item.id} /><button name="decision" value="approved" type="submit">Approve profile</button><button name="decision" value="rejected" type="submit">Reject application</button></form>
+                </article>
+              ))}
+            </section>
+          )}
           <p className="roadmap-footnote">Publishing is an editorial attestation. Verify the original notice manually first. Do not publish guessed or unconfirmed dates as confirmed. The platform does not scrape or invent live vacancies.</p>
           <Link href="/dashboard" className="underlined-link">Return to student dashboard</Link>
         </div>
