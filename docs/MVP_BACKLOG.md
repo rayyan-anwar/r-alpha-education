@@ -16,7 +16,7 @@
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [ ] Full editorial CRUD, expiry and correction history.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
-- [ ] Advanced filters: qualification, age, state/location, category eligibility and deadline.
+- [x] Advanced filters: qualification, age, state/location and eligible category.\n- [ ] Structured deadline range and state-specific taxonomy refinements.
 - [x] Official source URL, eligibility, publication/deadline fields, status and verification timestamp.
 - [x] Scholarship scheme table, RLS and manual draft/publish workflow.
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
@@ -91,4 +91,4 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - Editorial changes to courses, opportunities, exam events and scholarships are captured in an append-only audit table. Admin-only access is enforced with RLS.
 - Notification preferences have a database schema. No email, push or WhatsApp delivery worker is active yet.
 - Paid enrolment is intentionally not enabled. No payment provider account or webhook secret is configured, and paid courses continue to use their provider's external enrolment destination.
-- The new schema and UI still require production build, mobile QA, authenticated end-to-end testing and review of Supabase advisors before release.
+- Structured qualification, age and eligible-category fields now power opportunity and scholarship filters. The new schema and UI still require production build, mobile QA, authenticated end-to-end testing and review of Supabase advisors before release.
