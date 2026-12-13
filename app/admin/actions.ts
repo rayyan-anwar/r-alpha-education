@@ -250,3 +250,66 @@ export async function publishScholarship(formData: FormData) {
   revalidatePath("/scholarships");
   redirect("/admin?scholarship-published=1");
 }
+
+export async function createCourseDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const title = required(formData, "courseTitle");
+  const description = required(formData, "courseDescription");
+  const subject = required(formData, "courseSubject");
+  const level = required(formData, "courseLevel");
+  const deliveryMode = required(formData, "deliveryMode");
+  const accessType = required(formData, "accessType");
+  const priceInr = Number(required(formData, "priceInr") || "0");
+  const instructorId = required(formData, "instructorId") || null;
+  const enrollmentUrl = required(formData, "enrollmentUrl");
+
+  if (!title || !description || !subject || !level ||
+      !["self_paced", "live", "cohort"].includes(deliveryMode) ||
+      !["free", "paid"].includes(accessType) ||
+      !Number.isInteger(priceInr) || priceInr < 0 ||
+      (accessType === "free" && priceInr !== 0) ||
+      (accessType === "paid" && priceInr < 1) ||
+      !secureUrl(enrollmentUrl)) {
+    redirect("/admin?error=course-details");
+  }
+
+  if (instructorId) {
+    const { data: teacher } = await supabase.from("teacher_profiles")
+      .select("user_id").eq("user_id", instructorId).eq("approved", true).maybeSingle();
+    if (!teacher) redirect("/admin?error=course-instructor");
+  }
+
+  const { error } = await supabase.from("courses").insert({
+    title,
+    description,
+    subject,
+    level,
+    delivery_mode: deliveryMode,
+    access_type: accessType,
+    price_inr: priceInr,
+    instructor_id: instructorId,
+    enrollment_url: enrollmentUrl,
+    status: "draft",
+  });
+  if (error) redirect("/admin?error=course-save");
+  revalidatePath("/admin");
+  redirect("/admin?course-saved=1");
+}
+
+export async function publishCourse(formData: FormData) {
+  const { supabase, userId } = await requireEditor();
+  const id = required(formData, "courseId");
+  if (!id || required(formData, "courseConfirmed") !== "yes") redirect("/admin?error=course-review");
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("courses").update({
+    status: "published",
+    reviewed_by: userId,
+    reviewed_at: now,
+    published_at: now,
+    updated_at: now,
+  }).eq("id", id).eq("status", "draft");
+  if (error) redirect("/admin?error=course-publish");
+  revalidatePath("/admin");
+  revalidatePath("/courses");
+  redirect("/admin?course-published=1");
+}
