@@ -32,7 +32,7 @@ export default async function CoursesPage({ searchParams }: Props) {
         <button type="submit">Apply filters</button>
         {(query || subject || access) && <a href="/courses">Clear</a>}
       </form>
-      {(courses ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">COURSE DIRECTORY</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed yet. Approved teachers and providers can submit programmes for editorial review.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></div> :
+      {(courses ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">COURSE DIRECTORY</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed yet. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></div> :
         <div className="course-directory">{(courses ?? []).map((course) => {
           const teacher = Array.isArray(course.teacher_profiles) ? course.teacher_profiles[0] : course.teacher_profiles;
           return <article className="course-card" key={course.id}>
