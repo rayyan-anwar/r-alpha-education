@@ -1,0 +1,22 @@
+import { SiteHeader } from "@/app/components/site-header";
+import { SiteFooter } from "@/app/components/site-footer";
+
+export const metadata = { title: "Privacy Notice", description: "How R-Alpha Education handles account and learning data." };
+
+export default function PrivacyPage() {
+  return <><SiteHeader /><main id="main-content" className="page-wrap content-section policy-page">
+    <span className="eyebrow">R-ALPHA EDUCATION / PRIVACY</span>
+    <h1 className="page-hero-title">Your information.<br /><em>Your control.</em></h1>
+    <p className="page-lead">This notice describes the data used by the current R-Alpha Education release. It is a product disclosure, not a substitute for legal review.</p>
+    <p className="policy-review-note"><strong>Draft notice:</strong> This page must be reviewed by the operating entity and a qualified Indian privacy professional before public commercial launch. A responsible legal contact and final retention schedule have not yet been supplied.</p>
+    <section className="policy-section"><h2>1. Information we handle</h2><p>When you use an account, the service may process your email address through the authentication provider; your display name, state and education level; application and opportunity notes you choose to save; study checklist progress; teacher application details and links you submit; and privacy requests you create.</p><p>Public catalogue records contain editorial information about opportunities, exams, scholarships, courses and approved teacher profiles. Do not submit passwords, government identity numbers, financial account details or sensitive personal information in free-text fields.</p></section>
+    <section className="policy-section"><h2>2. Why we use it</h2><p>Account information is used to authenticate you, provide your dashboard, save your progress, manage teacher applications, respond to data requests, protect the service and maintain the integrity of published educational information.</p></section>
+    <section className="policy-section"><h2>3. Service providers</h2><p>The current platform uses Vercel for application hosting and Supabase for authentication and database services. These providers process data to deliver the service under their own terms and security controls. R-Alpha Education does not sell student personal information.</p></section>
+    <section className="policy-section"><h2>4. Visibility and security</h2><p>Student profiles, passport entries, study progress and privacy requests are restricted to the signed-in account through database row-level security. Editorial and teacher moderation functions are role-restricted. Publicly approved teacher profiles and reviewed catalogue listings are visible to visitors.</p><p>No internet service can promise absolute security. Keep your email account secure and sign out on shared devices.</p></section>
+    <section className="policy-section"><h2>5. Retention and deletion</h2><p>Account-linked records remain while the account is active unless deleted earlier or retention is required for security, legal or dispute purposes. A deletion request is reviewed by an administrator; submitting it does not immediately delete the account or records. The operating entity must publish a precise retention schedule and deletion contact before commercial launch.</p></section>
+    <section className="policy-section"><h2>6. Your choices</h2><p>You can update your profile in Account settings and submit requests for data export, correction or deletion from the same page. You may also use the site without creating an account, although cross-device syncing and account tools require sign-in.</p></section>
+    <section className="policy-section"><h2>7. Children</h2><p>The service is designed for students and may be used by minors. Before enabling accounts for children, the operator must complete an appropriate age, parental-consent and child-safety review under applicable Indian law. Do not provide a child's personal data unless the service has published the required safeguards.</p></section>
+    <section className="policy-section"><h2>8. Changes</h2><p>This notice may change as features and legal requirements evolve. Material changes should be communicated in the product. The final published version must state its effective date and the responsible entity's verified contact details.</p></section>
+    <p className="policy-footnote">Last updated: 13 December 2026 · Pre-launch draft</p>
+  </main><SiteFooter /></>;
+}
