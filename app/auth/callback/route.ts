@@ -3,7 +3,8 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: string | null) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+  const allowedPaths = new Set(["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/admin"]);
+  return value && allowedPaths.has(value) ? value : "/dashboard";
 }
 
 export async function GET(request: NextRequest) {
