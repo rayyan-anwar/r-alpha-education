@@ -25,7 +25,7 @@ export default async function AdminPage({ searchParams }: Props) {
   return (
     <>
       <SiteHeader />
-      <main className="page-wrap content-section">
+      <main id="main-content" className="page-wrap content-section">
         <div className="admin-layout">
           <span className="eyebrow">EDITORIAL CONTROL ROOM</span>
           <h1 className="page-hero-title">Publish with <em>proof.</em></h1>
