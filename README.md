@@ -28,7 +28,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Student role is assigned automatically on registration. Elevated roles cannot be granted from the browser.
 - Opportunity Passport saves to the student's account and syncs across devices when signed in; guests use browser-local storage.
 - Seven-day Study Roadmap syncs to the account when signed in; guests use browser-local storage.
-- Teacher application form with admin-only moderation before a public teacher profile is created.
+- Teacher application form with admin-only moderation and a public directory of approved teacher profiles.
 
 ### Editorial experience
 - Role-checked admin/editor dashboard.
