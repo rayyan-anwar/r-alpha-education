@@ -38,8 +38,15 @@ export async function createOpportunityDraft(formData: FormData) {
   const noticeUrl = required(formData, "noticeUrl");
   const publicationDate = required(formData, "publicationDate") || null;
   const deadline = required(formData, "deadline") || null;
+  const minimumQualification = required(formData, "minimumQualification") || null;
+  const ageMinimum = required(formData, "ageMinimum");
+  const ageMaximum = required(formData, "ageMaximum");
+  const eligibleCategories = required(formData, "eligibleCategories").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 12);
 
-  if (!sourceName || !httpsUrl(sourceUrl) || !title || !summary || !eligibility || !httpsUrl(noticeUrl)) {
+  if (!sourceName || !httpsUrl(sourceUrl) || !title || !summary || !eligibility || !httpsUrl(noticeUrl) ||
+      (ageMinimum && (!Number.isInteger(Number(ageMinimum)) || Number(ageMinimum) < 0 || Number(ageMinimum) > 100)) ||
+      (ageMaximum && (!Number.isInteger(Number(ageMaximum)) || Number(ageMaximum) < 0 || Number(ageMaximum) > 100)) ||
+      (ageMinimum && ageMaximum && Number(ageMaximum) < Number(ageMinimum))) {
     redirect("/admin?error=details");
   }
 
@@ -60,6 +67,10 @@ export async function createOpportunityDraft(formData: FormData) {
     official_notice_url: noticeUrl,
     publication_date: publicationDate,
     deadline,
+    minimum_qualification: minimumQualification,
+    age_minimum: ageMinimum ? Number(ageMinimum) : null,
+    age_maximum: ageMaximum ? Number(ageMaximum) : null,
+    eligible_categories: eligibleCategories,
     status: "draft",
   });
 
@@ -188,8 +199,15 @@ export async function createScholarshipDraft(formData: FormData) {
   const deadline = required(formData, "scholarshipDeadline") || null;
   const publicationDate = required(formData, "scholarshipPublicationDate") || null;
   const location = required(formData, "scholarshipLocation");
+  const minimumQualification = required(formData, "scholarshipMinimumQualification") || null;
+  const ageMinimum = required(formData, "scholarshipAgeMinimum");
+  const ageMaximum = required(formData, "scholarshipAgeMaximum");
+  const eligibleCategories = required(formData, "scholarshipCategories").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 12);
 
-  if (!sourceName || !secureUrl(sourceUrl) || !title || !summary || !eligibility || !secureUrl(noticeUrl)) {
+  if (!sourceName || !secureUrl(sourceUrl) || !title || !summary || !eligibility || !secureUrl(noticeUrl) ||
+      (ageMinimum && (!Number.isInteger(Number(ageMinimum)) || Number(ageMinimum) < 0 || Number(ageMinimum) > 100)) ||
+      (ageMaximum && (!Number.isInteger(Number(ageMaximum)) || Number(ageMaximum) < 0 || Number(ageMaximum) > 100)) ||
+      (ageMinimum && ageMaximum && Number(ageMaximum) < Number(ageMinimum))) {
     redirect("/admin?error=scholarship-details");
   }
   const { data: source, error: sourceError } = await supabase.from("sources")
@@ -206,6 +224,10 @@ export async function createScholarshipDraft(formData: FormData) {
     deadline,
     publication_date: publicationDate,
     official_notice_url: noticeUrl,
+    minimum_qualification: minimumQualification,
+    age_minimum: ageMinimum ? Number(ageMinimum) : null,
+    age_maximum: ageMaximum ? Number(ageMaximum) : null,
+    eligible_categories: eligibleCategories,
     status: "draft",
   });
   if (error) redirect("/admin?error=scholarship-save");
