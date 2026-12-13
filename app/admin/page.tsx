@@ -18,7 +18,8 @@ export default async function AdminPage({ searchParams }: Props) {
 
   const [{ data: drafts }, { data: examDrafts }, { data: teacherApplications }] = await Promise.all([
     supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
-    supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),\n    supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
+    supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "draft").order("created_at", { ascending: false }).limit(50),
+    supabase.from("teacher_applications").select("id,display_name,subject,experience_summary,credentials_url,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(50),
   ]);
 
   return (
