@@ -33,6 +33,7 @@ export async function toggleCourseSave(formData: FormData) {
   revalidatePath("/courses");
   revalidatePath("/saved-courses");
   revalidatePath("/dashboard");
+}
 
 export async function enrollFreeCourse(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "").trim();
