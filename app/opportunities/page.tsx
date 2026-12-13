@@ -13,20 +13,20 @@ const directories = [
   { name: "Apprenticeship India", type: "Apprenticeship opportunities", url: "https://www.apprenticeshipindia.gov.in/" },
 ];
 
-type Props = { searchParams: Promise<{ q?: string; place?: string; status?: string }> };
+type Props = { searchParams: Promise<{ q?: string; place?: string; status?: string; qualification?: string; category?: string; age?: string }> };
 
 export default async function OpportunitiesPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = (params.q ?? "").trim().slice(0, 60);
   const place = (params.place ?? "").trim().slice(0, 60);
-  const status = params.status === "tentative" ? "tentative" : params.status === "published" ? "published" : null;
+  const status = params.status === "tentative" ? "tentative" : params.status === "published" ? "published" : null;\n  const qualification = (params.qualification ?? "").trim().slice(0, 80);\n  const category = (params.category ?? "").trim().slice(0, 40);\n  const age = Number(params.age);\n  const validAge = Number.isInteger(age) && age >= 0 && age <= 100;
   const supabase = await createClient();
   let listingQuery = supabase.from("opportunities")
-    .select("id,title,summary,eligibility,location,deadline,publication_date,status,verified_at,official_notice_url,sources(name)")
+    .select("id,title,summary,eligibility,location,deadline,publication_date,status,verified_at,official_notice_url,minimum_qualification,age_minimum,age_maximum,eligible_categories,sources(name)")
     .in("status", ["published", "tentative"]);
   if (query) listingQuery = listingQuery.ilike("title", `%${query.replace(/[%_]/g, "")}%`);
   if (place) listingQuery = listingQuery.ilike("location", `%${place.replace(/[%_]/g, "")}%`);
-  if (status) listingQuery = listingQuery.eq("status", status);
+  if (status) listingQuery = listingQuery.eq("status", status);\n  if (qualification) listingQuery = listingQuery.ilike("minimum_qualification", `%${qualification.replace(/[%_]/g, "")}%`);\n  if (category) listingQuery = listingQuery.contains("eligible_categories", [category]);\n  if (validAge) listingQuery = listingQuery.or(`age_minimum.is.null,age_minimum.lte.${age}`).or(`age_maximum.is.null,age_maximum.gte.${age}`);
   const { data: listings } = await listingQuery.order("deadline", { ascending: true }).limit(100);
 
   return <><SiteHeader /><main id="main-content">
@@ -37,8 +37,11 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         <label>Search title<input name="q" maxLength={60} defaultValue={query} placeholder="Search roles or openings" /></label>
         <label>Location<input name="place" maxLength={60} defaultValue={place} placeholder="State or All India" /></label>
         <label>Status<select name="status" defaultValue={status ?? "all"}><option value="all">All reviewed</option><option value="published">Published</option><option value="tentative">Tentative</option></select></label>
+        <label>Qualification<input name="qualification" maxLength={80} defaultValue={qualification} placeholder="Graduate / 10+2" /></label>
+        <label>Category<input name="category" maxLength={40} defaultValue={category} placeholder="OBC / SC / ST / EWS" /></label>
+        <label>Your age<input name="age" type="number" min="0" max="100" defaultValue={validAge ? age : ""} /></label>
         <button type="submit">Apply filters</button>
-        {(query || place || status) && <a href="/opportunities">Clear</a>}
+        {(query || place || status || qualification || category || validAge) && <a href="/opportunities">Clear</a>}
       </form>
       {(listings ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">NO REVIEWED LISTINGS YET</span><h2>We will not fill the page<br /><em>with guesses.</em></h2><p>There are no reviewed opportunities in the catalogue right now. Use the official source directory below to check the latest notices.</p></div> :
         <div className="live-listings">{(listings ?? []).map((item) => {
@@ -46,7 +49,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
           return <article className="live-listing" key={item.id}>
             <div className="live-listing-top"><span>{source?.name ?? "Official authority"}</span><strong className={item.status === "tentative" ? "status-tentative" : ""}>{item.status === "tentative" ? "Tentative" : "Reviewed listing"}</strong></div>
             <h3>{item.title}</h3><p>{item.summary}</p><p><b>Eligibility:</b> {item.eligibility}</p>
-            <div className="live-listing-meta"><span>Location: {item.location ?? "Not specified"}</span><span>Published: {item.publication_date ?? "Not stated"}</span><span>Deadline: {item.deadline ?? "Not stated"}</span><span>Verified: {item.verified_at ? new Date(item.verified_at).toLocaleDateString("en-IN") : "Review pending"}</span></div>
+            <div className="live-listing-meta"><span>Location: {item.location ?? "Not specified"}</span><span>Published: {item.publication_date ?? "Not stated"}</span><span>Deadline: {item.deadline ?? "Not stated"}</span><span>Qualification: {item.minimum_qualification ?? item.eligibility}</span><span>Age: {item.age_minimum ?? "Not stated"}–{item.age_maximum ?? "Not stated"}</span><span>Categories: {item.eligible_categories?.length ? item.eligible_categories.join(", ") : "Not stated"}</span><span>Verified: {item.verified_at ? new Date(item.verified_at).toLocaleDateString("en-IN") : "Review pending"}</span></div>
             <a className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Read original notice ↗</a>
           </article>;
         })}</div>
