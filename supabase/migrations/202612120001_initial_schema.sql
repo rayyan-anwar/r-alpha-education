@@ -19,40 +19,45 @@ create table if not exists public.user_roles (
   primary key (user_id, role)
 );
 
-create or replace function public.has_role(required_role text)
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+create or replace function private.has_role(required_role text)
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
-as $$
-  select exists (
+as $function$
+  select (select auth.uid()) is not null and exists (
     select 1 from public.user_roles
     where user_id = (select auth.uid()) and role = required_role
   );
-$$;
+$function$;
 
-revoke all on function public.has_role(text) from public;
-grant execute on function public.has_role(text) to authenticated;
+revoke all on function private.has_role(text) from public, anon;
+grant execute on function private.has_role(text) to authenticated;
 
-create or replace function public.handle_new_user()
+create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $function$
 begin
   insert into public.profiles (id, display_name)
   values (new.id, coalesce(new.raw_user_meta_data ->> 'name', new.raw_user_meta_data ->> 'full_name'));
   insert into public.user_roles (user_id, role) values (new.id, 'student');
   return new;
 end;
-$$;
+$function$;
+revoke all on function private.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute procedure public.handle_new_user();
+  for each row execute procedure private.handle_new_user();
 
 create table if not exists public.sources (
   id uuid primary key default gen_random_uuid(),
@@ -178,21 +183,21 @@ create policy "profiles_update_own" on public.profiles
 
 create policy "roles_select_own_or_admin" on public.user_roles
   for select to authenticated
-  using (user_id = (select auth.uid()) or public.has_role('admin'));
+  using (user_id = (select auth.uid()) or private.has_role('admin'));
 
 create policy "sources_public_read" on public.sources
   for select to anon, authenticated using (true);
 create policy "sources_editor_manage" on public.sources
   for all to authenticated
-  using (public.has_role('editor') or public.has_role('admin'))
-  with check (public.has_role('editor') or public.has_role('admin'));
+  using (private.has_role('editor') or private.has_role('admin'))
+  with check (private.has_role('editor') or private.has_role('admin'));
 
 create policy "opportunities_public_read" on public.opportunities
   for select to anon, authenticated using (status in ('published', 'tentative', 'expired', 'withdrawn'));
 create policy "opportunities_editor_manage" on public.opportunities
   for all to authenticated
-  using (public.has_role('editor') or public.has_role('admin'))
-  with check (public.has_role('editor') or public.has_role('admin'));
+  using (private.has_role('editor') or private.has_role('admin'))
+  with check (private.has_role('editor') or private.has_role('admin'));
 
 create policy "passport_select_own" on public.opportunity_applications
   for select to authenticated using (user_id = (select auth.uid()));
@@ -213,8 +218,8 @@ create policy "exam_events_public_read" on public.exam_events
   for select to anon, authenticated using (status = 'published');
 create policy "exam_events_editor_manage" on public.exam_events
   for all to authenticated
-  using (public.has_role('editor') or public.has_role('admin'))
-  with check (public.has_role('editor') or public.has_role('admin'));
+  using (private.has_role('editor') or private.has_role('admin'))
+  with check (private.has_role('editor') or private.has_role('admin'));
 
 create policy "study_progress_select_own" on public.study_progress
   for select to authenticated using (user_id = (select auth.uid()));
@@ -228,15 +233,31 @@ create policy "study_progress_delete_own" on public.study_progress
 
 create policy "teacher_application_select_own_or_admin" on public.teacher_applications
   for select to authenticated
-  using (user_id = (select auth.uid()) or public.has_role('admin'));
+  using (user_id = (select auth.uid()) or private.has_role('admin'));
 create policy "teacher_application_submit_own" on public.teacher_applications
   for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "teacher_application_review_admin" on public.teacher_applications
   for update to authenticated
-  using (public.has_role('admin')) with check (public.has_role('admin'));
+  using (private.has_role('admin')) with check (private.has_role('admin'));
 
 create policy "teacher_profiles_public_read_approved" on public.teacher_profiles
   for select to anon, authenticated using (approved = true);
 create policy "teacher_profiles_admin_manage" on public.teacher_profiles
   for all to authenticated
-  using (public.has_role('admin')) with check (public.has_role('admin'));
+  using (private.has_role('admin')) with check (private.has_role('admin'));
+
+
+-- Explicit Data API privileges; RLS policies remain the row-level gate.
+grant select on public.sources to anon, authenticated;
+grant select on public.opportunities to anon, authenticated;
+grant select on public.exam_events to anon, authenticated;
+grant select on public.teacher_profiles to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select on public.user_roles to authenticated;
+grant select, insert, update, delete on public.opportunity_applications to authenticated;
+grant select, insert, update, delete on public.study_progress to authenticated;
+grant select, insert, update on public.teacher_applications to authenticated;
+grant insert, update, delete on public.sources to authenticated;
+grant insert, update, delete on public.opportunities to authenticated;
+grant insert, update, delete on public.exam_events to authenticated;
+grant insert, update, delete on public.teacher_profiles to authenticated;
