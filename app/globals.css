@@ -51,3 +51,29 @@
 .admin-record label{font-size:9px;color:var(--muted)}
 .admin-empty{padding:25px 0;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
 @media(max-width:600px){.auth-page,.account-page{padding-top:55px;padding-bottom:70px}.auth-card{padding:24px}.account-grid{grid-template-columns:1fr}.account-grid>a{min-height:125px;padding:20px}.account-profile{align-items:flex-start;flex-direction:column}.admin-form{padding:19px}.admin-form-grid{grid-template-columns:1fr}.admin-record{grid-template-columns:1fr}.admin-record form{justify-items:start}}
+
+
+/* Reviewed public records */
+.live-listings,.calendar-events{border-top:1px solid var(--line)}
+.live-listing{padding:24px 0;border-bottom:1px solid var(--line)}
+.live-listing-top{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.live-listing-top span,.live-listing-top strong{font-size:9px;color:var(--muted)}
+.live-listing-top strong{color:#2e6741}
+.live-listing-top .status-tentative{color:#8a642d}
+.live-listing h3{font:26px var(--serif);font-weight:400;margin:12px 0}
+.live-listing>p{font-size:11px;line-height:1.75;color:var(--muted);max-width:760px}
+.live-listing>p b{color:var(--ink)}
+.live-listing-meta{display:flex;flex-wrap:wrap;gap:16px;margin:15px 0;font-size:9px;color:var(--muted)}
+.source-section-heading{margin-top:76px}
+.calendar-event{display:grid;grid-template-columns:110px 1fr;gap:24px;padding:23px 0;border-bottom:1px solid var(--line)}
+.calendar-event-date{border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.calendar-event-date span{font:44px var(--serif)}
+.calendar-event-date small{font-size:9px;color:var(--muted)}
+.calendar-event h2{font:26px var(--serif);font-weight:400;margin:8px 0}
+.calendar-event p{font-size:10px;color:var(--muted);line-height:1.7}
+.calendar-event-meta{margin:12px 0}
+.admin-layout .page-hero-title{font:clamp(48px,7vw,76px)/.98 var(--serif);font-weight:400;letter-spacing:-.055em;margin:22px 0 14px}
+.admin-layout .page-hero-title em{color:var(--moss)}
+.auth-form textarea{min-height:100px;padding:12px;border:1px solid var(--line);background:#fbfcf9;color:var(--ink);font:13px/1.6 Arial,sans-serif;resize:vertical}
+.auth-form textarea:focus{outline:2px solid var(--moss);outline-offset:2px}
+@media(max-width:600px){.calendar-event{grid-template-columns:70px 1fr;gap:15px}.calendar-event-date span{font-size:36px}.live-listing-meta{gap:9px}}
