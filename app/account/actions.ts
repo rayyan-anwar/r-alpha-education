@@ -21,3 +21,22 @@ export async function updateProfile(formData: FormData) {
   revalidatePath("/dashboard");
   redirect("/account?saved=1");
 }
+
+export async function submitDataRequest(formData: FormData) {
+  const supabase = await createClient();
+  const { data: claims, error } = await supabase.auth.getClaims();
+  if (error || !claims?.claims) redirect("/login");
+  const id = String(claims.claims.sub);
+  const requestType = String(formData.get("request_type") ?? "");
+  const details = String(formData.get("details") ?? "").trim().slice(0, 1000);
+  if (!["export", "deletion", "correction"].includes(requestType)) redirect("/account?requestError=type");
+
+  const { error: insertError } = await supabase.from("user_data_requests").insert({
+    user_id: id,
+    request_type: requestType,
+    details: details || null,
+  });
+  if (insertError) redirect("/account?requestError=save");
+  revalidatePath("/account");
+  redirect("/account?requestSent=1");
+}
