@@ -18,7 +18,7 @@ export function PracticeWorkspace() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [hasStarted, setHasStarted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(starterQuizDurationSeconds);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [saveMessage, setSaveMessage] = useState("");
@@ -42,9 +42,7 @@ export function PracticeWorkspace() {
 
   const finish = useCallback(async () => {
     if (submitted) return;
-    const durationSeconds = startedAt === null
-      ? 0
-      : Math.min(starterQuizDurationSeconds, Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
+    const durationSeconds = hasStarted ? starterQuizDurationSeconds - timeLeft : 0;
     const localScore = starterQuestions.reduce(
       (total, question, index) => total + (answers[index] === question.answer ? 1 : 0),
       0,
@@ -89,30 +87,30 @@ export function PracticeWorkspace() {
     } finally {
       setIsSaving(false);
     }
-  }, [answers, startedAt, submitted]);
+  }, [answers, hasStarted, submitted, timeLeft]);
 
   useEffect(() => {
-    if (startedAt === null || submitted) return;
-    const updateTimer = () => {
-      const remaining = Math.max(0, starterQuizDurationSeconds - Math.floor((Date.now() - startedAt) / 1000));
-      setTimeLeft(remaining);
-      if (remaining === 0) void finish();
-    };
-    const timer = window.setInterval(updateTimer, 1000);
-    updateTimer();
+    if (!hasStarted || submitted) return;
+    const timer = window.setInterval(() => {
+      setTimeLeft((current) => Math.max(0, current - 1));
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, [finish, startedAt, submitted]);
+  }, [hasStarted, submitted]);
+
+  useEffect(() => {
+    if (hasStarted && timeLeft === 0 && !submitted) void finish();
+  }, [finish, hasStarted, submitted, timeLeft]);
 
   const choose = (index: number, option: number) => {
     if (submitted) return;
-    if (startedAt === null) setStartedAt(Date.now());
+    if (!hasStarted) setHasStarted(true);
     setAnswers((current) => ({ ...current, [index]: option }));
   };
 
   const reset = () => {
     setAnswers({});
     setSubmitted(false);
-    setStartedAt(null);
+    setHasStarted(false);
     setTimeLeft(starterQuizDurationSeconds);
     setFinalScore(null);
     setSaveMessage("");
