@@ -23,7 +23,7 @@
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
 - [x] Opportunity Passport: local use for guests and account-backed cross-device sync for signed-in students.
 - [x] Daily India-time automatic expiry for published opportunities and scholarships.
-- [ ] Automated deadline reminders and verified opportunity change alerts.
+- [x] In-app deadline reminders at 7, 3 and 1 day before a saved opportunity deadline, with private inbox and read state. Verified opportunity change alerts remain pending.
 
 ## Phase 3: exam practice and planning
 - [x] Seven-day study roadmap with browser-local guest progress and account-backed progress sync.
@@ -62,12 +62,12 @@
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
 - [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
-- [ ] Full editorial editing UI, correction history review screen and multi-editor review controls.
+- [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Published-record correction history review screen and multi-editor review controls remain pending.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
 - [x] Per-user notification preference storage schema and student settings UI.
-- [ ] Notification delivery workers and email/push/WhatsApp integrations.
+- [x] Scheduled database worker for in-app deadline notifications. Email, push and WhatsApp delivery integrations remain pending.
 - [x] Editorial audit log capture, admin-only read policy and recent-history viewer.
 - [x] Authenticated per-user API rate limiting for quiz submissions (10/minute), Passport (30/minute) and study progress (60/minute) via a server-side database function.
 - [ ] Backup/restore drills and production monitoring.
@@ -102,3 +102,13 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Daily scheduled reminders for saved opportunity deadlines at 7, 3 and 1 day before closing; respects in-app and deadline reminder preferences.
 - [ ] Email, push and WhatsApp delivery remain inactive and require provider configuration.
 - [ ] End-to-end reminder verification requires a signed-in test account and a real saved opportunity with a verified official deadline.
+
+
+## Production QA update (2026-12-14)
+
+- [x] Canonical production deployment reached READY for commit `6d1c98884c0ab3668a67f51c7301846c45458ea8`.
+- [x] Public routes `/`, `/login`, `/opportunities`, `/scholarships`, `/practice`, and `/courses` returned HTTP 200.
+- [x] Unauthenticated private APIs `/api/quiz-attempts`, `/api/passport`, and `/api/progress` returned HTTP 401.
+- [x] Supabase project reports ACTIVE_HEALTHY; security, performance and health advisor checks returned no warnings.
+- [x] Scheduled daily expiry and deadline-notification cron jobs are active.
+- [ ] Database currently has no registered users or verified opportunity/course content. Real-user flows and reminder delivery require owner registration and verified source data.
