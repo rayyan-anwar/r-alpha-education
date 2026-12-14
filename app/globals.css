@@ -148,3 +148,5 @@
 .practice-history{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
 .practice-history p{font-size:11px;line-height:1.7;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line)}
 @media(max-width:600px){.course-card-actions{align-items:stretch;flex-direction:column;width:100%}.course-card-actions form,.course-card-actions button{width:100%}}
+
+.admin-edit{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.admin-edit>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;padding:8px 0}.admin-edit[open]>summary{margin-bottom:14px}.admin-edit .admin-form{margin:0;padding:18px;background:var(--pale);border:1px solid var(--line)}.admin-edit .admin-form label{display:flex;flex-direction:column;gap:6px}.admin-edit .admin-form input,.admin-edit .admin-form textarea,.admin-edit .admin-form select{width:100%;min-width:0}
