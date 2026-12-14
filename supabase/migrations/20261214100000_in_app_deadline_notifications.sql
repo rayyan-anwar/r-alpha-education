@@ -39,12 +39,12 @@ begin
   select
     application.user_id,
     'opportunity_deadline',
-    case when days_left = 1 then 'Application deadline tomorrow'
-         else 'Application deadline in ' || days_left || ' days' end,
+    case when deadline_window.days_left = 1 then 'Application deadline tomorrow'
+         else 'Application deadline in ' || deadline_window.days_left || ' days' end,
     opportunity.title || ' closes on ' || to_char(opportunity.deadline, 'DD Mon YYYY') || '. Review the official notice before applying.',
     '/passport',
     opportunity.id,
-    days_left
+    deadline_window.days_left
   from public.opportunity_applications application
   join public.opportunities opportunity
     on opportunity.id = application.opportunity_id
