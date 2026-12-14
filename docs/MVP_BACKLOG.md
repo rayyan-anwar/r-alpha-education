@@ -94,3 +94,11 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - Notification preferences have a database schema. No email, push or WhatsApp delivery worker is active yet.
 - Paid enrolment is intentionally not enabled. No payment provider account or webhook secret is configured, and paid courses continue to use their provider's external enrolment destination.
 - Structured qualification, age and eligible-category fields now power opportunity and scholarship filters. Authenticated quiz submissions now have database-enforced per-user rate limits. The changes still require production build, mobile QA, authenticated end-to-end testing and review of Supabase advisors before release.
+
+
+## Priority update (2026-12-14)
+
+- [x] Private in-app notification inbox with per-user row-level security and read state.
+- [x] Daily scheduled reminders for saved opportunity deadlines at 7, 3 and 1 day before closing; respects in-app and deadline reminder preferences.
+- [ ] Email, push and WhatsApp delivery remain inactive and require provider configuration.
+- [ ] End-to-end reminder verification requires a signed-in test account and a real saved opportunity with a verified official deadline.
