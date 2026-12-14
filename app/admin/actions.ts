@@ -389,3 +389,106 @@ export async function createCourseLesson(formData: FormData) {
   revalidatePath("/courses/" + section.course_id);
   redirect("/admin?lesson-saved=1");
 }
+
+
+export async function updateOpportunityDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const id = required(formData, "id");
+  const title = required(formData, "title");
+  const summary = required(formData, "summary");
+  const eligibility = required(formData, "eligibility");
+  const noticeUrl = required(formData, "noticeUrl");
+  const publicationDate = required(formData, "publicationDate") || null;
+  const deadline = required(formData, "deadline") || null;
+  const location = required(formData, "location") || null;
+  const minimumQualification = required(formData, "minimumQualification") || null;
+  const ageMinimum = required(formData, "ageMinimum");
+  const ageMaximum = required(formData, "ageMaximum");
+  const categories = required(formData, "eligibleCategories").split(",").map(v => v.trim()).filter(Boolean).slice(0, 12);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !title || !summary || !eligibility || !httpsUrl(noticeUrl) ||
+      (ageMinimum && (!Number.isInteger(Number(ageMinimum)) || Number(ageMinimum) < 0 || Number(ageMinimum) > 100)) ||
+      (ageMaximum && (!Number.isInteger(Number(ageMaximum)) || Number(ageMaximum) < 0 || Number(ageMaximum) > 100)) ||
+      (ageMinimum && ageMaximum && Number(ageMaximum) < Number(ageMinimum))) redirect("/admin?error=opportunity-edit");
+  const { error } = await supabase.from("opportunities").update({
+    title, summary, eligibility, official_notice_url: noticeUrl, publication_date: publicationDate,
+    deadline, location, minimum_qualification: minimumQualification,
+    age_minimum: ageMinimum ? Number(ageMinimum) : null,
+    age_maximum: ageMaximum ? Number(ageMaximum) : null,
+    eligible_categories: categories,
+  }).eq("id", id).eq("status", "draft");
+  if (error) redirect("/admin?error=opportunity-edit");
+  revalidatePath("/admin"); redirect("/admin?saved=1");
+}
+
+export async function updateExamDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const id = required(formData, "examId");
+  const title = required(formData, "title");
+  const examName = required(formData, "examName");
+  const eventType = required(formData, "eventType");
+  const noticeUrl = required(formData, "noticeUrl");
+  const eventDate = required(formData, "eventDate") || null;
+  const publicationDate = required(formData, "publicationDate") || null;
+  const dateStatus = required(formData, "dateStatus");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !title || !examName || !eventType || !httpsUrl(noticeUrl) ||
+      !["confirmed","tentative","notice_only"].includes(dateStatus) || (dateStatus !== "notice_only" && !eventDate))
+    redirect("/admin?error=exam-edit");
+  const { error } = await supabase.from("exam_events").update({
+    title, exam_name: examName, event_type: eventType, official_notice_url: noticeUrl,
+    event_date: eventDate, publication_date: publicationDate, date_status: dateStatus,
+  }).eq("id", id).eq("status", "draft");
+  if (error) redirect("/admin?error=exam-edit");
+  revalidatePath("/admin"); redirect("/admin?exam-saved=1");
+}
+
+export async function updateScholarshipDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const id = required(formData, "scholarshipId");
+  const title = required(formData, "title");
+  const summary = required(formData, "summary");
+  const eligibility = required(formData, "eligibility");
+  const noticeUrl = required(formData, "noticeUrl");
+  const publicationDate = required(formData, "publicationDate") || null;
+  const deadline = required(formData, "deadline") || null;
+  const location = required(formData, "location") || null;
+  const minimumQualification = required(formData, "minimumQualification") || null;
+  const ageMinimum = required(formData, "ageMinimum");
+  const ageMaximum = required(formData, "ageMaximum");
+  const categories = required(formData, "eligibleCategories").split(",").map(v => v.trim()).filter(Boolean).slice(0, 12);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !title || !summary || !eligibility || !httpsUrl(noticeUrl) ||
+      (ageMinimum && (!Number.isInteger(Number(ageMinimum)) || Number(ageMinimum) < 0 || Number(ageMinimum) > 100)) ||
+      (ageMaximum && (!Number.isInteger(Number(ageMaximum)) || Number(ageMaximum) < 0 || Number(ageMaximum) > 100)) ||
+      (ageMinimum && ageMaximum && Number(ageMaximum) < Number(ageMinimum))) redirect("/admin?error=scholarship-edit");
+  const { error } = await supabase.from("scholarships").update({
+    title, summary, eligibility, official_notice_url: noticeUrl, publication_date: publicationDate,
+    deadline, location, minimum_qualification: minimumQualification,
+    age_minimum: ageMinimum ? Number(ageMinimum) : null,
+    age_maximum: ageMaximum ? Number(ageMaximum) : null,
+    eligible_categories: categories,
+  }).eq("id", id).eq("status", "draft");
+  if (error) redirect("/admin?error=scholarship-edit");
+  revalidatePath("/admin"); redirect("/admin?scholarship-saved=1");
+}
+
+export async function updateCourseDraft(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const id = required(formData, "courseId");
+  const title = required(formData, "title");
+  const description = required(formData, "description");
+  const subject = required(formData, "subject");
+  const level = required(formData, "level");
+  const deliveryMode = required(formData, "deliveryMode");
+  const accessType = required(formData, "accessType");
+  const priceInr = Number(required(formData, "priceInr") || "0");
+  const enrollmentUrl = required(formData, "enrollmentUrl");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !title || !description || !subject || !level ||
+      !["self_paced","live","cohort"].includes(deliveryMode) || !["free","paid"].includes(accessType) ||
+      !Number.isInteger(priceInr) || priceInr < 0 || (accessType === "free" && priceInr !== 0) ||
+      (accessType === "paid" && priceInr < 1) || !httpsUrl(enrollmentUrl)) redirect("/admin?error=course-edit");
+  const { error } = await supabase.from("courses").update({
+    title, description, subject, level, delivery_mode: deliveryMode,
+    access_type: accessType, price_inr: priceInr, enrollment_url: enrollmentUrl,
+  }).eq("id", id).eq("status", "draft");
+  if (error) redirect("/admin?error=course-edit");
+  revalidatePath("/admin"); redirect("/admin?course-saved=1");
+}
