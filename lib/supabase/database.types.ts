@@ -26,6 +26,12 @@ export type Database = {
         Update: { course_updates?: boolean; deadline_reminders?: boolean; email_enabled?: boolean; in_app_enabled?: boolean; updated_at?: string; user_id?: string; weekly_learning_summary?: boolean }
         Relationships: []
       }
+      notifications: {
+        Row: { body: string; created_at: string; days_before: number; href: string; id: string; kind: string; opportunity_id: string; read_at: string | null; title: string; user_id: string }
+        Insert: { body: string; created_at?: string; days_before: number; href?: string; id?: string; kind: string; opportunity_id: string; read_at?: string | null; title: string; user_id: string }
+        Update: { body?: string; created_at?: string; days_before?: number; href?: string; id?: string; kind?: string; opportunity_id?: string; read_at?: string | null; title?: string; user_id?: string }
+        Relationships: [{ foreignKeyName: "notifications_opportunity_id_fkey"; columns: ["opportunity_id"]; isOneToOne: false; referencedRelation: "opportunities"; referencedColumns: ["id"] }]
+      }
       course_enrollments: {
         Row: { course_id: string; enrolled_at: string; id: string; status: string; user_id: string }
         Insert: { course_id: string; enrolled_at?: string; id?: string; status?: string; user_id: string }
