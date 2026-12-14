@@ -28,7 +28,7 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
   return <><SiteHeader /><main id="main-content" className="page-wrap account-page">
     <span className="eyebrow">YOUR ACCOUNT / PREFERENCES</span>
     <h1>Choose what<br /><em>reaches you.</em></h1>
-    <p className="auth-lead">Set your preferences. Delivery channels will activate when the corresponding notification service is configured.</p>
+    <p className="auth-lead">Set your preferences for in-app deadline reminders and future delivery channels.</p>
     {params.saved === "1" && <p className="auth-message" role="status">Preferences saved.</p>}
     {params.error && <p className="auth-error" role="alert">Preferences could not be saved. Please try again.</p>}
     <form action={saveNotificationPreferences} className="admin-form">
@@ -41,7 +41,7 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
       <label><input type="checkbox" name="weeklySummary" defaultChecked={settings.weekly_learning_summary}/> Weekly learning summary</label>
       <button className="button button-dark" type="submit">Save preferences</button>
     </form>
-    <p className="roadmap-footnote">Saving preferences does not mean messages are currently being sent. Notification delivery is not active in this release.</p>
-    <Link className="underlined-link" href="/dashboard">Return to dashboard</Link>
+    <p className="roadmap-footnote">In-app reminders are generated for saved opportunities 7, 3 and 1 day before their deadlines. Email, push and WhatsApp delivery are not active.</p>
+    <Link className="underlined-link" href="/notifications">Open notification inbox</Link><p><Link className="underlined-link" href="/dashboard">Return to dashboard</Link></p>
   </main><SiteFooter /></>;
 }
