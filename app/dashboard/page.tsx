@@ -32,7 +32,8 @@ export default async function DashboardPage() {
           <Link href="/analytics"><span>04 · PERFORMANCE</span><strong>Learning analytics</strong><small>Review attempts, accuracy and topic performance.</small></Link>
           <Link href="/calendar"><span>05 · EXAM NOTICES</span><strong>Official calendar</strong><small>Find issuing authorities and published notices.</small></Link>
           <Link href="/saved-courses"><span>06 · LEARNING LIST</span><strong>Saved courses</strong><small>Return to courses you want to explore.</small></Link>
-          <Link href="/settings/notifications"><span>07 · PREFERENCES</span><strong>Notification settings</strong><small>Choose the updates you want to receive.</small></Link>
+          <Link href="/notifications"><span>07 · INBOX</span><strong>Notifications</strong><small>Review saved-opportunity deadline reminders.</small></Link>
+          <Link href="/settings/notifications"><span>08 · PREFERENCES</span><strong>Notification settings</strong><small>Choose the updates you want to receive.</small></Link>
           {isTeacher && <Link href="/teach"><span>07 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link> }
           <Link href="/account"><span>08 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>
           <Link href="/teach/apply"><span>09 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>
