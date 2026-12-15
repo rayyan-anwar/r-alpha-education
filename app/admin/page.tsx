@@ -199,7 +199,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 <div><span className="eyebrow">PUBLISHED CONTENT CONTROL</span><h2>Withdraw or <em>archive.</em></h2></div>
                 <p>Remove outdated or withdrawn notices from public listings without deleting their audit history. Course archives remain in the database for enrolled learners and records.</p>
               </div>
-              {[...(liveOpportunities ?? []).map((item) => ({...item, table: "opportunities", kind: "Opportunity"})), ...(liveScholarships ?? []).map((item) => ({...item, table: "scholarships", kind: "Scholarship"})), ...(liveExams ?? []).map((item) => ({...item, table: "exam_events", kind: "Exam notice"})), ...(contentCourses ?? []).filter((item) => item.status === "published").map((item) => ({...item, table: "courses", kind: "Course"}))].length === 0
+              {!(liveOpportunities?.length || liveScholarships?.length || liveExams?.length || (contentCourses ?? []).some((item) => item.status === "published"))
                 ? <div className="admin-empty">No published records to manage.</div>
                 : <>
                   {(liveOpportunities ?? []).map((item) => <article className="admin-record" key={item.id}><div><span className="eyebrow">OPPORTUNITY · {item.status}</span><h3>{item.title}</h3><p>Deadline: {item.deadline ?? "Not specified"}</p></div><form action={withdrawEditorialRecord}><input type="hidden" name="table" value="opportunities"/><input type="hidden" name="id" value={item.id}/><label><input type="checkbox" name="confirmed" value="yes" required/> I confirm this notice should be withdrawn</label><button type="submit">Withdraw notice</button></form></article>)}
