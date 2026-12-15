@@ -66,6 +66,6 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 - Register the project owner once, then grant the verified owner the admin role using the SQL above. No account currently exists in the database.
 - Test sign-in, sign-out, account isolation, teacher approval, course enrolment, quiz attempts, progress and deadline reminders with separate test accounts.
 - Add reviewed, current opportunity, scholarship, exam and course content with official source provenance. Do not publish placeholder records.
-- Published-record correction/withdrawal workflow and review of detailed audit history remain to be completed.
+- Published-record field corrections and editorial deletion controls remain to be completed. Admins can inspect before/after audit values and withdraw notices or archive courses; these changes are recorded in the immutable audit log.
 - Payment processing, hosted recorded lessons, live classes, email/push/WhatsApp delivery and external integrations require provider choices and credentials.
 - Complete backup/restore drills, monitoring, legal review, consent and retention/deletion schedule, accessibility and real-device QA before public launch.
