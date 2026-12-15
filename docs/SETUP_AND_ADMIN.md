@@ -60,9 +60,12 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 
 ## Remaining release work
 
-- Configure and test Auth redirect URLs and email delivery.\n- Add Google OAuth client credentials in Supabase if Google sign-in is required; the login action and button are already implemented.
-- Assign the first owner admin role.
-- Test sign-in, sign-out, account isolation and editorial access using separate test accounts.
-- Add full editing, expiry and correction history, search/filtering, rate limits, audit logging and monitoring.
-- Add privacy policy, terms, consent and retention/deletion controls.
-- Complete accessibility and real-device QA before calling this production-ready.
+- Confirm the production and local Auth callback URLs in Supabase.
+- Test magic-link email delivery; configure a production SMTP sender if the default sender is rate-limited.
+- Add Google OAuth credentials in Supabase if Google sign-in is required. The application sign-in action and button are already implemented.
+- Register the project owner once, then grant the verified owner the admin role using the SQL above. No account currently exists in the database.
+- Test sign-in, sign-out, account isolation, teacher approval, course enrolment, quiz attempts, progress and deadline reminders with separate test accounts.
+- Add reviewed, current opportunity, scholarship, exam and course content with official source provenance. Do not publish placeholder records.
+- Published-record correction/withdrawal workflow and review of detailed audit history remain to be completed.
+- Payment processing, hosted recorded lessons, live classes, email/push/WhatsApp delivery and external integrations require provider choices and credentials.
+- Complete backup/restore drills, monitoring, legal review, consent and retention/deletion schedule, accessibility and real-device QA before public launch.
