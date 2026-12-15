@@ -14,7 +14,7 @@
 - [x] Apply initial schema, RLS policies and performance indexes.
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
-- [ ] Published-record correction/withdrawal workflow and full editorial deletion controls; draft creation, editing, review and publishing plus automatic expiry are implemented.
+- [ ] Published-record field corrections and editorial deletion controls; draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry are implemented.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
 - [x] Structured deadline-from/to filters for opportunities and scholarships.
@@ -123,5 +123,6 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Deadline reminder function executes successfully; it inserted 0 rows because there are no registered users or saved opportunity applications yet.
 - [x] Supabase security, performance and health checks completed with no warning-or-critical findings.
 - [x] Opportunity and scholarship catalogues now support a validated deadline date range.
-- [ ] Latest deadline-filter changes still require CI and production deployment verification.
+- [x] Deadline-filter changes passed the frontend quality workflow.
+- [ ] Latest published-content withdrawal and audit-detail changes still require CI and production deployment verification.
 - [ ] Real-user authentication, first-owner admin provisioning, content verification and authenticated workflow tests remain blocked on owner setup and trusted source material.
