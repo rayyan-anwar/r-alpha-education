@@ -504,12 +504,11 @@ export async function withdrawEditorialRecord(formData: FormData) {
 
   const now = new Date().toISOString();
   let error: { message: string } | null = null;
-  let data: { id: string } | null = null;
 
   if (table === "opportunities") {
     ({ data, error } = await supabase.from("opportunities").update({
       status: "withdrawn", reviewed_by: userId, reviewed_at: now, updated_at: now,
-    }).eq("id", id).in("status", ["published", "tentative"]).select("id").maybeSingle());
+    }).eq("id", id).in("status", ["published", "tentative"]));
     revalidatePath("/opportunities");
   } else if (table === "scholarships") {
     ({ data, error } = await supabase.from("scholarships").update({
@@ -519,7 +518,7 @@ export async function withdrawEditorialRecord(formData: FormData) {
   } else if (table === "exam_events") {
     ({ data, error } = await supabase.from("exam_events").update({
       status: "withdrawn", reviewed_by: userId, reviewed_at: now,
-    }).eq("id", id).eq("status", "published").select("id").maybeSingle());
+    }).eq("id", id).eq("status", "published"));
     revalidatePath("/calendar");
   } else if (table === "courses") {
     ({ data, error } = await supabase.from("courses").update({
@@ -531,7 +530,7 @@ export async function withdrawEditorialRecord(formData: FormData) {
     redirect("/admin?error=withdraw-table");
   }
 
-  if (error || !data) redirect("/admin?error=withdraw");
+  if (error) redirect("/admin?error=withdraw");
   revalidatePath("/admin");
   redirect("/admin?withdrawn=1");
 }
