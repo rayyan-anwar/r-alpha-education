@@ -63,7 +63,7 @@
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
 - [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
-- [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Published-record correction history review screen and multi-editor review controls remain pending.
+- [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Published-record field correction editing and multi-editor review controls remain pending; admins can now inspect before/after audit values.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
@@ -124,5 +124,17 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Supabase security, performance and health checks completed with no warning-or-critical findings.
 - [x] Opportunity and scholarship catalogues now support a validated deadline date range.
 - [x] Deadline-filter changes passed the frontend quality workflow.
-- [ ] Latest published-content withdrawal and audit-detail changes still require CI and production deployment verification.
+- [x] Published-content withdrawal/archive controls and before/after audit details passed CI and were deployed to production commit `080c0969faf0130b8b96058aed1c52380fec7802`.
 - [ ] Real-user authentication, first-owner admin provisioning, content verification and authenticated workflow tests remain blocked on owner setup and trusted source material.
+
+
+## Latest production release (2026-12-15)
+
+- [x] Production deployment READY for commit `080c0969faf0130b8b96058aed1c52380fec7802`.
+- [x] GitHub Actions frontend quality workflow passed lint, TypeScript and production build.
+- [x] Smoke-tested homepage, login, opportunities, scholarships, practice, courses, calendar, teachers, privacy and terms: HTTP 200.
+- [x] Deadline-filter URLs for opportunities and scholarships returned HTTP 200.
+- [x] Unauthenticated admin and notification inbox requests resolve to login.
+- [x] Unauthenticated quiz, Passport and progress APIs return HTTP 401.
+- [x] Supabase cron jobs are active; security/performance/health checks have no warning-or-critical findings.
+- [ ] Owner registration, first-admin provisioning, email/OAuth setup, verified catalogue content and authenticated end-to-end testing remain release blockers.
