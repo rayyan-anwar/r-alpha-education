@@ -18,7 +18,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Responsive editorial-style homepage and shared navigation.
 - Learning, Exam Preparation, Practice, Course Catalogue, Verified Teachers, Official Exam Calendar, Opportunities and Scholarships pages.
 - Official source directories for UPSC, SSC, Railway Recruitment Boards, IBPS, Employment News, National Career Service, National Scholarship Portal and Apprenticeship India.
-- Public opportunity and scholarship listings read only manually reviewed, published database records, with filters for qualification, age range, location and eligible categories.
+- Public opportunity and scholarship listings read only manually reviewed, published database records, with filters for qualification, age range, location, eligible categories and deadline date range.
 - Public exam calendar reads published notices only and distinguishes confirmed, tentative and notice-only dates.
 - Empty states explicitly say when no verified records are available.
 
@@ -33,17 +33,18 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ### Editorial experience
 - Role-checked admin/editor dashboard.
-- Create opportunity, scholarship and exam notice drafts, plus course drafts with provider destinations.
-- Manual review attestation before publishing.
+- Create and edit opportunity, scholarship, exam notice and course drafts with field validation and role checks.
+- Manual review attestation before publishing; admin-only withdrawal/archive controls for published notices and courses.
+- Append-only editorial audit history with before/after record inspection.
 - Admin-only teacher application approval/rejection.
 - Initial RLS-protected database schema, indexes and private authorization helpers.
 
 ### Important scope limits
 - The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
 - Practice contains an original 24-question timed mixed aptitude starter mock, not official exam papers or a complete exam-specific syllabus.
-- The editorial dashboard supports initial create-and-publish workflows; full editing, correction history, expiry automation, advanced eligibility filters and audit history remain pending.
-- Email sign-in must be tested after configuring Supabase Auth redirect URLs. The first owner admin role must be granted once through the documented SQL procedure.
-- This is not yet a production-ready learning management system. Recorded/live lesson delivery, in-app enrolment and payments, notifications, legal controls, monitoring and recovery testing remain future work.
+- The editorial dashboard supports draft editing, publishing, automatic expiry, admin withdrawal/archive and audit inspection. Published-record field correction editing and deletion controls are still pending.
+- Email sign-in must be tested after configuring Supabase Auth redirect URLs and production email delivery. Google OAuth requires provider credentials. The first owner admin role must be granted once through the documented SQL procedure.
+- This is not yet a public-launch-ready learning management system. In-app deadline reminders are active, but email/push/WhatsApp delivery, hosted recorded/live lesson delivery, paid enrolment and payment processing, legal approval, backup/restore drills, monitoring and authenticated end-to-end QA remain outstanding.
 
 ## Stack and performance
 - Next.js App Router, TypeScript and React.
