@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -27,10 +27,13 @@ export default async function AdminPage({ searchParams }: Props) {
     isAdmin ? supabase.from("user_data_requests").select("id,user_id,request_type,details,status,created_at").in("status", ["pending", "in_progress"]).order("created_at", { ascending: true }).limit(100) : Promise.resolve({ data: [] }),
   ]);
 
-  const [{ data: contentCourses }, { data: contentSections }, { data: editorialLogs }] = await Promise.all([
+  const [{ data: contentCourses }, { data: contentSections }, { data: editorialLogs }, { data: liveOpportunities }, { data: liveScholarships }, { data: liveExams }] = await Promise.all([
     supabase.from("courses").select("id,title,status").in("status", ["draft", "published"]).order("title").limit(100),
     supabase.from("course_sections").select("id,title,course_id").order("title").limit(200),
     isAdmin ? supabase.from("editorial_audit_log").select("id,table_name,record_id,action,changed_at,actor_id").order("changed_at", { ascending: false }).limit(50) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("opportunities").select("id,title,status,deadline").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("scholarships").select("id,title,status,deadline").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("exam_events").select("id,title,exam_name,event_date").eq("status", "published").order("event_date").limit(100) : Promise.resolve({ data: [] }),
   ]);
 
   return (
@@ -41,7 +44,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <span className="eyebrow">EDITORIAL CONTROL ROOM</span>
           <h1 className="page-hero-title">Publish with <em>proof.</em></h1>
           <p className="page-lead">Create sourced drafts, verify the issuing authority and original notice, then publish only after a human review.</p>
-          {["saved","published","exam-saved","exam-published","data-request-reviewed"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
+          {["saved","published","exam-saved","exam-published","data-request-reviewed","withdrawn"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
           {params.error && <p className="auth-error" role="alert">The action could not be completed. Check the required details, official URLs and your editor permissions.</p>}
 
           <form action={createOpportunityDraft} className="admin-form">
@@ -190,6 +193,22 @@ export default async function AdminPage({ searchParams }: Props) {
               <button className="button button-dark" type="submit">Save lesson</button>
             </form>
           </section>
+          {isAdmin && (
+            <section className="admin-calendar-section">
+              <div className="section-intro compact">
+                <div><span className="eyebrow">PUBLISHED CONTENT CONTROL</span><h2>Withdraw or <em>archive.</em></h2></div>
+                <p>Remove outdated or withdrawn notices from public listings without deleting their audit history. Course archives remain in the database for enrolled learners and records.</p>
+              </div>
+              {[...(liveOpportunities ?? []).map((item) => ({...item, table: "opportunities", kind: "Opportunity"})), ...(liveScholarships ?? []).map((item) => ({...item, table: "scholarships", kind: "Scholarship"})), ...(liveExams ?? []).map((item) => ({...item, table: "exam_events", kind: "Exam notice"})), ...(contentCourses ?? []).filter((item) => item.status === "published").map((item) => ({...item, table: "courses", kind: "Course"}))].length === 0
+                ? <div className="admin-empty">No published records to manage.</div>
+                : <>
+                  {(liveOpportunities ?? []).map((item) => <article className="admin-record" key={item.id}><div><span className="eyebrow">OPPORTUNITY · {item.status}</span><h3>{item.title}</h3><p>Deadline: {item.deadline ?? "Not specified"}</p></div><form action={withdrawEditorialRecord}><input type="hidden" name="table" value="opportunities"/><input type="hidden" name="id" value={item.id}/><label><input type="checkbox" name="confirmed" value="yes" required/> I confirm this notice should be withdrawn</label><button type="submit">Withdraw notice</button></form></article>)}
+                  {(liveScholarships ?? []).map((item) => <article className="admin-record" key={item.id}><div><span className="eyebrow">SCHOLARSHIP · {item.status}</span><h3>{item.title}</h3><p>Deadline: {item.deadline ?? "Not specified"}</p></div><form action={withdrawEditorialRecord}><input type="hidden" name="table" value="scholarships"/><input type="hidden" name="id" value={item.id}/><label><input type="checkbox" name="confirmed" value="yes" required/> I confirm this scheme should be withdrawn</label><button type="submit">Withdraw scheme</button></form></article>)}
+                  {(liveExams ?? []).map((item) => <article className="admin-record" key={item.id}><div><span className="eyebrow">EXAM NOTICE · PUBLISHED</span><h3>{item.title}</h3><p>{item.exam_name} · {item.event_date ?? "Date not stated"}</p></div><form action={withdrawEditorialRecord}><input type="hidden" name="table" value="exam_events"/><input type="hidden" name="id" value={item.id}/><label><input type="checkbox" name="confirmed" value="yes" required/> I confirm this notice should be withdrawn</label><button type="submit">Withdraw notice</button></form></article>)}
+                  {(contentCourses ?? []).filter((item) => item.status === "published").map((item) => <article className="admin-record" key={item.id}><div><span className="eyebrow">COURSE · PUBLISHED</span><h3>{item.title}</h3><p>Archiving removes it from new enrolment and the public catalogue.</p></div><form action={withdrawEditorialRecord}><input type="hidden" name="table" value="courses"/><input type="hidden" name="id" value={item.id}/><label><input type="checkbox" name="confirmed" value="yes" required/> I confirm this course should be archived</label><button type="submit">Archive course</button></form></article>)}
+                </>}
+            </section>
+          )}
           {isAdmin && (
             <section className="admin-calendar-section">
               <div className="section-intro compact">
