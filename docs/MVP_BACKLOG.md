@@ -14,10 +14,11 @@
 - [x] Apply initial schema, RLS policies and performance indexes.
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
-- [ ] Full editorial CRUD, expiry and correction history.
+- [ ] Published-record correction/withdrawal workflow and full editorial deletion controls; draft creation, editing, review and publishing plus automatic expiry are implemented.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
-- [ ] Structured deadline range and state-specific taxonomy refinements.
+- [x] Structured deadline-from/to filters for opportunities and scholarships.
+- [ ] Controlled state-specific taxonomy refinements.
 - [x] Official source URL, eligibility, publication/deadline fields, status and verification timestamp.
 - [x] Scholarship scheme table, RLS and manual draft/publish workflow.
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
@@ -55,7 +56,7 @@
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
 - [ ] Finish Auth redirect/email configuration, add Google OAuth credentials, and test real sign-in end to end.
 - [x] Private saved-course list and student dashboard entry.
-- [ ] Course catalogue, recorded lessons, live class integration and enrollment.
+- [ ] Recorded lesson file hosting, live class integration, paid enrolment and payment processing; course catalogue, free enrolment and external lesson links are implemented.
 
 ## Phase 5: administration and production readiness
 - [x] Editorial dashboard for opportunity and exam notice drafts.
@@ -112,3 +113,15 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Supabase project reports ACTIVE_HEALTHY; security, performance and health advisor checks returned no warnings.
 - [x] Scheduled daily expiry and deadline-notification cron jobs are active.
 - [ ] Database currently has no registered users or verified opportunity/course content. Real-user flows and reminder delivery require owner registration and verified source data.
+
+
+## Production verification update (2026-12-15)
+
+- [x] Vercel production deployment for the previous release is READY; the canonical homepage responds successfully.
+- [x] GitHub Actions frontend quality workflow passed for the previous production commit.
+- [x] Both daily Supabase cron jobs are active: expiry at 00:15 UTC and deadline reminders at 00:30 UTC (06:00 IST).
+- [x] Deadline reminder function executes successfully; it inserted 0 rows because there are no registered users or saved opportunity applications yet.
+- [x] Supabase security, performance and health checks completed with no warning-or-critical findings.
+- [x] Opportunity and scholarship catalogues now support a validated deadline date range.
+- [ ] Latest deadline-filter changes still require CI and production deployment verification.
+- [ ] Real-user authentication, first-owner admin provisioning, content verification and authenticated workflow tests remain blocked on owner setup and trusted source material.
