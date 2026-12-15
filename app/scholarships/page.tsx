@@ -4,7 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Scholarships and admissions | R-Alpha Education", description: "Reach official scholarship information and reviewed scholarship schemes." };
 
-type Props = { searchParams: Promise<{ q?: string; place?: string; qualification?: string; category?: string; age?: string }> };
+const dateFilter = (value?: string) => {
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return "";
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : "";
+};
+
+type Props = { searchParams: Promise<{ q?: string; place?: string; qualification?: string; category?: string; age?: string; deadlineFrom?: string; deadlineTo?: string }> };
 
 export default async function ScholarshipsPage({ searchParams }: Props) {
   const params = await searchParams;
@@ -14,6 +20,8 @@ export default async function ScholarshipsPage({ searchParams }: Props) {
   const category = (params.category ?? "").trim().slice(0, 40);
   const age = Number(params.age);
   const validAge = Boolean(params.age?.trim()) && Number.isInteger(age) && age >= 0 && age <= 100;
+  const deadlineFrom = dateFilter(params.deadlineFrom);
+  const deadlineTo = dateFilter(params.deadlineTo);
   const supabase = await createClient();
   let scholarshipQuery = supabase.from("scholarships")
     .select("id,title,summary,eligibility,location,deadline,publication_date,status,verified_at,official_notice_url,minimum_qualification,age_minimum,age_maximum,eligible_categories,sources(name)")
@@ -23,6 +31,8 @@ export default async function ScholarshipsPage({ searchParams }: Props) {
   if (qualification) scholarshipQuery = scholarshipQuery.ilike("minimum_qualification", `%${qualification}%`);
   if (category) scholarshipQuery = scholarshipQuery.contains("eligible_categories", [category]);
   if (validAge) scholarshipQuery = scholarshipQuery.or(`age_minimum.is.null,age_minimum.lte.${age}`).or(`age_maximum.is.null,age_maximum.gte.${age}`);
+  if (deadlineFrom && (!deadlineTo || deadlineFrom <= deadlineTo)) scholarshipQuery = scholarshipQuery.gte("deadline", deadlineFrom);
+  if (deadlineTo && (!deadlineFrom || deadlineFrom <= deadlineTo)) scholarshipQuery = scholarshipQuery.lte("deadline", deadlineTo);
   const { data: scholarships } = await scholarshipQuery.order("deadline", { ascending: true }).limit(100);
 
   return <><SiteHeader /><main id="main-content">
@@ -35,8 +45,10 @@ export default async function ScholarshipsPage({ searchParams }: Props) {
         <label>Qualification<input name="qualification" maxLength={80} defaultValue={qualification} placeholder="Class 12 / Undergraduate" /></label>
         <label>Category<input name="category" maxLength={40} defaultValue={category} placeholder="OBC / SC / ST / EWS" /></label>
         <label>Your age<input name="age" type="number" min="0" max="100" defaultValue={validAge ? age : ""} /></label>
+        <label>Deadline from<input name="deadlineFrom" type="date" defaultValue={deadlineFrom} /></label>
+        <label>Deadline to<input name="deadlineTo" type="date" defaultValue={deadlineTo} /></label>
         <button type="submit">Apply filters</button>
-        {(query || place || qualification || category || validAge) && <a href="/scholarships">Clear</a>}
+        {(query || place || qualification || category || validAge || deadlineFrom || deadlineTo) && <a href="/scholarships">Clear</a>}
       </form>
       {(scholarships ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">NO REVIEWED SCHEMES YET</span><h2>No scheme details<br /><em>without a source.</em></h2><p>There are no manually verified scholarship records in the catalogue right now. Check the official portals below for current scheme details and deadlines.</p></div> :
         <div className="live-listings">{(scholarships ?? []).map((item) => {
