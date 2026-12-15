@@ -150,3 +150,8 @@
 @media(max-width:600px){.course-card-actions{align-items:stretch;flex-direction:column;width:100%}.course-card-actions form,.course-card-actions button{width:100%}}
 
 .admin-edit{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.admin-edit>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;padding:8px 0}.admin-edit[open]>summary{margin-bottom:14px}.admin-edit .admin-form{margin:0;padding:18px;background:var(--pale);border:1px solid var(--line)}.admin-edit .admin-form label{display:flex;flex-direction:column;gap:6px}.admin-edit .admin-form input,.admin-edit .admin-form textarea,.admin-edit .admin-form select{width:100%;min-width:0}
+
+
+.admin-audit-detail { margin-top: 12px; }
+.admin-audit-detail summary { cursor: pointer; font-weight: 600; }
+.admin-audit-detail pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 8px; background: var(--surface-muted, #f2f2ef); font-size: 0.78rem; }
