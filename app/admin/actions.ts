@@ -492,3 +492,46 @@ export async function updateCourseDraft(formData: FormData) {
   if (error) redirect("/admin?error=course-edit");
   revalidatePath("/admin"); redirect("/admin?course-saved=1");
 }
+
+
+export async function withdrawEditorialRecord(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const table = required(formData, "table");
+  const id = required(formData, "id");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || required(formData, "confirmed") !== "yes") {
+    redirect("/admin?error=withdraw-review");
+  }
+
+  const now = new Date().toISOString();
+  let error: { message: string } | null = null;
+  let data: { id: string } | null = null;
+
+  if (table === "opportunities") {
+    ({ data, error } = await supabase.from("opportunities").update({
+      status: "withdrawn", reviewed_by: userId, reviewed_at: now, updated_at: now,
+    }).eq("id", id).in("status", ["published", "tentative"]).select("id").maybeSingle());
+    revalidatePath("/opportunities");
+  } else if (table === "scholarships") {
+    ({ data, error } = await supabase.from("scholarships").update({
+      status: "withdrawn", reviewed_by: userId, reviewed_at: now, updated_at: now,
+    }).eq("id", id).in("status", ["published", "tentative"]).select("id").maybeSingle());
+    revalidatePath("/scholarships");
+  } else if (table === "exam_events") {
+    ({ data, error } = await supabase.from("exam_events").update({
+      status: "withdrawn", reviewed_by: userId, reviewed_at: now,
+    }).eq("id", id).eq("status", "published").select("id").maybeSingle());
+    revalidatePath("/calendar");
+  } else if (table === "courses") {
+    ({ data, error } = await supabase.from("courses").update({
+      status: "archived", reviewed_by: userId, reviewed_at: now, updated_at: now,
+    }).eq("id", id).eq("status", "published").select("id").maybeSingle());
+    revalidatePath("/courses");
+    revalidatePath(`/courses/${id}`);
+  } else {
+    redirect("/admin?error=withdraw-table");
+  }
+
+  if (error || !data) redirect("/admin?error=withdraw");
+  revalidatePath("/admin");
+  redirect("/admin?withdrawn=1");
+}
