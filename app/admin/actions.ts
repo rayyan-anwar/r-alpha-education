@@ -506,24 +506,24 @@ export async function withdrawEditorialRecord(formData: FormData) {
   let error: { message: string } | null = null;
 
   if (table === "opportunities") {
-    ({ data, error } = await supabase.from("opportunities").update({
+    ({ error } = await supabase.from("opportunities").update({
       status: "withdrawn", reviewed_by: userId, reviewed_at: now, updated_at: now,
     }).eq("id", id).in("status", ["published", "tentative"]));
     revalidatePath("/opportunities");
   } else if (table === "scholarships") {
-    ({ data, error } = await supabase.from("scholarships").update({
+    ({ error } = await supabase.from("scholarships").update({
       status: "withdrawn", reviewed_by: userId, reviewed_at: now, updated_at: now,
-    }).eq("id", id).in("status", ["published", "tentative"]).select("id").maybeSingle());
+    }).eq("id", id).in("status", ["published", "tentative"]));
     revalidatePath("/scholarships");
   } else if (table === "exam_events") {
-    ({ data, error } = await supabase.from("exam_events").update({
+    ({ error } = await supabase.from("exam_events").update({
       status: "withdrawn", reviewed_by: userId, reviewed_at: now,
     }).eq("id", id).eq("status", "published"));
     revalidatePath("/calendar");
   } else if (table === "courses") {
-    ({ data, error } = await supabase.from("courses").update({
+    ({ error } = await supabase.from("courses").update({
       status: "archived", reviewed_by: userId, reviewed_at: now, updated_at: now,
-    }).eq("id", id).eq("status", "published").select("id").maybeSingle());
+    }).eq("id", id).eq("status", "published"));
     revalidatePath("/courses");
     revalidatePath(`/courses/${id}`);
   } else {
