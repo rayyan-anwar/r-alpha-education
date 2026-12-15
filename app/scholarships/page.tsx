@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Scholarships and admissions | R-Alpha Education", description: "Reach official scholarship information and reviewed scholarship schemes." };
 
 const dateFilter = (value?: string) => {
-  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return "";
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : "";
 };
