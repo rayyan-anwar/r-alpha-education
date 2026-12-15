@@ -14,7 +14,8 @@
 - [x] Apply initial schema, RLS policies and performance indexes.
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
-- [ ] Published-record field corrections and editorial deletion controls; draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry are implemented.
+- [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
+- [ ] Published-record field correction editing and editorial deletion controls.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
 - [x] Structured deadline-from/to filters for opportunities and scholarships.
@@ -56,14 +57,15 @@
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
 - [ ] Finish Auth redirect/email configuration, add Google OAuth credentials, and test real sign-in end to end.
 - [x] Private saved-course list and student dashboard entry.
-- [ ] Recorded lesson file hosting, live class integration, paid enrolment and payment processing; course catalogue, free enrolment and external lesson links are implemented.
+
 
 ## Phase 5: administration and production readiness
 - [x] Editorial dashboard for opportunity and exam notice drafts.
 - [x] Role-checked editorial writes and admin-only teacher moderation.
 - [x] Document first-owner admin provisioning procedure.
 - [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
-- [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Published-record field correction editing and multi-editor review controls remain pending; admins can now inspect before/after audit values.
+- [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Admins can inspect before/after audit values and withdraw/archive published content.
+- [ ] Published-record field correction editing, editorial deletion controls and multi-editor review controls.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
