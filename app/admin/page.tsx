@@ -30,7 +30,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const [{ data: contentCourses }, { data: contentSections }, { data: editorialLogs }, { data: liveOpportunities }, { data: liveScholarships }, { data: liveExams }] = await Promise.all([
     supabase.from("courses").select("id,title,status").in("status", ["draft", "published"]).order("title").limit(100),
     supabase.from("course_sections").select("id,title,course_id").order("title").limit(200),
-    isAdmin ? supabase.from("editorial_audit_log").select("id,table_name,record_id,action,changed_at,actor_id").order("changed_at", { ascending: false }).limit(50) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("editorial_audit_log").select("id,table_name,record_id,action,changed_at,actor_id,old_record,new_record").order("changed_at", { ascending: false }).limit(50) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("opportunities").select("id,title,status,deadline").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("scholarships").select("id,title,status,deadline").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("exam_events").select("id,title,exam_name,event_date").eq("status", "published").order("event_date").limit(100) : Promise.resolve({ data: [] }),
@@ -248,7 +248,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <section className="admin-calendar-section">
               <div className="section-intro compact"><div><span className="eyebrow">ADMIN AUDIT TRAIL</span><h2>Editorial <em>history.</em></h2></div><p>Recent changes to courses, opportunities, exam notices and scholarships.</p></div>
               {(editorialLogs ?? []).length === 0 ? <div className="admin-empty">No editorial changes recorded yet.</div> : (editorialLogs ?? []).map((item) => (
-                <article className="admin-record" key={item.id}><div><span className="eyebrow">{item.action} · {item.table_name}</span><p>Record: {item.record_id}</p><small>{new Date(item.changed_at).toLocaleString("en-IN")} · {item.actor_id ?? "System"}</small></div></article>
+                <article className="admin-record" key={item.id}><div><span className="eyebrow">{item.action} · {item.table_name}</span><p>Record: {item.record_id}</p><small>{new Date(item.changed_at).toLocaleString("en-IN")} · {item.actor_id ?? "System"}</small><details className="admin-audit-detail"><summary>View recorded before / after values</summary><strong>Before</strong><pre>{JSON.stringify(item.old_record, null, 2) ?? "No previous record"}</pre><strong>After</strong><pre>{JSON.stringify(item.new_record, null, 2) ?? "Record deleted"}</pre></details></div></article>
               ))}
             </section>
           )}
