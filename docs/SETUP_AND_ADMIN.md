@@ -18,9 +18,9 @@ In the Supabase dashboard, open **Authentication → URL Configuration**:
 
 The app supports both PKCE `code` callbacks and token-hash callbacks. For custom email templates, preserve the callback route and include the `token_hash` and `type` parameters as described in the current Supabase SSR guide.
 
-## Optional Google sign-in provider
+## Google and Facebook sign-in providers
 
-The login page includes a Google sign-in option. To activate it, configure the Google OAuth client ID and client secret in Supabase Authentication → Sign In / Providers → Google, then add the Supabase callback URL shown in that provider panel to the Google Cloud OAuth client. Do not put the client secret in Vercel `NEXT_PUBLIC_` variables. Google sign-in remains unavailable until these provider credentials and redirect settings are saved.
+The login page includes Google and Facebook sign-in options, alongside email/password and email magic-link access. To activate Google, configure its OAuth client ID and client secret in Supabase Authentication → Sign In / Providers → Google. To activate Facebook, configure the Facebook App ID and App Secret under the Facebook provider. For each provider, add the Supabase callback URL shown in its provider panel to the provider developer console. Do not put provider secrets in GitHub or Vercel `NEXT_PUBLIC_` variables. Social sign-in remains unavailable until provider credentials and redirect settings are saved.
 
 ## Create the first administrator
 
@@ -62,7 +62,7 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 
 - Confirm the production and local Auth callback URLs in Supabase.
 - Test magic-link email delivery; configure a production SMTP sender if the default sender is rate-limited.
-- Add Google OAuth credentials in Supabase if Google sign-in is required. The application sign-in action and button are already implemented.
+- Add Google and Facebook OAuth credentials in Supabase if social sign-in is required. Application actions and buttons are implemented, but each provider must be configured and tested.
 - Register the project owner once, then grant the verified owner the admin role using the SQL above. No account currently exists in the database.
 - Test sign-in, sign-out, account isolation, teacher approval, course enrolment, quiz attempts, progress and deadline reminders with separate test accounts.
 - Add reviewed, current opportunity, scholarship, exam and course content with official source provenance. Do not publish placeholder records.
