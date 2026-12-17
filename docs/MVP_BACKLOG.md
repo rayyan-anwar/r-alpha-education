@@ -5,7 +5,7 @@
 - [x] Responsive homepage and shared navigation.
 - [x] Separate Learning, Exam Preparation, Opportunities and Scholarships pages.
 - [x] Product, verification, design and performance documentation.
-- [x] ESLint, TypeScript, dependency audit and production build checks in CI (latest run passed).
+- [x] ESLint, TypeScript, dependency audit and production build checks in CI (latest run 49948302923 passed all steps).
 - [x] R-Alpha design tokens, component rules and accessibility release checklist.
 - [ ] Keyboard, screen-reader and mobile browser QA on physical devices.
 
@@ -15,7 +15,9 @@
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
-- [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.\n- [ ] Editorial deletion controls and multi-editor review controls.
+- [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.\n- [x] Admin-only published-record correction, audited withdrawal and course archive controls.
+- [ ] Permanent hard-delete workflow (intentionally separate from safe withdrawal/archive).
+- [ ] Multi-editor review controls with independent reviewer approval.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
 - [x] Structured deadline-from/to filters for opportunities and scholarships.
@@ -55,7 +57,7 @@
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
-- [ ] Finish Auth redirect/email configuration, add Google OAuth credentials, and test real sign-in end to end.
+- [ ] Finish Auth redirect/email configuration, add Google/Facebook OAuth credentials, and test real sign-in end to end with separate accounts.
 - [x] Private saved-course list and student dashboard entry.
 
 
@@ -65,7 +67,8 @@
 - [x] Document first-owner admin provisioning procedure.
 - [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
 - [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Admins can inspect before/after audit values and withdraw/archive published content.
-- [ ] Published-record field correction editing, editorial deletion controls and multi-editor review controls.
+- [x] Published-record field correction editing and admin-only withdrawal/archive controls; before/after values are retained in the audit trail.
+- [ ] Permanent hard-delete workflow and multi-editor review controls.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
@@ -140,3 +143,15 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Unauthenticated quiz, Passport and progress APIs return HTTP 401.
 - [x] Supabase cron jobs are active; security/performance/health checks have no warning-or-critical findings.
 - [ ] Owner registration, first-admin provisioning, email/OAuth setup, verified catalogue content and authenticated end-to-end testing remain release blockers.
+
+
+## Latest verification (2026-12-17)
+
+- [x] GitHub Actions run 49948302923 completed successfully: dependency audit, lint, TypeScript and production build all passed for the latest documentation commit.
+- [x] Vercel production deployment dpl_Buu7uXSpnKgdwtuJRtarkLwejR6Y is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, application code commit c0e19dfd63425400b4ee0df8c4cf6262ae618276.
+- [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
+- [x] Supabase migrations are applied through 20261214113640.
+- [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding: private.api_rate_limits has RLS enabled with no policies, intentionally keeping the server-managed rate-limit table inaccessible through client APIs. Performance advisor reports unused indexes while the platform has no data; do not drop them solely on that basis.
+- [ ] Real sign-in and owner admin provisioning remain untested because auth.users currently contains 0 accounts.
+- [ ] Verified editorial content remains absent: courses 0, opportunities 0, scholarships 0, exam_events 0. Do not seed fabricated listings.
+- [ ] Google/Facebook OAuth credentials, production email delivery, multi-editor review, hosted recordings/live classes, payments, external notifications, legal approval, backup/restore drills, monitoring and real-device accessibility QA remain outstanding.
