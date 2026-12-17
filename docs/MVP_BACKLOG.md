@@ -12,7 +12,7 @@
 ## Phase 2: opportunity catalogue
 - [x] Dedicated R-Alpha Education Supabase project created in Mumbai.
 - [x] Apply initial schema, RLS policies and performance indexes.
-- [x] Security advisor scan reports no security lints.
+- [x] Security advisor scan has no warning or critical findings; the latest scan reports one INFO-only finding for the intentionally server-private rate-limit table.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
 - [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.
