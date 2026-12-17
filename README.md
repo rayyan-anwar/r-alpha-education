@@ -23,7 +23,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Empty states explicitly say when no verified records are available.
 
 ### Student experience
-- Email magic-link authentication foundation using Supabase SSR.
+- Email/password signup and login, password-free email magic links, and Google/Facebook OAuth actions using Supabase SSR. Google and Facebook require provider credentials in Supabase Auth before they can be used.
 - Protected student dashboard, private profile editing and sign-out.
 - Student role is assigned automatically on registration. Elevated roles cannot be granted from the browser.
 - Opportunity Passport saves to the student's account and syncs across devices when signed in; guests use browser-local storage. Authenticated Passport, study-progress and quiz-write APIs have per-user database-enforced rate limits.
@@ -43,7 +43,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
 - Practice contains an original 24-question timed mixed aptitude starter mock, not official exam papers or a complete exam-specific syllabus.
 - The editorial dashboard supports draft editing, publishing, automatic expiry, admin withdrawal/archive and audit inspection. Published-record field correction editing and deletion controls are still pending.
-- Email sign-in must be tested after configuring Supabase Auth redirect URLs and production email delivery. Google OAuth requires provider credentials. The first owner admin role must be granted once through the documented SQL procedure.
+- Email/password, magic-link and social sign-in require production end-to-end tests. Configure Supabase Auth redirect URLs, production email delivery, and Google/Facebook provider credentials before enabling those providers. The first owner admin role must be granted once through the documented SQL procedure.
 - This is not yet a public-launch-ready learning management system. In-app deadline reminders are active, but email/push/WhatsApp delivery, hosted recorded/live lesson delivery, paid enrolment and payment processing, legal approval, backup/restore drills, monitoring and authenticated end-to-end QA remain outstanding.
 
 ## Stack and performance
