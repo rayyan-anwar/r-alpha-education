@@ -69,11 +69,11 @@ export async function sendMagicLink(formData: FormData) {
   redirect("/login?sent=1");
 }
 
-async function signInWithProvider(provider: "google" | "facebook") {
+async function signInWithProvider(provider: "google" | "facebook", formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: `${siteUrl()}/auth/callback?next=/dashboard` },
+    options: { redirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(safeNext(formData.get("next")))}` },
   });
 
   if (error || !data.url) redirect(`/login?error=${provider}`);
