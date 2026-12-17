@@ -494,6 +494,88 @@ export async function updateCourseDraft(formData: FormData) {
 }
 
 
+export async function correctPublishedEditorialRecord(formData: FormData) {
+  const { supabase, userId } = await requireAdmin();
+  const table = required(formData, "table");
+  const id = required(formData, "id");
+  const title = required(formData, "title");
+  const noticeUrl = required(formData, "noticeUrl");
+  const now = new Date().toISOString();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !title || title.length > 180 || !httpsUrl(noticeUrl)) {
+    redirect("/admin?error=published-edit");
+  }
+
+  let error: { message: string } | null = null;
+  if (table === "opportunities" || table === "scholarships") {
+    const summary = required(formData, "summary");
+    const eligibility = required(formData, "eligibility");
+    const location = required(formData, "location") || null;
+    const publicationDate = required(formData, "publicationDate") || null;
+    const deadline = required(formData, "deadline") || null;
+    const minimumQualification = required(formData, "minimumQualification") || null;
+    const ageMinimum = required(formData, "ageMinimum");
+    const ageMaximum = required(formData, "ageMaximum");
+    const categories = required(formData, "eligibleCategories").split(",").map((v) => v.trim()).filter(Boolean).slice(0, 12);
+    if (!summary || !eligibility ||
+      (ageMinimum && (!Number.isInteger(Number(ageMinimum)) || Number(ageMinimum) < 0 || Number(ageMinimum) > 100)) ||
+      (ageMaximum && (!Number.isInteger(Number(ageMaximum)) || Number(ageMaximum) < 0 || Number(ageMaximum) > 100)) ||
+      (ageMinimum && ageMaximum && Number(ageMaximum) < Number(ageMinimum))) redirect("/admin?error=published-edit");
+    const values = {
+      title, summary, eligibility, location, official_notice_url: noticeUrl,
+      publication_date: publicationDate, deadline, minimum_qualification: minimumQualification,
+      age_minimum: ageMinimum ? Number(ageMinimum) : null,
+      age_maximum: ageMaximum ? Number(ageMaximum) : null,
+      eligible_categories: categories, reviewed_by: userId, reviewed_at: now, updated_at: now,
+    };
+    if (table === "opportunities") {
+      ({ error } = await supabase.from("opportunities").update(values).eq("id", id).in("status", ["published", "tentative"]));
+      revalidatePath("/opportunities");
+    } else {
+      ({ error } = await supabase.from("scholarships").update(values).eq("id", id).in("status", ["published", "tentative"]));
+      revalidatePath("/scholarships");
+    }
+  } else if (table === "exam_events") {
+    const examName = required(formData, "examName");
+    const eventType = required(formData, "eventType");
+    const eventDate = required(formData, "eventDate") || null;
+    const publicationDate = required(formData, "publicationDate") || null;
+    const dateStatus = required(formData, "dateStatus");
+    if (!examName || !eventType || !["confirmed", "tentative", "notice_only"].includes(dateStatus) ||
+      (dateStatus !== "notice_only" && !eventDate)) redirect("/admin?error=published-edit");
+    ({ error } = await supabase.from("exam_events").update({
+      title, exam_name: examName, event_type: eventType, event_date: eventDate,
+      date_status: dateStatus, publication_date: publicationDate,
+      official_notice_url: noticeUrl, reviewed_by: userId, reviewed_at: now,
+    }).eq("id", id).eq("status", "published"));
+    revalidatePath("/calendar");
+  } else if (table === "courses") {
+    const description = required(formData, "description");
+    const subject = required(formData, "subject");
+    const level = required(formData, "level");
+    const deliveryMode = required(formData, "deliveryMode");
+    const accessType = required(formData, "accessType");
+    const priceInr = Number(required(formData, "priceInr") || "0");
+    const enrollmentUrl = required(formData, "enrollmentUrl");
+    if (!description || !subject || !level || !["self_paced", "live", "cohort"].includes(deliveryMode) ||
+      !["free", "paid"].includes(accessType) || !Number.isInteger(priceInr) || priceInr < 0 ||
+      (accessType === "free" && priceInr !== 0) || (accessType === "paid" && priceInr < 1) ||
+      !httpsUrl(enrollmentUrl)) redirect("/admin?error=published-edit");
+    ({ error } = await supabase.from("courses").update({
+      title, description, subject, level, delivery_mode: deliveryMode, access_type: accessType,
+      price_inr: priceInr, enrollment_url: enrollmentUrl, reviewed_by: userId,
+      reviewed_at: now, updated_at: now,
+    }).eq("id", id).eq("status", "published"));
+    revalidatePath("/courses");
+    revalidatePath(`/courses/${id}`);
+  } else {
+    redirect("/admin?error=published-table");
+  }
+
+  if (error) redirect("/admin?error=published-edit");
+  revalidatePath("/admin");
+  redirect("/admin?published-edited=1");
+}
+
 export async function withdrawEditorialRecord(formData: FormData) {
   const { supabase, userId } = await requireAdmin();
   const table = required(formData, "table");
