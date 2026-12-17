@@ -147,7 +147,7 @@ The app is not yet production-ready. Do not describe it as complete until real s
 
 ## Latest verification (2026-12-17)
 
-- [x] GitHub Actions run 49948302923 completed successfully: dependency audit, lint, TypeScript and production build all passed for the latest documentation commit.
+- [x] GitHub Actions run 49948302923 completed successfully: dependency audit, lint, TypeScript and production build all passed for the preceding documentation commit; the subsequent backlog-only update is running separately.
 - [x] Vercel production deployment dpl_Buu7uXSpnKgdwtuJRtarkLwejR6Y is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, application code commit c0e19dfd63425400b4ee0df8c4cf6262ae618276.
 - [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
 - [x] Supabase migrations are applied through 20261214113640.
