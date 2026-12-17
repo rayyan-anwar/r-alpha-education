@@ -24,5 +24,5 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(next, request.url));
   }
 
-  return NextResponse.redirect(new URL("/login?error=send", request.url));
+  return NextResponse.redirect(new URL("/login?error=callback", request.url));
 }
