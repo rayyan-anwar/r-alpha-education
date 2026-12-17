@@ -80,10 +80,10 @@ async function signInWithProvider(provider: "google" | "facebook", formData: For
   redirect(data.url);
 }
 
-export async function signInWithGoogle() {
-  await signInWithProvider("google");
+export async function signInWithGoogle(formData: FormData) {
+  await signInWithProvider("google", formData);
 }
 
-export async function signInWithFacebook() {
-  await signInWithProvider("facebook");
+export async function signInWithFacebook(formData: FormData) {
+  await signInWithProvider("facebook", formData);
 }
