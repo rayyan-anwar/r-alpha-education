@@ -15,7 +15,7 @@
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
-- [ ] Published-record field correction editing and editorial deletion controls.
+- [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.\n- [ ] Editorial deletion controls and multi-editor review controls.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
 - [x] Structured deadline-from/to filters for opportunities and scholarships.
@@ -51,7 +51,7 @@
 - [x] Course sections and lesson metadata, published lesson access, free-course enrolment and per-lesson progress tracking.
 - [ ] Recorded lesson file hosting, live class scheduling, paid enrolment and payment processing.
 - [x] Email magic-link authentication foundation using Supabase SSR.
-- [x] Google OAuth sign-in action and login option; provider credentials/configuration remain external.
+- [x] Google and Facebook OAuth sign-in actions and login options; provider credentials/configuration remain external.\n- [x] Email/password signup and login, email magic-link login, safe post-login redirects and clear callback failure messaging.
 - [x] Protected student dashboard, account profile and sign-out.
 - [x] Student role assigned automatically at registration; role grants protected from client writes.
 - [x] Teacher application form, admin-only transactional approval/rejection, automatic teacher role grant and public approved-teacher directory.
