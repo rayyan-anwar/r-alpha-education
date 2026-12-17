@@ -15,7 +15,7 @@
 - [x] Security advisor scan reports no security lints.
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
-- [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.\n- [x] Admin-only published-record correction, audited withdrawal and course archive controls.
+- [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.
 - [ ] Permanent hard-delete workflow (intentionally separate from safe withdrawal/archive).
 - [ ] Multi-editor review controls with independent reviewer approval.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
