@@ -81,7 +81,7 @@
 - [ ] Backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
-- [x] Production deployment is READY on the canonical Vercel domain for source commit `db69415849aa71c9193d8f18be9bcf3f618c3f2e`; homepage, login, opportunities, practice, courses and calendar returned HTTP 200; protected pages resolved to login; private APIs returned HTTP 401 without a session.
+- [x] Production deployment is READY on the canonical Vercel domain for source commit `1800d4d6b2035c2069e089f7eac36acb876859f2`; homepage, login, opportunities, scholarships, practice, courses and calendar returned HTTP 200; protected pages resolved to login; private APIs returned HTTP 401 without a session.
 - [ ] End-to-end sign-in, admin provisioning and production release checklist.
 
 ## Remaining external setup
@@ -150,8 +150,8 @@ The application is deployed to production, but it is not yet ready for student l
 
 ## Latest verification (2026-12-20)
 
-- [x] GitHub Actions run #385 (50591289868) passed: dependency audit, high-severity advisory gate, ESLint, TypeScript and production build.
-- [x] Vercel production deployment dpl_F7EinZB4fzuQCooGYke2sgfk2kuU is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, source commit db69415849aa71c9193d8f18be9bcf3f618c3f2e.
+- [x] GitHub Actions run #395 (50591852505) passed: dependency audit, high-severity advisory gate, ESLint, TypeScript and production build.
+- [x] Vercel production deployment dpl_6KeiDXdWseDk1RSAj4NuS7SotC8B is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, source commit 1800d4d6b2035c2069e089f7eac36acb876859f2.
 - [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
 - [x] Supabase migrations are applied through 20261220130000, including independent review, guarded deletion, foreign-key indexes and draft-first publication enforcement.
 - [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding for private.api_rate_limits (intentionally server-only). Performance advisor reports no remaining unindexed foreign keys; unused indexes remain informational because the database has no workload.
@@ -187,10 +187,10 @@ The application is deployed to production, but it is not yet ready for student l
 
 ## Production release verification (2026-12-20)
 
-- [x] New production deployment is READY and the canonical domain alias is assigned.
+- [x] New production deployment dpl_6KeiDXdWseDk1RSAj4NuS7SotC8B is READY and the canonical domain alias is assigned.
 - [x] Vercel production build compiled Next.js 16.5.1, passed TypeScript and generated all 30 static pages.
-- [x] Production smoke checks: `/`, `/login`, `/opportunities`, `/practice`, `/courses`, `/calendar` returned HTTP 200.
+- [x] Production smoke checks: `/`, `/login`, `/opportunities`, `/scholarships`, `/practice`, `/courses`, `/calendar` returned HTTP 200. Opportunity and scholarship pages render all Indian state/UT suggestions.
 - [x] `/admin`, `/dashboard` and `/notifications` resolved to the login page when unauthenticated; `/api/passport` returned 401.
-- [x] No Vercel runtime error/fatal logs were returned in the first 15-minute post-deployment window.
+- [x] No Vercel runtime error/fatal logs were returned in the first 15-minute post-deployment window after the latest deployment.
 - [ ] Authenticated signup, password recovery, Google/Facebook OAuth, owner provisioning and role-specific workflows remain untested because there are 0 registered users.
 - [ ] No course, opportunity, scholarship or exam records exist yet; verified editorial content must be added before student launch.
