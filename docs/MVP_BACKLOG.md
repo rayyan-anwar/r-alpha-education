@@ -179,7 +179,8 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Database RLS limits hard deletion to administrators; database triggers reject non-terminal records.
 - [x] Database triggers prevent deleting opportunities with saved Passport applications or notifications and courses with enrolments, saved courses or sections/lessons.
 - [x] Existing editorial audit triggers retain before/after delete records.
-- [x] Added indexes for both editorial review foreign keys after the performance advisor identified missing coverage.\n- [x] Draft-first insert enforcement prevents direct REST insertion of published/tentative records.
+- [x] Added indexes for both editorial review foreign keys after the performance advisor identified missing coverage.
+- [x] Draft-first insert enforcement prevents direct REST insertion of published/tentative records.
 - [ ] Verify delete and two-person approval flows with real admin/editor accounts; the project currently has no registered users or content records.
 - [x] Independent review and guarded deletion code is deployed to production in dpl_F7EinZB4fzuQCooGYke2sgfk2kuU.
 
