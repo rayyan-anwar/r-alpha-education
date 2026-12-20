@@ -622,3 +622,34 @@ export async function reviewEditorialSubmission(formData: FormData) {
   revalidatePath("/courses");
   redirect("/admin?editorial-reviewed=1");
 }
+
+export async function permanentlyDeleteEditorialRecord(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const table = required(formData, "table");
+  const id = required(formData, "id");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || required(formData, "confirmation") !== "DELETE") {
+    redirect("/admin?error=hard-delete-confirmation");
+  }
+
+  let error: { message: string } | null = null;
+  if (table === "opportunities") {
+    ({ error } = await supabase.from("opportunities").delete().eq("id", id).in("status", ["withdrawn", "expired"]));
+    revalidatePath("/opportunities");
+  } else if (table === "scholarships") {
+    ({ error } = await supabase.from("scholarships").delete().eq("id", id).in("status", ["withdrawn", "expired"]));
+    revalidatePath("/scholarships");
+  } else if (table === "exam_events") {
+    ({ error } = await supabase.from("exam_events").delete().eq("id", id).eq("status", "withdrawn"));
+    revalidatePath("/calendar");
+  } else if (table === "courses") {
+    ({ error } = await supabase.from("courses").delete().eq("id", id).eq("status", "archived"));
+    revalidatePath("/courses");
+    revalidatePath(`/courses/${id}`);
+  } else {
+    redirect("/admin?error=hard-delete-table");
+  }
+
+  if (error) redirect("/admin?error=hard-delete-blocked");
+  revalidatePath("/admin");
+  redirect("/admin?hard-deleted=1");
+}
