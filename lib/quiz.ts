@@ -35,3 +35,76 @@ export const starterQuestions: QuizQuestion[] = [
   { topic: "General awareness", prompt: "In which year was the Reserve Bank of India nationalised?", options: ["1935", "1947", "1949", "1951"], answer: 2, explanation: "The Reserve Bank of India was nationalised on 1 January 1949." },
   { topic: "General awareness", prompt: "Which Constitutional Amendment added the Fundamental Duties?", options: ["24th Amendment", "42nd Amendment", "44th Amendment", "52nd Amendment"], answer: 1, explanation: "The 42nd Constitutional Amendment Act, 1976 added Fundamental Duties." },
 ];
+
+export type MockTestSection = {
+  id: string;
+  title: string;
+  topic: string;
+};
+
+export type MockTestResult = {
+  score: number;
+  maxScore: number;
+  correct: number;
+  wrong: number;
+  unanswered: number;
+  sectionBreakdown: Record<string, { correct: number; wrong: number; unanswered: number; score: number; maxScore: number }>;
+};
+
+export const starterQuizConfig = {
+  quizKey: starterQuizKey,
+  title: "Mixed aptitude starter",
+  durationSeconds: starterQuizDurationSeconds,
+  marksPerCorrect: 1,
+  negativeMarkPerWrong: 0,
+  sections: [
+    { id: "quantitative", title: "Quantitative aptitude", topic: "Quantitative aptitude" },
+    { id: "reasoning", title: "Logical reasoning", topic: "Reasoning" },
+    { id: "english", title: "English language", topic: "English" },
+    { id: "general-awareness", title: "General awareness", topic: "General awareness" },
+  ] satisfies MockTestSection[],
+};
+
+export function calculateMockTestResult(answers: Array<number | null>): MockTestResult {
+  const sectionBreakdown: MockTestResult["sectionBreakdown"] = Object.fromEntries(
+    starterQuizConfig.sections.map((section) => [section.id, {
+      correct: 0,
+      wrong: 0,
+      unanswered: 0,
+      score: 0,
+      maxScore: 0,
+    }]),
+  );
+
+  let correct = 0;
+  let wrong = 0;
+  let unanswered = 0;
+
+  starterQuestions.forEach((question, index) => {
+    const answer = answers[index] ?? null;
+    const section = starterQuizConfig.sections.find((item) => item.topic === question.topic);
+    if (!section) return;
+    const stats = sectionBreakdown[section.id];
+    stats.maxScore += starterQuizConfig.marksPerCorrect;
+    if (answer === null) {
+      unanswered += 1;
+      stats.unanswered += 1;
+    } else if (answer === question.answer) {
+      correct += 1;
+      stats.correct += 1;
+      stats.score += starterQuizConfig.marksPerCorrect;
+    } else {
+      wrong += 1;
+      stats.wrong += 1;
+      stats.score -= starterQuizConfig.negativeMarkPerWrong;
+    }
+  });
+
+  const maxScore = starterQuestions.length * starterQuizConfig.marksPerCorrect;
+  const score = Math.max(0, Number((correct * starterQuizConfig.marksPerCorrect - wrong * starterQuizConfig.negativeMarkPerWrong).toFixed(2)));
+  for (const stats of Object.values(sectionBreakdown)) {
+    stats.score = Math.max(0, Number(stats.score.toFixed(2)));
+  }
+
+  return { score, maxScore, correct, wrong, unanswered, sectionBreakdown };
+}
