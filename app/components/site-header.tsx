@@ -1,32 +1,38 @@
 import Link from "next/link";
 
-const links = [
-  ["Learning", "/learn"],
-  ["Courses", "/courses"],
-  ["Teachers", "/teachers"],
-  ["Exam prep", "/exams"],
-  ["Practice", "/practice"],
-  ["Calendar", "/calendar"],
-  ["Opportunities", "/opportunities"],
-  ["Scholarships", "/scholarships"],
-  ["Passport", "/passport"],
-  ["Roadmap", "/roadmap"],
-];
+const groups = [
+  { title: "Workspace", links: [["Overview", "/"], ["My learning", "/learn"], ["All courses", "/courses"]] },
+  { title: "Course library", links: [["Academic classes", "/courses?category=academic"], ["Other learning", "/courses?category=other"], ["Approved teachers", "/teachers"]] },
+  { title: "Discover", links: [["Opportunities", "/opportunities"], ["Scholarships", "/scholarships"], ["Exam preparation", "/exams"], ["Practice tests", "/practice"], ["Exam calendar", "/calendar"]] },
+  { title: "My progress", links: [["Attendance & lectures", "/attendance"], ["Opportunity Passport", "/passport"], ["Study roadmap", "/roadmap"], ["Saved courses", "/saved-courses"]] },
+] as const;
 
 export function SiteHeader() {
   return (
     <>
-    <a className="skip-link" href="#main-content">Skip to content</a>
-    <header className="site-header">
-      <Link className="wordmark" href="/" aria-label="R-Alpha Education home">
-        <span className="wordmark-symbol">R</span>
-        <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
-      </Link>
-      <nav className="main-nav" aria-label="Main navigation">
-        {links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}
-      </nav>
-      <Link className="header-action" href="/login">Sign in <span>↗</span></Link>
-    </header>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <aside className="student-sidebar" aria-label="Student navigation">
+        <Link className="wordmark sidebar-brand" href="/" aria-label="R-Alpha Education home">
+          <span className="wordmark-symbol">R</span>
+          <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
+        </Link>
+        <div className="sidebar-caption">YOUR LEARNING SPACE</div>
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          {groups.map((group) => (
+            <section className="sidebar-group" key={group.title}>
+              <h2>{group.title}</h2>
+              {group.links.map(([label, href]) => (
+                <Link key={href} href={href}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>
+              ))}
+            </section>
+          ))}
+        </nav>
+        <div className="sidebar-bottom"><span>LEARN. PREPARE. APPLY. GROW.</span><small>R-ALPHA EDUCATION</small></div>
+      </aside>
+      <header className="site-header workspace-header">
+        <span className="header-context">STUDENT WORKSPACE</span>
+        <Link className="header-action" href="/login">Sign in <span>↗</span></Link>
+      </header>
     </>
   );
 }
