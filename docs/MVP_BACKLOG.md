@@ -87,7 +87,8 @@
 ## Remaining external setup
 - Supabase project and schema are created. Vercel has the public Supabase URL, publishable key and canonical site URL configured.
 - In Supabase Auth URL Configuration, add the production and local callback URLs. Then sign in once and grant the owner admin role using the SQL in `docs/SETUP_AND_ADMIN.md`.
-- Supabase Auth email delivery must be tested. The default sender may be rate-limited; production email volume may require SMTP configuration.\n- Google and Facebook provider credentials must be added in Supabase Auth; the application buttons are implemented but cannot complete OAuth without client IDs/secrets.
+- Supabase Auth email delivery must be tested. The default sender may be rate-limited; production email volume may require SMTP configuration.
+- Google and Facebook provider credentials must be added in Supabase Auth; the application buttons are implemented but cannot complete OAuth without client IDs/secrets.
 - Do not reuse CampusPulse database credentials or keys.
 
 ## Release gate
