@@ -1,6 +1,7 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
+import { indiaStatesAndTerritories } from "@/lib/india-states";
 
 export const metadata = { title: "Jobs and opportunities | R-Alpha Education", description: "Find official sources for jobs, internships and apprenticeships." };
 
@@ -52,7 +53,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
       <div className="section-intro compact"><div><span className="eyebrow">REVIEWED OPPORTUNITIES</span><h2>Current <em>listings.</em></h2></div><p>Only records manually reviewed by an editor appear here. A listing is not a substitute for the issuing authority’s original notice.</p></div>
       <form className="opportunity-filters" method="get">
         <label>Search title<input name="q" maxLength={60} defaultValue={query} placeholder="Search roles or openings" /></label>
-        <label>Location<input name="place" maxLength={60} defaultValue={place} placeholder="State or All India" /></label>
+        <label>Location<input name="place" list="india-states" maxLength={60} defaultValue={place} placeholder="State or All India" /></label><datalist id="india-states">{indiaStatesAndTerritories.map((state) => <option key={state} value={state} />)}</datalist>
         <label>Status<select name="status" defaultValue={status ?? "all"}><option value="all">All reviewed</option><option value="published">Published</option><option value="tentative">Tentative</option></select></label>
         <label>Qualification<input name="qualification" maxLength={80} defaultValue={qualification} placeholder="Graduate / 10+2" /></label>
         <label>Category<input name="category" maxLength={40} defaultValue={category} placeholder="OBC / SC / ST / EWS" /></label>
