@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import type { FormEvent } from "react";
 
 type Video = { id: string; title: string; description: string; thumbnail: string; channel: string; publishedAt: string };
@@ -10,15 +11,13 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
   const [query, setQuery] = useState(initialQuery);
   const [submitted, setSubmitted] = useState(initialQuery);
   const [videos, setVideos] = useState<Video[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(initialQuery));
   const [message, setMessage] = useState("");
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!submitted.trim()) return;
     const controller = new AbortController();
-    setLoading(true);
-    setMessage("");
     fetch("/api/youtube-search?q=" + encodeURIComponent(submitted), { signal: controller.signal })
       .then(async (response) => {
         const data = await response.json() as SearchResponse;
@@ -42,6 +41,8 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setActiveVideo(null);
+    setMessage("");
+    setLoading(true);
     setSubmitted(query.trim().slice(0, 100));
   }
 
@@ -64,7 +65,7 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
       <div className="youtube-video-grid">{videos.map((video) => <article className="youtube-video-card" key={video.id}>
         {activeVideo === video.id ? <div className="youtube-preview"><iframe src={"https://www.youtube-nocookie.com/embed/" + video.id + "?autoplay=1"} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> :
           <button className="youtube-thumbnail" type="button" onClick={() => setActiveVideo(video.id)} aria-label={"Preview video: " + video.title}>
-            <img src={video.thumbnail} alt="" loading="lazy" /><span aria-hidden="true">▶</span>
+            <Image src={video.thumbnail} alt="" width={480} height={270} unoptimized /><span aria-hidden="true">▶</span>
           </button>}
         <div className="youtube-video-copy"><h3>{video.title}</h3><p>{video.channel}</p><a href={"https://www.youtube.com/watch?v=" + video.id} target="_blank" rel="noreferrer">Open on YouTube ↗</a></div>
       </article>)}</div></>}
