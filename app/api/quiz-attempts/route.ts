@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { starterQuestions, starterQuizKey } from "@/lib/quiz";
+import { calculateMockTestResult, starterQuizConfig, starterQuestions } from "@/lib/quiz";
 
 export async function GET() {
   const supabase = await createClient();
@@ -9,9 +9,9 @@ export async function GET() {
 
   const { data, error: queryError } = await supabase
     .from("quiz_attempts")
-    .select("id,score,total_questions,duration_seconds,completed_at")
+    .select("id,score,max_score,total_questions,correct_answers,wrong_answers,unanswered_questions,marks_per_correct,negative_mark_per_wrong,duration_seconds,section_breakdown,completed_at")
     .eq("user_id", String(claims.claims.sub))
-    .eq("quiz_key", starterQuizKey)
+    .eq("quiz_key", starterQuizConfig.quizKey)
     .order("completed_at", { ascending: false })
     .limit(10);
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = payload as { quizKey?: unknown; answers?: unknown; durationSeconds?: unknown };
-  if (body.quizKey !== starterQuizKey || !Array.isArray(body.answers) || body.answers.length !== starterQuestions.length) {
+  if (body.quizKey !== starterQuizConfig.quizKey || !Array.isArray(body.answers) || body.answers.length !== starterQuestions.length) {
     return NextResponse.json({ error: "Quiz version or answer count is invalid." }, { status: 400 });
   }
 
@@ -54,17 +54,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Quiz answers or duration are invalid." }, { status: 400 });
   }
 
-  const score = answers.reduce<number>((total, answer, index) =>
-    total + (answer === starterQuestions[index].answer ? 1 : 0), 0
-  );
+  const result = calculateMockTestResult(answers as Array<number | null>);
 
   const { data: attempt, error: insertError } = await supabase
     .from("quiz_attempts")
     .insert({
       user_id: String(claims.claims.sub),
-      quiz_key: starterQuizKey,
-      score,
+      quiz_key: starterQuizConfig.quizKey,
+      score: result.score,
+      max_score: result.maxScore,
       total_questions: starterQuestions.length,
+      correct_answers: result.correct,
+      wrong_answers: result.wrong,
+      unanswered_questions: result.unanswered,
+      marks_per_correct: starterQuizConfig.marksPerCorrect,
+      negative_mark_per_wrong: starterQuizConfig.negativeMarkPerWrong,
+      section_breakdown: result.sectionBreakdown,
       duration_seconds: duration,
       answers,
     })
