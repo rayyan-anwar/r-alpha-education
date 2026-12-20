@@ -74,7 +74,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Student view includes attendance percentage, subject breakdown, lecture dates, check-in time and present/absent/late/excused status.
 - Teacher view shows records for assigned classes, grouped by student and subject.
 - CampusPulse remains the source of truth. A private outbox sends changes to the R-Alpha mirror through a bearer-secret protected server endpoint; verified email matching links accounts across the two separate Supabase projects.
-- The CampusPulse Edge Function and five-minute Cron job are deployed. The same high-entropy secret must still be entered into encrypted Vercel production environment and both Supabase Vaults before live records appear.
+- The CampusPulse Edge Function and five-minute Cron job are deployed. The current Vault credentials differ; replace the Vercel production variable and both Vault entries with one identical high-entropy secret before live records can appear.
 
 ### Mock-test engine
 
