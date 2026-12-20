@@ -167,7 +167,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Approval and publication occur in one database transaction; rejected drafts remain unpublished.
 - [x] Database triggers require all editorial records to be inserted as drafts and block direct draft-to-published updates unless an approved request exists and the approving user is the current reviewer.
 - [x] Review RPCs use invoker permissions with narrow column grants and RLS; trigger helper is isolated in the private schema.
-- [x] Migration files: `20261220120000_independent_editorial_review.sql`, `20261220121500_secure_independent_publication_gate.sql`, `20261220123000_index_editorial_review_foreign_keys.sql` and `20261220124500_guarded_editorial_hard_delete.sql` and `20261220130000_enforce_draft_first_editorial_publication.sql`.
+- [x] Migration files: `20261220120000_independent_editorial_review.sql`, `20261220121500_secure_independent_publication_gate.sql`, `20261220123000_index_editorial_review_foreign_keys.sql` `20261220124500_guarded_editorial_hard_delete.sql` and `20261220130000_enforce_draft_first_editorial_publication.sql`.
 - [ ] Exercise submit, self-review rejection, second-reviewer approval/rejection with real editor accounts after the owner creates and provisions accounts.
 - [x] Guarded editorial hard deletion is implemented for terminal records, with admin-only authorization, dependent learner-data checks and immutable audit capture. Legal account-data retention and erasure schedule remains pending.
 
