@@ -17,7 +17,7 @@
 - [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
 - [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.
 - [ ] Permanent hard-delete workflow (intentionally separate from safe withdrawal/archive).
-- [ ] Multi-editor review controls with independent reviewer approval.
+- [x] Independent two-person review for opportunities, scholarships, exam notices and courses; the database rejects direct draft-to-published updates without a distinct reviewer.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
 - [x] Structured deadline-from/to filters for opportunities and scholarships.
@@ -68,7 +68,7 @@
 - [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
 - [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Admins can inspect before/after audit values and withdraw/archive published content.
 - [x] Published-record field correction editing and admin-only withdrawal/archive controls; before/after values are retained in the audit trail.
-- [ ] Permanent hard-delete workflow and multi-editor review controls.
+- [ ] Permanent hard-delete workflow (deferred until retention policy and dependent student-data handling are approved).\n- [x] Independent two-person review gate enforced by database RPCs, RLS and publication triggers.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
 - [ ] Final legal approval, consent flows and published retention/deletion schedule.
@@ -155,3 +155,15 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [ ] Real sign-in and owner admin provisioning remain untested because auth.users currently contains 0 accounts.
 - [ ] Verified editorial content remains absent: courses 0, opportunities 0, scholarships 0, exam_events 0. Do not seed fabricated listings.
 - [ ] Google/Facebook OAuth credentials, production email delivery, multi-editor review, hosted recordings/live classes, payments, external notifications, legal approval, backup/restore drills, monitoring and real-device accessibility QA remain outstanding.
+
+
+## Independent editorial review implementation (2026-12-20)
+
+- [x] Added `editorial_review_requests` with a single pending request per record.
+- [x] Draft submitters can request review; a different editor or administrator must approve or reject.
+- [x] Approval and publication occur in one database transaction; rejected drafts remain unpublished.
+- [x] Database trigger blocks direct draft-to-published updates unless an approved request exists and the approving user is the current reviewer.
+- [x] Review RPCs use invoker permissions with narrow column grants and RLS; trigger helper is isolated in the private schema.
+- [x] Migration files: `20261220120000_independent_editorial_review.sql` and `20261220121500_secure_independent_publication_gate.sql`.
+- [ ] Exercise submit, self-review rejection, second-reviewer approval/rejection with real editor accounts after the owner creates and provisions accounts.
+- [ ] Permanent hard deletion remains disabled pending an approved retention schedule and explicit treatment of dependent student Passport, course enrolment and progress records.
