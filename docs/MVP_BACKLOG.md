@@ -255,3 +255,12 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] CampusPulse five-minute Cron job created and active; it skips delivery until its Vault secret exists.
 - [ ] Replace Vercel production `CAMPUSPULSE_SYNC_SECRET` and both Supabase Vault entries with one identical 48-byte random value, then redeploy R-Alpha. Current Vault fingerprints differ.
 - [ ] Verify end-to-end with real student and teacher accounts. CampusPulse currently has 0 attendance records and R-Alpha has 0 linked accounts, so no real lecture history is available to display yet.
+
+
+### Final sync-worker verification
+
+- [x] CampusPulse outbox service-role SELECT/UPDATE grants and service-role-only RLS policy applied after a live invocation exposed missing table privileges.
+- [x] Edge Function invocation retested through pg_net after the grant: HTTP 200, `{ delivered: 0, pending: 0 }` with the current empty outbox.
+- [x] R-Alpha migration `secure_campuspulse_sync_rpc` applied; the Vercel route now uses the public publishable key plus the Vault-checked RPC, not a service-role key.
+- [x] CampusPulse cron job is active at every five minutes; no source attendance rows or pending outbox events exist yet.
+- [ ] Synchronization remains blocked until Vercel `CAMPUSPULSE_SYNC_SECRET` and the two Vault secrets are overwritten with the same value. The current two Vault fingerprints differ.
