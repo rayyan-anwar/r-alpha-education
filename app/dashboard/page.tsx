@@ -27,6 +27,7 @@ export default async function DashboardPage() {
         <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your personal tools are gathered below.</p>
         <div className="account-grid">
           <Link href="/passport"><span>01 · APPLICATION TRACKER</span><strong>Opportunity Passport</strong><small>Keep your applications and next steps in one place.</small></Link>
+          <Link href="/attendance"><span>02 · CAMPUSPULSE</span><strong>Attendance & lecture history</strong><small>Review attendance percentage, subject records and every lecture you attended.</small></Link>
           <Link href="/roadmap"><span>02 · STUDY PLANNER</span><strong>Study Roadmap</strong><small>Build a steady weekly preparation habit.</small></Link>
           <Link href="/practice"><span>03 · PRACTICE</span><strong>Practice workspace</strong><small>Try questions and review explanations.</small></Link>
           <Link href="/analytics"><span>04 · PERFORMANCE</span><strong>Learning analytics</strong><small>Review attempts, accuracy and topic performance.</small></Link>
