@@ -95,8 +95,8 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
           {sectionLessons.length === 0 ? <p className="roadmap-footnote">Lessons in this section are available after enrolment.</p> : sectionLessons.map((lesson) => <article className="admin-record course-lesson" key={lesson.id}>
             <div><span className="eyebrow">{lesson.lesson_type} · {lesson.duration_minutes ? lesson.duration_minutes + " min" : "Lesson"}</span><h3>{lesson.title}</h3>
               {lesson.body_markdown && <p>{lesson.body_markdown}</p>}
-              {lesson.content_url && {getYouTubeEmbedUrl(lesson.content_url) && <div className="lesson-video"><iframe src={getYouTubeEmbedUrl(lesson.content_url)!} title={"YouTube class: " + lesson.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>}
-              {lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">{resourceLabel(lesson.content_url)} ↗</a>}}
+              {getYouTubeEmbedUrl(lesson.content_url) && <div className="lesson-video"><iframe src={getYouTubeEmbedUrl(lesson.content_url)!} title={"YouTube class: " + lesson.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>}
+              {lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">{resourceLabel(lesson.content_url)} ↗</a>}
               {enrolled && completed.has(lesson.id) && <small>Completed</small>}
             </div>
             {enrolled && !completed.has(lesson.id) && <form action={markLessonComplete}><input type="hidden" name="lessonId" value={lesson.id}/><input type="hidden" name="courseId" value={id}/><button type="submit">Mark complete</button></form>}
