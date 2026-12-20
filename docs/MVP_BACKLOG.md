@@ -205,3 +205,14 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Private answer-key tables and a database trigger recalculate scores on insert, so direct REST inserts cannot forge a result.
 - [x] Database-level rate limiting applies even when a client attempts to bypass the API route.
 - [ ] Add independently reviewed question banks and marking schemes for each named exam. The current 24-question set is original general practice, not an official exam paper.
+
+ 
+## Configurable mock-test engine (2026-12-20)
+
+- [x] Section navigation for quantitative aptitude, reasoning, English and general awareness.
+- [x] Configurable duration, marks per correct answer and negative marks per wrong answer.
+- [x] Correct, incorrect and unanswered counts plus per-section scoring breakdown.
+- [x] Fractional marks stored as numeric values; analytics uses correct/wrong counts rather than treating marks as accuracy.
+- [x] Private answer-key tables and a database trigger recalculate scores on insert, so direct REST inserts cannot forge a result.
+- [x] Database-level rate limiting applies even when a client attempts to bypass the API route.
+- [ ] Add independently reviewed question banks and marking schemes for each named exam. The current 24-question set is original general practice, not an official exam paper.
