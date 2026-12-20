@@ -312,36 +312,57 @@ export type Database = {
         Row: {
           answers: Json
           completed_at: string
+          correct_answers: number
           created_at: string
           duration_seconds: number
           id: string
+          max_score: number
+          marks_per_correct: number
+          negative_mark_per_wrong: number
           quiz_key: string
           score: number
+          section_breakdown: Json
           total_questions: number
+          unanswered_questions: number
           user_id: string
+          wrong_answers: number
         }
         ComputedFields: never
         Insert: {
           answers: Json
           completed_at?: string
+          correct_answers?: number
           created_at?: string
           duration_seconds: number
           id?: string
+          max_score?: number
+          marks_per_correct?: number
+          negative_mark_per_wrong?: number
           quiz_key: string
           score: number
+          section_breakdown?: Json
           total_questions: number
+          unanswered_questions?: number
           user_id: string
+          wrong_answers?: number
         }
         Update: {
           answers?: Json
           completed_at?: string
+          correct_answers?: number
           created_at?: string
           duration_seconds?: number
           id?: string
+          max_score?: number
+          marks_per_correct?: number
+          negative_mark_per_wrong?: number
           quiz_key?: string
           score?: number
+          section_breakdown?: Json
           total_questions?: number
+          unanswered_questions?: number
           user_id?: string
+          wrong_answers?: number
         }
         Relationships: []
       }
