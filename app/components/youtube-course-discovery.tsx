@@ -1,0 +1,72 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+
+type Video = { id: string; title: string; description: string; thumbnail: string; channel: string; publishedAt: string };
+type SearchResponse = { configured: boolean; videos: Video[]; error?: string };
+
+export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [submitted, setSubmitted] = useState(initialQuery);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [activeVideo, setActiveVideo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!submitted.trim()) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setMessage("");
+    fetch("/api/youtube-search?q=" + encodeURIComponent(submitted), { signal: controller.signal })
+      .then(async (response) => {
+        const data = await response.json() as SearchResponse;
+        if (!response.ok) throw new Error(data.error || "Video search is temporarily unavailable.");
+        if (!data.configured) {
+          setVideos([]);
+          setMessage("YouTube previews need an API key to be enabled by the site administrator. You can still open the matching YouTube search.");
+          return;
+        }
+        setVideos(data.videos ?? []);
+        if (!data.videos?.length) setMessage("No embeddable videos found for this topic. Try a broader search.");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setMessage(error instanceof Error ? error.message : "Video search is temporarily unavailable.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [submitted]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setActiveVideo(null);
+    setSubmitted(query.trim().slice(0, 100));
+  }
+
+  const youtubeSearch = "https://www.youtube.com/results?search_query=" + encodeURIComponent(submitted || query);
+
+  return <section className="youtube-discovery" aria-labelledby="youtube-discovery-title">
+    <div className="youtube-discovery-heading">
+      <div><span className="eyebrow">VIDEO DISCOVERY</span><h2 id="youtube-discovery-title">Learn it on <em>YouTube.</em></h2>
+        <p>Find related lectures, explanations and revision videos. Preview videos here before opening YouTube.</p></div>
+      <span className="youtube-mark">▶ YouTube</span>
+    </div>
+    <form className="youtube-search-form" onSubmit={submit}>
+      <label className="sr-only" htmlFor="youtube-topic-search">Search YouTube by topic</label>
+      <input id="youtube-topic-search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search a topic, chapter or concept" />
+      <button type="submit" disabled={!query.trim() || loading}>{loading ? "Searching…" : "Find videos"}</button>
+    </form>
+    {loading && <p className="youtube-status" role="status">Finding related videos…</p>}
+    {!loading && message && <div className="youtube-status"><p>{message}</p><a className="underlined-link" href={youtubeSearch} target="_blank" rel="noreferrer">Open YouTube search ↗</a></div>}
+    {videos.length > 0 && <><div className="youtube-results-meta"><span>{videos.length} related videos</span><a href={youtubeSearch} target="_blank" rel="noreferrer">See more on YouTube ↗</a></div>
+      <div className="youtube-video-grid">{videos.map((video) => <article className="youtube-video-card" key={video.id}>
+        {activeVideo === video.id ? <div className="youtube-preview"><iframe src={"https://www.youtube-nocookie.com/embed/" + video.id + "?autoplay=1"} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> :
+          <button className="youtube-thumbnail" type="button" onClick={() => setActiveVideo(video.id)} aria-label={"Preview video: " + video.title}>
+            <img src={video.thumbnail} alt="" loading="lazy" /><span aria-hidden="true">▶</span>
+          </button>}
+        <div className="youtube-video-copy"><h3>{video.title}</h3><p>{video.channel}</p><a href={"https://www.youtube.com/watch?v=" + video.id} target="_blank" rel="noreferrer">Open on YouTube ↗</a></div>
+      </article>)}</div></>}
+    <p className="youtube-disclaimer">Videos are provided by YouTube and belong to their respective creators. R-Alpha does not claim ownership or endorse every result. Check the channel and lesson quality before relying on a video.</p>
+  </section>;
+}
