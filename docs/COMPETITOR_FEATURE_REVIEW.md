@@ -73,3 +73,14 @@ This review uses publicly described features from the official Physics Wallah ap
 - Keep official deadlines, eligibility, prices and course status traceable to a source.
 - Keep core discovery and essential student information free.
 - Prefer small server-rendered pages and progressive enhancement for low-bandwidth devices.
+
+
+## YouTube topic discovery and in-page previews
+
+- Course directory searches now show a related-video section when a student searches by course title or subject.
+- Course detail pages automatically search YouTube using the course title and subject.
+- Students can refine the video topic, see video thumbnails and channel names, preview an embeddable video in-page, or open the original YouTube watch page.
+- Search is server-side through the official YouTube Data API v3. The API key is never sent to the browser.
+- Configure `YOUTUBE_API_KEY` in Vercel Project Settings → Environment Variables for Production and Preview, then redeploy. Create/restrict the key in Google Cloud Console to the YouTube Data API v3 and set sensible quota alerts.
+- Without the key, the interface gives a direct YouTube search fallback and clearly explains why inline previews are unavailable.
+- The endpoint limits requests to 12 relevant, embeddable results, uses moderate safe search, and caches successful results briefly. YouTube creators retain ownership and control over their videos.
