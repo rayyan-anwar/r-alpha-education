@@ -79,6 +79,12 @@ export function calculateMockTestResult(
   config: MockTestConfig = starterQuizConfig,
   questions: QuizQuestion[] = starterQuestions,
 ): MockTestResult {
+  if (answers.length !== questions.length) throw new Error("Answer count must match the mock-test question count.");
+  if (!Number.isFinite(config.marksPerCorrect) || config.marksPerCorrect <= 0
+      || !Number.isFinite(config.negativeMarkPerWrong) || config.negativeMarkPerWrong < 0) {
+    throw new Error("Mock-test marking configuration is invalid.");
+  }
+
   const sectionBreakdown: MockTestResult["sectionBreakdown"] = Object.fromEntries(
     config.sections.map((section) => [section.id, {
       correct: 0,
@@ -96,7 +102,7 @@ export function calculateMockTestResult(
   questions.forEach((question, index) => {
     const answer = answers[index] ?? null;
     const section = config.sections.find((item) => item.topic === question.topic);
-    if (!section) return;
+    if (!section) throw new Error(`Question topic "${question.topic}" is not mapped to a mock-test section.`);
     const stats = sectionBreakdown[section.id];
     stats.maxScore += config.marksPerCorrect;
     if (answer === null) {
