@@ -62,9 +62,9 @@ function validRecord(value: unknown): value is IncomingAttendance {
 
 export async function POST(request: NextRequest) {
   const secret = process.env.CAMPUSPULSE_SYNC_SECRET;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!secret || secret.length < 32 || !serviceRoleKey || !supabaseUrl) {
+  if (!secret || secret.length < 32 || !publishableKey || !supabaseUrl) {
     return NextResponse.json({ error: "Attendance integration is not configured." }, { status: 503 });
   }
 
@@ -97,64 +97,40 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const admin = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+  const supabase = createSupabaseClient(supabaseUrl, publishableKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { data: usersPage, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (usersError) {
-    return NextResponse.json({ error: "Unable to verify linked accounts." }, { status: 502 });
-  }
+  const rows = events.map((event) => ({
+    external_record_id: event.record_id,
+    campuspulse_college_id: event.college_id,
+    external_student_id: event.student_id,
+    external_teacher_id: event.teacher_id ?? null,
+    student_email: event.student_email.trim().toLowerCase(),
+    teacher_email: event.teacher_email?.trim().toLowerCase() || null,
+    student_name: event.student_name.trim(),
+    student_roll_number: event.student_roll_number?.trim() || null,
+    teacher_name: event.teacher_name?.trim() || null,
+    class_name: event.class_name.trim(),
+    section: event.section?.trim() || null,
+    subject: event.subject.trim(),
+    status: event.status,
+    session_started_at: event.session_started_at,
+    checked_in_at: event.checked_in_at ?? null,
+    source_updated_at: event.source_updated_at,
+    synced_at: new Date().toISOString(),
+  }));
 
-  const usersByEmail = new Map(
-    usersPage.users
-      .filter((user) => user.email && user.email_confirmed_at)
-      .map((user) => [user.email!.trim().toLowerCase(), user.id]),
-  );
-  const teacherIds = [...new Set(events.map((event) => event.teacher_email
-    ? usersByEmail.get(event.teacher_email.trim().toLowerCase()) : undefined).filter((id): id is string => Boolean(id)))];
-  let approvedTeacherIds = new Set<string>();
-  if (teacherIds.length) {
-    const { data: teacherRoles, error: rolesError } = await admin.from("user_roles")
-      .select("user_id").eq("role", "teacher").in("user_id", teacherIds);
-    if (rolesError) return NextResponse.json({ error: "Unable to verify teacher accounts." }, { status: 502 });
-    approvedTeacherIds = new Set((teacherRoles ?? []).map((row) => row.user_id));
-  }
-
-  const rows = events.map((event) => {
-    const studentUserId = usersByEmail.get(event.student_email.trim().toLowerCase()) ?? null;
-    const teacherCandidate = event.teacher_email
-      ? usersByEmail.get(event.teacher_email.trim().toLowerCase()) ?? null
-      : null;
-    return {
-      external_record_id: event.record_id,
-      campuspulse_college_id: event.college_id,
-      external_student_id: event.student_id,
-      external_teacher_id: event.teacher_id ?? null,
-      student_user_id: studentUserId,
-      teacher_user_id: teacherCandidate && approvedTeacherIds.has(teacherCandidate) ? teacherCandidate : null,
-      student_name: event.student_name.trim(),
-      student_roll_number: event.student_roll_number?.trim() || null,
-      teacher_name: event.teacher_name?.trim() || null,
-      class_name: event.class_name.trim(),
-      section: event.section?.trim() || null,
-      subject: event.subject.trim(),
-      status: event.status,
-      session_started_at: event.session_started_at,
-      checked_in_at: event.checked_in_at ?? null,
-      source_updated_at: event.source_updated_at,
-      synced_at: new Date().toISOString(),
-    };
+  const { data, error } = await supabase.rpc("sync_campuspulse_attendance", {
+    p_secret: supplied,
+    p_records: rows,
   });
-
-  const { error } = await admin.from("campuspulse_attendance_records")
-    .upsert(rows, { onConflict: "external_record_id" });
   if (error) {
     return NextResponse.json({ error: "Attendance records could not be synchronized." }, { status: 502 });
   }
+  const accepted = Number((data as { accepted?: number } | null)?.accepted ?? 0);
 
   return NextResponse.json({
-    accepted: rows.length,
-    linked_students: rows.filter((row) => row.student_user_id).length,
-    linked_teachers: rows.filter((row) => row.teacher_user_id).length,
+    accepted,
+    received: rows.length,
   });
 }
