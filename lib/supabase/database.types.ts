@@ -605,6 +605,66 @@ export type Database = {
         }
         Relationships: []
       }
+      campuspulse_attendance_records: {
+        Row: {
+          checked_in_at: string | null
+          campuspulse_college_id: string
+          class_name: string
+          external_record_id: string
+          external_student_id: string
+          external_teacher_id: string | null
+          section: string | null
+          session_started_at: string
+          source_updated_at: string
+          status: string
+          student_name: string
+          student_roll_number: string | null
+          student_user_id: string | null
+          subject: string
+          synced_at: string
+          teacher_name: string | null
+          teacher_user_id: string | null
+        }
+        Insert: {
+          checked_in_at?: string | null
+          campuspulse_college_id: string
+          class_name: string
+          external_record_id: string
+          external_student_id: string
+          external_teacher_id?: string | null
+          section?: string | null
+          session_started_at: string
+          source_updated_at: string
+          status: string
+          student_name: string
+          student_roll_number?: string | null
+          student_user_id?: string | null
+          subject: string
+          synced_at?: string
+          teacher_name?: string | null
+          teacher_user_id?: string | null
+        }
+        Update: {
+          checked_in_at?: string | null
+          campuspulse_college_id?: string
+          class_name?: string
+          external_record_id?: string
+          external_student_id?: string
+          external_teacher_id?: string | null
+          section?: string | null
+          session_started_at?: string
+          source_updated_at?: string
+          status?: string
+          student_name?: string
+          student_roll_number?: string | null
+          student_user_id?: string | null
+          subject?: string
+          synced_at?: string
+          teacher_name?: string | null
+          teacher_user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           granted_at: string
