@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Duplicate attendance record IDs are not allowed in one batch." }, { status: 400 });
     }
     duplicateIds.add(event.record_id);
-    if ((event.status === "present" || event.status === "late") && !event.checked_in_at) {
+    if (event.status === "present" && !event.checked_in_at) {
       return NextResponse.json({ error: "Present or late records must include a check-in timestamp." }, { status: 400 });
     }
   }
