@@ -21,7 +21,7 @@
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
 - [x] Structured deadline-from/to filters for opportunities and scholarships.
-- [ ] Controlled state-specific taxonomy refinements.
+- [x] Standardized Indian state and Union Territory suggestions added to opportunity/scholarship filters and editorial location fields; free text remains available for multi-state coverage.
 - [x] Official source URL, eligibility, publication/deadline fields, status and verification timestamp.
 - [x] Scholarship scheme table, RLS and manual draft/publish workflow.
 - [x] Public opportunity and scholarship pages read only published/tentative database records; official directories remain clearly labelled.
@@ -153,7 +153,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] GitHub Actions run #385 (50591289868) passed: dependency audit, high-severity advisory gate, ESLint, TypeScript and production build.
 - [x] Vercel production deployment dpl_F7EinZB4fzuQCooGYke2sgfk2kuU is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, source commit db69415849aa71c9193d8f18be9bcf3f618c3f2e.
 - [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
-- [x] Supabase migrations are applied through 20261220124500, including independent review, guarded deletion and foreign-key indexes.
+- [x] Supabase migrations are applied through 20261220130000, including independent review, guarded deletion, foreign-key indexes and draft-first publication enforcement.
 - [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding for private.api_rate_limits (intentionally server-only). Performance advisor reports no remaining unindexed foreign keys; unused indexes remain informational because the database has no workload.
 - [ ] Real sign-in and owner admin provisioning remain untested because auth.users currently contains 0 accounts.
 - [ ] Verified editorial content remains absent: courses 0, opportunities 0, scholarships 0, exam_events 0. Do not seed fabricated listings.
@@ -165,9 +165,9 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Added `editorial_review_requests` with a single pending request per record.
 - [x] Draft submitters can request review; a different editor or administrator must approve or reject.
 - [x] Approval and publication occur in one database transaction; rejected drafts remain unpublished.
-- [x] Database trigger blocks direct draft-to-published updates unless an approved request exists and the approving user is the current reviewer.
+- [x] Database triggers require all editorial records to be inserted as drafts and block direct draft-to-published updates unless an approved request exists and the approving user is the current reviewer.
 - [x] Review RPCs use invoker permissions with narrow column grants and RLS; trigger helper is isolated in the private schema.
-- [x] Migration files: `20261220120000_independent_editorial_review.sql`, `20261220121500_secure_independent_publication_gate.sql`, `20261220123000_index_editorial_review_foreign_keys.sql` and `20261220124500_guarded_editorial_hard_delete.sql`.
+- [x] Migration files: `20261220120000_independent_editorial_review.sql`, `20261220121500_secure_independent_publication_gate.sql`, `20261220123000_index_editorial_review_foreign_keys.sql` and `20261220124500_guarded_editorial_hard_delete.sql` and `20261220130000_enforce_draft_first_editorial_publication.sql`.
 - [ ] Exercise submit, self-review rejection, second-reviewer approval/rejection with real editor accounts after the owner creates and provisions accounts.
 - [x] Guarded editorial hard deletion is implemented for terminal records, with admin-only authorization, dependent learner-data checks and immutable audit capture. Legal account-data retention and erasure schedule remains pending.
 
@@ -179,7 +179,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Database RLS limits hard deletion to administrators; database triggers reject non-terminal records.
 - [x] Database triggers prevent deleting opportunities with saved Passport applications or notifications and courses with enrolments, saved courses or sections/lessons.
 - [x] Existing editorial audit triggers retain before/after delete records.
-- [x] Added indexes for both editorial review foreign keys after the performance advisor identified missing coverage.
+- [x] Added indexes for both editorial review foreign keys after the performance advisor identified missing coverage.\n- [x] Draft-first insert enforcement prevents direct REST insertion of published/tentative records.
 - [ ] Verify delete and two-person approval flows with real admin/editor accounts; the project currently has no registered users or content records.
 - [x] Independent review and guarded deletion code is deployed to production in dpl_F7EinZB4fzuQCooGYke2sgfk2kuU.
 
