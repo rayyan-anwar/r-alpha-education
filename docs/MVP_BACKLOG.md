@@ -16,7 +16,7 @@
 - [x] Basic editor workflow to create and publish manually verified opportunity drafts.
 - [x] Draft creation, editing, review and publishing, audited withdrawal/archive and automatic expiry.
 - [x] Admin-only published-record field correction editing for opportunities, scholarships, exam notices and courses; database audit history captures before/after values.
-- [ ] Permanent hard-delete workflow (intentionally separate from safe withdrawal/archive).
+- [x] Guarded permanent deletion for terminal editorial records: admin-only, typed confirmation, dependency checks at database level and immutable delete audit.
 - [x] Independent two-person review for opportunities, scholarships, exam notices and courses; the database rejects direct draft-to-published updates without a distinct reviewer.
 - [x] Basic opportunity title/location/status and scholarship title/location search filters.
 - [x] Advanced filters: qualification, age, state/location and eligible category.
@@ -79,7 +79,7 @@
 - [ ] Backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
-- [x] Production deployment is READY on the canonical Vercel domain for source commit `d9d7e0092de420ed94d0bc6cb7cc13886c83e5ea`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
+- [x] Production deployment is READY on the canonical Vercel domain for source commit `c0e19dfd63425400b4ee0df8c4cf6262ae618276`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
 - [ ] End-to-end sign-in, admin provisioning and production release checklist.
 
 ## Remaining external setup
@@ -167,3 +167,15 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Migration files: `20261220120000_independent_editorial_review.sql` and `20261220121500_secure_independent_publication_gate.sql`.
 - [ ] Exercise submit, self-review rejection, second-reviewer approval/rejection with real editor accounts after the owner creates and provisions accounts.
 - [ ] Permanent hard deletion remains disabled pending an approved retention schedule and explicit treatment of dependent student Passport, course enrolment and progress records.
+
+
+## Guarded deletion and final review hardening (2026-12-20)
+
+- [x] Admin-only permanent deletion UI for withdrawn/expired opportunities and scholarships, withdrawn exam notices and archived courses.
+- [x] Destructive confirmation requires the exact word `DELETE`.
+- [x] Database RLS limits hard deletion to administrators; database triggers reject non-terminal records.
+- [x] Database triggers prevent deleting opportunities with saved Passport applications or notifications and courses with enrolments, saved courses or sections/lessons.
+- [x] Existing editorial audit triggers retain before/after delete records.
+- [x] Added indexes for both editorial review foreign keys after the performance advisor identified missing coverage.
+- [ ] Verify delete and two-person approval flows with real admin/editor accounts; the project currently has no registered users or content records.
+- [ ] Production deployment of the new review and deletion code remains pending; the current production deployment still points to the earlier application commit until the latest build is deployed and verified.
