@@ -697,6 +697,10 @@ export type Database = {
         Args: { application_id: string; decision: string }
         Returns: boolean
       }
+      sync_campuspulse_attendance: {
+        Args: { p_records: Json; p_secret: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
