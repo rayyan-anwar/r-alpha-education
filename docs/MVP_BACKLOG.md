@@ -216,3 +216,20 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Private answer-key tables and a database trigger recalculate scores on insert, so direct REST inserts cannot forge a result.
 - [x] Database-level rate limiting applies even when a client attempts to bypass the API route.
 - [ ] Add independently reviewed question banks and marking schemes for each named exam. The current 24-question set is original general practice, not an official exam paper.
+
+
+## CampusPulse attendance and lecture history integration (2026-12-20)
+
+- [x] Added a read-only attendance mirror table in the dedicated R-Alpha Supabase project with student, teacher and admin row-level visibility.
+- [x] Added a bearer-secret protected sync API that validates event payloads, resolves only verified matching emails and links teachers only when the R-Alpha account has the approved teacher role.
+- [x] Added /attendance reporting with attendance percentage, present/late/absent counts, subject breakdown, lecture date/time, check-in time and student-wise teacher register.
+- [x] Added dashboard entry and responsive styling.
+- [x] Added CampusPulse outbox migration and Edge Function sender on branch feature/r-alpha-attendance-sync; sender exports attendance inserts and corrections without exposing the CampusPulse database.
+- [x] Documented environment variables, secret handling and five-minute scheduled delivery.
+- [ ] CampusPulse integration branch must pass CI and be merged; its outbox migration must be applied to the separate CampusPulse Supabase project.
+- [ ] Configure the same 32+ byte sync secret in R-Alpha Vercel and CampusPulse Edge Function; configure CampusPulse service-role key and function invocation secret.
+- [ ] Deploy the CampusPulse Edge Function and enable the five-minute Supabase Cron schedule.
+- [ ] Verify with real, verified student and teacher accounts on both platforms; current R-Alpha project has no registered users and no real attendance records.
+- [ ] Test correction propagation, unmatched-email handling, duplicate delivery, late/absent/holiday semantics and student/teacher/admin row-level isolation before public launch.
+
+**Important:** the two Supabase projects remain separate. No existing CampusPulse attendance data has been copied or fabricated. Until secrets, sender deployment, schedule and verified accounts are configured, the new R-Alpha page will correctly show an empty state.
