@@ -242,4 +242,14 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Production deployment `dpl_2KPDnHY2LmuNZBnpCBkFntfsnhfW` is READY for commit `575bb34b408e7caf78607d845379339edd2b7e9d`; canonical alias `r-alpha-education.vercel.app` assigned.
 - [x] Production smoke checks: `/attendance` and `/dashboard` resolve to sign-in for unauthenticated visitors; homepage returns HTTP 200; integration endpoint returns HTTP 405 for GET, as it accepts POST only.
 - [x] R-Alpha Supabase health advisor has no findings. Security advisor has only the existing INFO finding for private server-only rate-limit table. Performance advisor lists unused indexes while the content and attendance tables are still empty; indexes are retained.
-- [ ] R-Alpha production environment still lacks `SUPABASE_SERVICE_ROLE_KEY` and `CAMPUSPULSE_SYNC_SECRET`; never put either in a public variable.
+- [ ] Set the same high-entropy `CAMPUSPULSE_SYNC_SECRET` in encrypted Vercel production environment and in both Supabase Vaults. The integration now uses a scoped Vault-backed RPC; no service-role key is required in Vercel.
+
+
+### CampusPulse sender deployment (2026-12-20)
+
+- [x] CampusPulse PR #3 merged after CI run #217 passed type check, lint and production build.
+- [x] CampusPulse Supabase migrations 0030 and 0031 applied to project oovnbdkkrvwwmviklkxe.
+- [x] CampusPulse Edge Function `sync-r-alpha-attendance` deployed and ACTIVE (version 2, JWT verification enabled).
+- [x] R-Alpha sync route no longer requires a service-role key in Vercel. It calls a secret-checked Vault-backed RPC using the public publishable key; the database links only verified matching emails.
+- [ ] Add the shared secret to Vercel and both Supabase Vaults, redeploy R-Alpha, and create the five-minute CampusPulse Cron job. This is blocked on secret configuration, not application code.
+- [ ] Verify end-to-end with real student and teacher accounts. CampusPulse currently has 0 attendance records and R-Alpha has 0 linked accounts, so no real lecture history is available to display yet.
