@@ -249,7 +249,8 @@ The application is deployed to production, but it is not yet ready for student l
 
 - [x] CampusPulse PR #3 merged after CI run #217 passed type check, lint and production build.
 - [x] CampusPulse Supabase migrations 0030 and 0031 applied to project oovnbdkkrvwwmviklkxe.
-- [x] CampusPulse Edge Function `sync-r-alpha-attendance` deployed and ACTIVE (version 2, JWT verification enabled).
+- [x] CampusPulse Edge Function `sync-r-alpha-attendance` deployed and ACTIVE (version 3; custom high-entropy Vault secret verification enabled).
 - [x] R-Alpha sync route no longer requires a service-role key in Vercel. It calls a secret-checked Vault-backed RPC using the public publishable key; the database links only verified matching emails.
-- [ ] Add the shared secret to Vercel and both Supabase Vaults, redeploy R-Alpha, and create the five-minute CampusPulse Cron job. This is blocked on secret configuration, not application code.
+- [x] CampusPulse five-minute Cron job created and active; it skips sending until the shared Vault secret exists.
+- [ ] Add the same 48-byte random secret to encrypted Vercel production environment and both Supabase Vaults, then redeploy R-Alpha. This is the remaining activation step.
 - [ ] Verify end-to-end with real student and teacher accounts. CampusPulse currently has 0 attendance records and R-Alpha has 0 linked accounts, so no real lecture history is available to display yet.
