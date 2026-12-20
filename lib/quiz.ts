@@ -42,6 +42,15 @@ export type MockTestSection = {
   topic: string;
 };
 
+export type MockTestConfig = {
+  quizKey: string;
+  title: string;
+  durationSeconds: number;
+  marksPerCorrect: number;
+  negativeMarkPerWrong: number;
+  sections: MockTestSection[];
+};
+
 export type MockTestResult = {
   score: number;
   maxScore: number;
@@ -51,7 +60,7 @@ export type MockTestResult = {
   sectionBreakdown: Record<string, { correct: number; wrong: number; unanswered: number; score: number; maxScore: number }>;
 };
 
-export const starterQuizConfig = {
+export const starterQuizConfig: MockTestConfig = {
   quizKey: starterQuizKey,
   title: "Mixed aptitude starter",
   durationSeconds: starterQuizDurationSeconds,
@@ -62,12 +71,16 @@ export const starterQuizConfig = {
     { id: "reasoning", title: "Logical reasoning", topic: "Reasoning" },
     { id: "english", title: "English language", topic: "English" },
     { id: "general-awareness", title: "General awareness", topic: "General awareness" },
-  ] satisfies MockTestSection[],
+  ],
 };
 
-export function calculateMockTestResult(answers: Array<number | null>): MockTestResult {
+export function calculateMockTestResult(
+  answers: Array<number | null>,
+  config: MockTestConfig = starterQuizConfig,
+  questions: QuizQuestion[] = starterQuestions,
+): MockTestResult {
   const sectionBreakdown: MockTestResult["sectionBreakdown"] = Object.fromEntries(
-    starterQuizConfig.sections.map((section) => [section.id, {
+    config.sections.map((section) => [section.id, {
       correct: 0,
       wrong: 0,
       unanswered: 0,
@@ -80,28 +93,28 @@ export function calculateMockTestResult(answers: Array<number | null>): MockTest
   let wrong = 0;
   let unanswered = 0;
 
-  starterQuestions.forEach((question, index) => {
+  questions.forEach((question, index) => {
     const answer = answers[index] ?? null;
-    const section = starterQuizConfig.sections.find((item) => item.topic === question.topic);
+    const section = config.sections.find((item) => item.topic === question.topic);
     if (!section) return;
     const stats = sectionBreakdown[section.id];
-    stats.maxScore += starterQuizConfig.marksPerCorrect;
+    stats.maxScore += config.marksPerCorrect;
     if (answer === null) {
       unanswered += 1;
       stats.unanswered += 1;
     } else if (answer === question.answer) {
       correct += 1;
       stats.correct += 1;
-      stats.score += starterQuizConfig.marksPerCorrect;
+      stats.score += config.marksPerCorrect;
     } else {
       wrong += 1;
       stats.wrong += 1;
-      stats.score -= starterQuizConfig.negativeMarkPerWrong;
+      stats.score -= config.negativeMarkPerWrong;
     }
   });
 
-  const maxScore = starterQuestions.length * starterQuizConfig.marksPerCorrect;
-  const score = Math.max(0, Number((correct * starterQuizConfig.marksPerCorrect - wrong * starterQuizConfig.negativeMarkPerWrong).toFixed(2)));
+  const maxScore = questions.length * config.marksPerCorrect;
+  const score = Math.max(0, Number((correct * config.marksPerCorrect - wrong * config.negativeMarkPerWrong).toFixed(2)));
   for (const stats of Object.values(sectionBreakdown)) {
     stats.score = Math.max(0, Number(stats.score.toFixed(2)));
   }
