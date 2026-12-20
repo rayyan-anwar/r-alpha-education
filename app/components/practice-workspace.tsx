@@ -1,15 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { starterQuestions, starterQuizDurationSeconds, starterQuizKey } from "@/lib/quiz";
+import {
+  calculateMockTestResult,
+  starterQuizConfig,
+  starterQuestions,
+  starterQuizDurationSeconds,
+  starterQuizKey,
+  type MockTestResult,
+} from "@/lib/quiz";
 
 const topics = ["Quantitative aptitude", "Logical reasoning", "English language", "General awareness"];
-const historyKey = "ralpha-education-practice-history-v2";
+const historyKey = "ralpha-education-practice-history-v3";
 
 type Attempt = {
   id?: string;
   score: number;
+  max_score?: number;
   total_questions: number;
+  correct_answers?: number;
+  wrong_answers?: number;
+  unanswered_questions?: number;
   duration_seconds: number;
   completed_at: string;
 };
@@ -20,16 +31,22 @@ export function PracticeWorkspace() {
   const [completed, setCompleted] = useState<string[]>([]);
   const [hasStarted, setHasStarted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(starterQuizDurationSeconds);
-  const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [finalResult, setFinalResult] = useState<MockTestResult | null>(null);
   const [saveMessage, setSaveMessage] = useState("");
   const [history, setHistory] = useState<Attempt[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [activeSection, setActiveSection] = useState("all");
 
-  const answeredCount = Object.keys(answers).length;
-  const score = useMemo(
-    () => starterQuestions.reduce((total, question, index) => total + (answers[index] === question.answer ? 1 : 0), 0),
+  const answerList = useMemo(
+    () => starterQuestions.map((_, index) => answers[index] ?? null),
     [answers],
   );
+  const liveResult = useMemo(() => calculateMockTestResult(answerList), [answerList]);
+  const answeredCount = Object.keys(answers).length;
+  const visibleQuestions = starterQuestions
+    .map((question, index) => ({ question, index }))
+    .filter(({ question }) => activeSection === "all"
+      || starterQuizConfig.sections.find((section) => section.id === activeSection)?.topic === question.topic);
 
   useEffect(() => {
     fetch("/api/quiz-attempts")
@@ -43,13 +60,10 @@ export function PracticeWorkspace() {
   const finish = useCallback(async () => {
     if (submitted) return;
     const durationSeconds = hasStarted ? starterQuizDurationSeconds - timeLeft : 0;
-    const localScore = starterQuestions.reduce(
-      (total, question, index) => total + (answers[index] === question.answer ? 1 : 0),
-      0,
-    );
+    const localResult = calculateMockTestResult(answerList);
 
     setSubmitted(true);
-    setFinalScore(localScore);
+    setFinalResult(localResult);
     setIsSaving(true);
     setSaveMessage("Saving your result…");
 
@@ -59,7 +73,7 @@ export function PracticeWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           quizKey: starterQuizKey,
-          answers: starterQuestions.map((_, index) => answers[index] ?? null),
+          answers: answerList,
           durationSeconds,
         }),
       });
@@ -67,13 +81,24 @@ export function PracticeWorkspace() {
       if (!response.ok) throw new Error(data.error ?? "Account sync is unavailable.");
 
       const attempt: Attempt = data.attempt;
-      setFinalScore(attempt.score);
+      setFinalResult({
+        score: attempt.score,
+        maxScore: attempt.max_score ?? starterQuestions.length,
+        correct: attempt.correct_answers ?? localResult.correct,
+        wrong: attempt.wrong_answers ?? localResult.wrong,
+        unanswered: attempt.unanswered_questions ?? localResult.unanswered,
+        sectionBreakdown: localResult.sectionBreakdown,
+      });
       setHistory((current) => [attempt, ...current].slice(0, 10));
       setSaveMessage("Result saved to your account.");
     } catch {
       const guestAttempt: Attempt = {
-        score: localScore,
+        score: localResult.score,
+        max_score: localResult.maxScore,
         total_questions: starterQuestions.length,
+        correct_answers: localResult.correct,
+        wrong_answers: localResult.wrong,
+        unanswered_questions: localResult.unanswered,
         duration_seconds: durationSeconds,
         completed_at: new Date().toISOString(),
       };
@@ -87,7 +112,7 @@ export function PracticeWorkspace() {
     } finally {
       setIsSaving(false);
     }
-  }, [answers, hasStarted, submitted, timeLeft]);
+  }, [answerList, hasStarted, submitted, timeLeft]);
 
   useEffect(() => {
     if (!hasStarted || submitted) return;
@@ -114,8 +139,9 @@ export function PracticeWorkspace() {
     setSubmitted(false);
     setHasStarted(false);
     setTimeLeft(starterQuizDurationSeconds);
-    setFinalScore(null);
+    setFinalResult(null);
     setSaveMessage("");
+    setActiveSection("all");
   };
 
   const toggleTopic = (topic: string) => {
@@ -124,8 +150,14 @@ export function PracticeWorkspace() {
       : [...current, topic]);
   };
 
+  const sectionAnswered = (topic: string) => starterQuestions.reduce(
+    (total, question, index) => total + (question.topic === topic && answers[index] !== undefined ? 1 : 0),
+    0,
+  );
+
   const minutes = String(Math.floor(timeLeft / 60)).padStart(2, "0");
   const seconds = String(timeLeft % 60).padStart(2, "0");
+  const result = finalResult ?? liveResult;
 
   return <div className="practice-workspace">
     <section className="practice-panel">
@@ -133,12 +165,19 @@ export function PracticeWorkspace() {
         <div><span className="eyebrow">TIMED STARTER MOCK</span><h2>Build the habit<br /><em>of practice.</em></h2></div>
         <span className="practice-count">{String(starterQuestions.length).padStart(2, "0")} QUESTIONS</span>
       </div>
-      <p className="practice-intro">An original mixed aptitude familiarisation set. This is not an official exam paper or a substitute for an exam-specific syllabus. You have 15 minutes once you answer the first question.</p>
+      <p className="practice-intro">An original mixed aptitude familiarisation set. This is not an official exam paper or a substitute for an exam-specific syllabus. You have 15 minutes once you answer the first question. This starter set has no negative marking; exam-specific configurations can apply their published marking scheme.</p>
       <div className="practice-heading" aria-live="polite">
         <span className="practice-topic">{answeredCount} of {starterQuestions.length} answered</span>
         <strong className="practice-count">TIME {minutes}:{seconds}</strong>
       </div>
-      {starterQuestions.map((question, index) => <fieldset className="practice-question" key={question.prompt} disabled={submitted}>
+      <nav className="practice-section-tabs" aria-label="Mock test sections">
+        <button type="button" className={activeSection === "all" ? "practice-section-tab is-active" : "practice-section-tab"} aria-pressed={activeSection === "all"} onClick={() => setActiveSection("all")}>All sections · {starterQuestions.length}</button>
+        {starterQuizConfig.sections.map((section) => {
+          const count = starterQuestions.filter((question) => question.topic === section.topic).length;
+          return <button type="button" key={section.id} className={activeSection === section.id ? "practice-section-tab is-active" : "practice-section-tab"} aria-pressed={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.title} · {sectionAnswered(section.topic)}/{count}</button>;
+        })}
+      </nav>
+      {visibleQuestions.map(({ question, index }) => <fieldset className="practice-question" key={question.prompt} disabled={submitted}>
         <legend><span>{String(index + 1).padStart(2, "0")}</span>{question.prompt}</legend>
         <small className="practice-topic">{question.topic}</small>
         <div className="practice-options">{question.options.map((option, optionIndex) => <label className={submitted && optionIndex === question.answer ? "is-correct" : submitted && answers[index] === optionIndex ? "is-wrong" : ""} key={option}>
@@ -149,12 +188,13 @@ export function PracticeWorkspace() {
       </fieldset>)}
       <div className="practice-actions">
         {!submitted
-          ? <button className="button button-dark" type="button" onClick={() => void finish()} disabled={answeredCount !== starterQuestions.length || isSaving}>Submit answers <span>↗</span></button>
-          : <><p className="practice-result">Your score <strong>{finalScore ?? score} / {starterQuestions.length}</strong></p><button className="button button-dark" type="button" onClick={reset}>Try again <span>↻</span></button></>}
+          ? <button className="button button-dark" type="button" onClick={() => void finish()} disabled={answeredCount === 0 || isSaving}>Submit answers <span>↗</span></button>
+          : <><p className="practice-result">Your score <strong>{result.score.toFixed(2)} / {result.maxScore.toFixed(2)}</strong></p><button className="button button-dark" type="button" onClick={reset}>Try again <span>↻</span></button></>}
       </div>
+      {submitted && <p className="roadmap-footnote" role="status">{result.correct} correct · {result.wrong} wrong · {result.unanswered} unanswered · {starterQuizConfig.marksPerCorrect} mark per correct answer · {starterQuizConfig.negativeMarkPerWrong} deducted per wrong answer.</p>}
       {saveMessage && <p className="roadmap-footnote" role="status">{saveMessage}</p>}
       {isSaving && <p className="roadmap-footnote">Saving attempt…</p>}
-      {history.length > 0 && <section className="practice-history"><span className="eyebrow">RECENT ACCOUNT ATTEMPTS</span>{history.slice(0, 5).map((attempt, index) => <p key={attempt.id ?? attempt.completed_at + index}>{attempt.score}/{attempt.total_questions} · {Math.floor(attempt.duration_seconds / 60)}m {attempt.duration_seconds % 60}s · {new Date(attempt.completed_at).toLocaleDateString("en-IN")}</p>)}</section>}
+      {history.length > 0 && <section className="practice-history"><span className="eyebrow">RECENT ACCOUNT ATTEMPTS</span>{history.slice(0, 5).map((attempt, index) => <p key={attempt.id ?? attempt.completed_at + index}>{attempt.score.toFixed(2)}/{(attempt.max_score ?? attempt.total_questions).toFixed(2)} · {attempt.correct_answers ?? attempt.score} correct · {Math.floor(attempt.duration_seconds / 60)}m {attempt.duration_seconds % 60}s · {new Date(attempt.completed_at).toLocaleDateString("en-IN")}</p>)}</section>}
     </section>
     <aside className="practice-sidebar">
       <span className="eyebrow">SYLLABUS CHECKLIST</span><h2>Know what<br /><em>to work on.</em></h2>
