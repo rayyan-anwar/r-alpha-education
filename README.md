@@ -66,3 +66,11 @@ R-Alpha Education is a free-first student learning and career information platfo
 - [Security and Data Model](docs/SECURITY_AND_DATA_MODEL.md)
 - [Supabase and Admin Setup](docs/SETUP_AND_ADMIN.md)
 - [MVP Backlog](docs/MVP_BACKLOG.md)
+
+
+### Mock-test engine
+
+- Configurable section navigation, test duration, marks per correct answer and negative marking.
+- Per-section score breakdown with correct, wrong and unanswered counts.
+- Scores are recalculated against private database answer keys on insert; the client cannot submit its own score.
+- The current 24-question starter is general original practice, not an official exam-specific paper.
