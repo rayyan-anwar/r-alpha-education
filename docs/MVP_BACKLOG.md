@@ -39,7 +39,7 @@
 - [x] Public calendar renders only published exam notices and their source links.
 - [ ] Expand beyond the original 24-question mixed set into exam-specific topic banks with reviewed provenance.
 - [x] Timed 15-minute, 24-question mixed starter mock with automatic timeout and answer explanations.
-- [ ] Full exam-specific timed mock engine with sections and negative-marking configuration where applicable.
+- [x] Configurable section-based mock-test engine with marks-per-correct, negative-mark support, section breakdown, server-side answer-key scoring and database rate limiting. The current starter config uses no penalty; exam-specific configs and reviewed question banks remain pending.
 - [x] Authenticated quiz attempts saved server-side with per-user RLS and recent history.
 - [x] Starter-mock analytics: attempt history, average/best accuracy and topic-level performance for the original mixed question set.
 - [ ] Exam-specific analytics across independently reviewed question banks.
@@ -153,7 +153,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] GitHub Actions run #395 (50591852505) passed: dependency audit, high-severity advisory gate, ESLint, TypeScript and production build.
 - [x] Vercel production deployment dpl_6KeiDXdWseDk1RSAj4NuS7SotC8B is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, source commit 1800d4d6b2035c2069e089f7eac36acb876859f2.
 - [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
-- [x] Supabase migrations are applied through 20261220130000, including independent review, guarded deletion, foreign-key indexes and draft-first publication enforcement.
+- [x] Supabase migrations are applied through 20261220143000, including independent review, guarded deletion, draft-first publication, configurable mock scoring, private answer keys and database-level attempt rate limiting.
 - [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding for private.api_rate_limits (intentionally server-only). Performance advisor reports no remaining unindexed foreign keys; unused indexes remain informational because the database has no workload.
 - [ ] Real sign-in and owner admin provisioning remain untested because auth.users currently contains 0 accounts.
 - [ ] Verified editorial content remains absent: courses 0, opportunities 0, scholarships 0, exam_events 0. Do not seed fabricated listings.
@@ -167,7 +167,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Approval and publication occur in one database transaction; rejected drafts remain unpublished.
 - [x] Database triggers require all editorial records to be inserted as drafts and block direct draft-to-published updates unless an approved request exists and the approving user is the current reviewer.
 - [x] Review RPCs use invoker permissions with narrow column grants and RLS; trigger helper is isolated in the private schema.
-- [x] Migration files: `20261220120000_independent_editorial_review.sql`, `20261220121500_secure_independent_publication_gate.sql`, `20261220123000_index_editorial_review_foreign_keys.sql` `20261220124500_guarded_editorial_hard_delete.sql` and `20261220130000_enforce_draft_first_editorial_publication.sql`.
+- [x] Migration files: `20261220120000_independent_editorial_review.sql`, `20261220121500_secure_independent_publication_gate.sql`, `20261220123000_index_editorial_review_foreign_keys.sql` `20261220124500_guarded_editorial_hard_delete.sql` and `20261220130000_enforce_draft_first_editorial_publication.sql`, `20261220133000_configurable_mock_test_scoring.sql`, `20261220140000_server_verified_mock_attempt_scoring.sql` and `20261220143000_rate_limit_direct_quiz_attempts.sql`.
 - [ ] Exercise submit, self-review rejection, second-reviewer approval/rejection with real editor accounts after the owner creates and provisions accounts.
 - [x] Guarded editorial hard deletion is implemented for terminal records, with admin-only authorization, dependent learner-data checks and immutable audit capture. Legal account-data retention and erasure schedule remains pending.
 
@@ -194,3 +194,14 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] No Vercel runtime error/fatal logs were returned in the first 15-minute post-deployment window after the latest deployment.
 - [ ] Authenticated signup, password recovery, Google/Facebook OAuth, owner provisioning and role-specific workflows remain untested because there are 0 registered users.
 - [ ] No course, opportunity, scholarship or exam records exist yet; verified editorial content must be added before student launch.
+
+
+## Configurable mock-test engine (2026-12-20)
+
+- [x] Section navigation for quantitative aptitude, reasoning, English and general awareness.
+- [x] Configurable duration, marks per correct answer and negative marks per wrong answer.
+- [x] Correct, incorrect and unanswered counts plus per-section scoring breakdown.
+- [x] Fractional marks stored as numeric values; analytics uses correct/wrong counts rather than treating marks as accuracy.
+- [x] Private answer-key tables and a database trigger recalculate scores on insert, so direct REST inserts cannot forge a result.
+- [x] Database-level rate limiting applies even when a client attempts to bypass the API route.
+- [ ] Add independently reviewed question banks and marking schemes for each named exam. The current 24-question set is original general practice, not an official exam paper.
