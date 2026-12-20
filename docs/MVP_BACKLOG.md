@@ -5,7 +5,7 @@
 - [x] Responsive homepage and shared navigation.
 - [x] Separate Learning, Exam Preparation, Opportunities and Scholarships pages.
 - [x] Product, verification, design and performance documentation.
-- [x] ESLint, TypeScript, dependency audit and production build checks in CI (latest run 49948302923 passed all steps).
+- [x] ESLint, TypeScript, dependency audit and production build checks in CI (latest run #385 passed all steps).
 - [x] R-Alpha design tokens, component rules and accessibility release checklist.
 - [ ] Keyboard, screen-reader and mobile browser QA on physical devices.
 
@@ -69,7 +69,7 @@
 - [x] Immutable database audit history for insert/update/delete changes to courses, opportunities, exam notices and scholarships.
 - [x] Inline editing for draft opportunities, scholarships, exam notices and courses, with field validation and editor-role checks. Admins can inspect before/after audit values and withdraw/archive published content.
 - [x] Published-record field correction editing and admin-only withdrawal/archive controls; before/after values are retained in the audit trail.
-- [ ] Permanent hard-delete workflow (deferred until retention policy and dependent student-data handling are approved).
+- [x] Guarded permanent hard-delete workflow for terminal editorial records; admin-only, typed confirmation, database dependency protection and immutable audit. Legal account-data retention remains a separate release requirement.
 - [x] Independent two-person review gate enforced by database RPCs, RLS and publication triggers.
 - [x] Pre-launch privacy notice and terms pages added with explicit legal-review caveat.
 - [x] Student self-service export/correction/deletion request submission and admin review queue.
@@ -87,11 +87,11 @@
 ## Remaining external setup
 - Supabase project and schema are created. Vercel has the public Supabase URL, publishable key and canonical site URL configured.
 - In Supabase Auth URL Configuration, add the production and local callback URLs. Then sign in once and grant the owner admin role using the SQL in `docs/SETUP_AND_ADMIN.md`.
-- Supabase Auth email delivery must be tested. The default sender may be rate-limited; production email volume may require SMTP configuration.
+- Supabase Auth email delivery must be tested. The default sender may be rate-limited; production email volume may require SMTP configuration.\n- Google and Facebook provider credentials must be added in Supabase Auth; the application buttons are implemented but cannot complete OAuth without client IDs/secrets.
 - Do not reuse CampusPulse database credentials or keys.
 
 ## Release gate
-The app is not yet production-ready. Do not describe it as complete until real sign-in and email delivery are verified, the first admin is provisioned, full editorial controls are tested, legal/privacy controls are present, and security/accessibility/performance/recovery checks pass.
+The application is deployed to production, but it is not yet ready for student launch. Do not describe it as fully complete until real sign-in and email delivery are verified, the first admin is provisioned, role-specific workflows are tested, verified course and opportunity content is published, legal/privacy controls are approved, and security/accessibility/performance/recovery checks pass.
 
 
 ## Priority 0-5 implementation update (2026-12-13)
