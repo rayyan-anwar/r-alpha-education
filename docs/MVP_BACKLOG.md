@@ -81,7 +81,7 @@
 - [ ] Backup/restore drills and production monitoring.
 - [ ] Security, accessibility, performance and recovery testing, including account isolation and data deletion.
 - [x] Supabase security advisor: no warning or critical security findings at last scan.
-- [x] Production deployment is READY on the canonical Vercel domain for source commit `c0e19dfd63425400b4ee0df8c4cf6262ae618276`; homepage, login, practice and course pages returned HTTP 200, protected pages redirected to login, and private APIs returned HTTP 401 without a session.
+- [x] Production deployment is READY on the canonical Vercel domain for source commit `db69415849aa71c9193d8f18be9bcf3f618c3f2e`; homepage, login, opportunities, practice, courses and calendar returned HTTP 200; protected pages resolved to login; private APIs returned HTTP 401 without a session.
 - [ ] End-to-end sign-in, admin provisioning and production release checklist.
 
 ## Remaining external setup
@@ -147,13 +147,13 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [ ] Owner registration, first-admin provisioning, email/OAuth setup, verified catalogue content and authenticated end-to-end testing remain release blockers.
 
 
-## Latest verification (2026-12-17)
+## Latest verification (2026-12-20)
 
-- [x] GitHub Actions run 49948302923 completed successfully: dependency audit, lint, TypeScript and production build all passed for the preceding documentation commit; the subsequent backlog-only update is running separately.
-- [x] Vercel production deployment dpl_Buu7uXSpnKgdwtuJRtarkLwejR6Y is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, application code commit c0e19dfd63425400b4ee0df8c4cf6262ae618276.
+- [x] GitHub Actions run #385 (50591289868) passed: dependency audit, high-severity advisory gate, ESLint, TypeScript and production build.
+- [x] Vercel production deployment dpl_F7EinZB4fzuQCooGYke2sgfk2kuU is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, source commit db69415849aa71c9193d8f18be9bcf3f618c3f2e.
 - [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
-- [x] Supabase migrations are applied through 20261214113640.
-- [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding: private.api_rate_limits has RLS enabled with no policies, intentionally keeping the server-managed rate-limit table inaccessible through client APIs. Performance advisor reports unused indexes while the platform has no data; do not drop them solely on that basis.
+- [x] Supabase migrations are applied through 20261220124500, including independent review, guarded deletion and foreign-key indexes.
+- [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding for private.api_rate_limits (intentionally server-only). Performance advisor reports no remaining unindexed foreign keys; unused indexes remain informational because the database has no workload.
 - [ ] Real sign-in and owner admin provisioning remain untested because auth.users currently contains 0 accounts.
 - [ ] Verified editorial content remains absent: courses 0, opportunities 0, scholarships 0, exam_events 0. Do not seed fabricated listings.
 - [ ] Google/Facebook OAuth credentials, production email delivery, hosted recordings/live classes, payments, external notifications, legal approval, backup/restore drills, monitoring and real-device accessibility QA remain outstanding. Independent editorial review is now implemented but still needs real-account E2E testing.
@@ -180,4 +180,15 @@ The app is not yet production-ready. Do not describe it as complete until real s
 - [x] Existing editorial audit triggers retain before/after delete records.
 - [x] Added indexes for both editorial review foreign keys after the performance advisor identified missing coverage.
 - [ ] Verify delete and two-person approval flows with real admin/editor accounts; the project currently has no registered users or content records.
-- [ ] Production deployment of the new review and deletion code remains pending; the current production deployment still points to the earlier application commit until the latest build is deployed and verified.
+- [x] Independent review and guarded deletion code is deployed to production in dpl_F7EinZB4fzuQCooGYke2sgfk2kuU.
+
+
+## Production release verification (2026-12-20)
+
+- [x] New production deployment is READY and the canonical domain alias is assigned.
+- [x] Vercel production build compiled Next.js 16.5.1, passed TypeScript and generated all 30 static pages.
+- [x] Production smoke checks: `/`, `/login`, `/opportunities`, `/practice`, `/courses`, `/calendar` returned HTTP 200.
+- [x] `/admin`, `/dashboard` and `/notifications` resolved to the login page when unauthenticated; `/api/passport` returned 401.
+- [x] No Vercel runtime error/fatal logs were returned in the first 15-minute post-deployment window.
+- [ ] Authenticated signup, password recovery, Google/Facebook OAuth, owner provisioning and role-specific workflows remain untested because there are 0 registered users.
+- [ ] No course, opportunity, scholarship or exam records exist yet; verified editorial content must be added before student launch.
