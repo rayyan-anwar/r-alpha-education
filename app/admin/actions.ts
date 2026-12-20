@@ -80,24 +80,19 @@ export async function createOpportunityDraft(formData: FormData) {
 }
 
 export async function publishOpportunity(formData: FormData) {
-  const { supabase, userId } = await requireEditor();
+  const { supabase } = await requireEditor();
   const id = required(formData, "id");
-  const confirmed = required(formData, "confirmed");
-  if (!id || confirmed !== "yes") redirect("/admin?error=review");
-
-  const { error } = await supabase.from("opportunities").update({
-    status: "published",
-    verified_at: new Date().toISOString(),
-    reviewed_by: userId,
-    reviewed_at: new Date().toISOString(),
-  }).eq("id", id).eq("status", "draft");
-
-  if (error) redirect("/admin?error=publish");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || required(formData, "confirmed") !== "yes") {
+    redirect("/admin?error=review");
+  }
+  const { error } = await supabase.rpc("submit_editorial_review", {
+    p_table_name: "opportunities",
+    p_record_id: id,
+  });
+  if (error) redirect("/admin?error=review-submit");
   revalidatePath("/admin");
-  revalidatePath("/opportunities");
-  redirect("/admin?published=1");
+  redirect("/admin?review-submitted=1");
 }
-
 export async function createExamDraft(formData: FormData) {
   const { supabase } = await requireEditor();
   const sourceName = required(formData, "examSourceName");
@@ -140,33 +135,19 @@ export async function createExamDraft(formData: FormData) {
 }
 
 export async function publishExamEvent(formData: FormData) {
-  const { supabase, userId } = await requireEditor();
+  const { supabase } = await requireEditor();
   const id = required(formData, "examId");
-  if (!id || required(formData, "examConfirmed") !== "yes") redirect("/admin?error=exam-review");
-
-  const { error } = await supabase.from("exam_events").update({
-    status: "published",
-    verified_at: new Date().toISOString(),
-    reviewed_by: userId,
-    reviewed_at: new Date().toISOString(),
-  }).eq("id", id).eq("status", "draft");
-
-  if (error) redirect("/admin?error=exam-publish");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || required(formData, "examConfirmed") !== "yes") {
+    redirect("/admin?error=exam-review");
+  }
+  const { error } = await supabase.rpc("submit_editorial_review", {
+    p_table_name: "exam_events",
+    p_record_id: id,
+  });
+  if (error) redirect("/admin?error=review-submit");
   revalidatePath("/admin");
-  revalidatePath("/calendar");
-  redirect("/admin?exam-published=1");
+  redirect("/admin?review-submitted=1");
 }
-
-async function requireAdmin() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
-  if (error || !data?.claims) redirect("/login");
-  const userId = String(data.claims.sub);
-  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-  if (!(roles ?? []).some((item) => item.role === "admin")) redirect("/dashboard");
-  return { supabase, userId };
-}
-
 export async function reviewTeacherApplication(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = required(formData, "applicationId");
@@ -236,23 +217,19 @@ export async function createScholarshipDraft(formData: FormData) {
 }
 
 export async function publishScholarship(formData: FormData) {
-  const { supabase, userId } = await requireEditor();
+  const { supabase } = await requireEditor();
   const id = required(formData, "scholarshipId");
-  if (!id || required(formData, "scholarshipConfirmed") !== "yes") redirect("/admin?error=scholarship-review");
-  const now = new Date().toISOString();
-  const { error } = await supabase.from("scholarships").update({
-    status: "published",
-    verified_at: now,
-    reviewed_by: userId,
-    reviewed_at: now,
-    updated_at: now,
-  }).eq("id", id).eq("status", "draft");
-  if (error) redirect("/admin?error=scholarship-publish");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || required(formData, "scholarshipConfirmed") !== "yes") {
+    redirect("/admin?error=scholarship-review");
+  }
+  const { error } = await supabase.rpc("submit_editorial_review", {
+    p_table_name: "scholarships",
+    p_record_id: id,
+  });
+  if (error) redirect("/admin?error=review-submit");
   revalidatePath("/admin");
-  revalidatePath("/scholarships");
-  redirect("/admin?scholarship-published=1");
+  redirect("/admin?review-submitted=1");
 }
-
 export async function createCourseDraft(formData: FormData) {
   const { supabase } = await requireEditor();
   const title = required(formData, "courseTitle");
@@ -299,23 +276,19 @@ export async function createCourseDraft(formData: FormData) {
 }
 
 export async function publishCourse(formData: FormData) {
-  const { supabase, userId } = await requireEditor();
+  const { supabase } = await requireEditor();
   const id = required(formData, "courseId");
-  if (!id || required(formData, "courseConfirmed") !== "yes") redirect("/admin?error=course-review");
-  const now = new Date().toISOString();
-  const { error } = await supabase.from("courses").update({
-    status: "published",
-    reviewed_by: userId,
-    reviewed_at: now,
-    published_at: now,
-    updated_at: now,
-  }).eq("id", id).eq("status", "draft");
-  if (error) redirect("/admin?error=course-publish");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || required(formData, "courseConfirmed") !== "yes") {
+    redirect("/admin?error=course-review");
+  }
+  const { error } = await supabase.rpc("submit_editorial_review", {
+    p_table_name: "courses",
+    p_record_id: id,
+  });
+  if (error) redirect("/admin?error=review-submit");
   revalidatePath("/admin");
-  revalidatePath("/courses");
-  redirect("/admin?course-published=1");
+  redirect("/admin?review-submitted=1");
 }
-
 export async function reviewDataRequest(formData: FormData) {
   const { supabase, userId } = await requireAdmin();
   const id = required(formData, "requestId");
@@ -615,4 +588,27 @@ export async function withdrawEditorialRecord(formData: FormData) {
   if (error) redirect("/admin?error=withdraw");
   revalidatePath("/admin");
   redirect("/admin?withdrawn=1");
+}
+
+
+export async function reviewEditorialSubmission(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const id = required(formData, "reviewId");
+  const decision = required(formData, "decision");
+  const note = required(formData, "reviewerNote").slice(0, 1200);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !["approved", "rejected"].includes(decision)) {
+    redirect("/admin?error=editorial-review");
+  }
+  const { error } = await supabase.rpc("review_editorial_submission", {
+    p_request_id: id,
+    p_decision: decision,
+    p_reviewer_note: note || null,
+  });
+  if (error) redirect("/admin?error=editorial-review");
+  revalidatePath("/admin");
+  revalidatePath("/opportunities");
+  revalidatePath("/scholarships");
+  revalidatePath("/calendar");
+  revalidatePath("/courses");
+  redirect("/admin?editorial-reviewed=1");
 }
