@@ -68,6 +68,14 @@ R-Alpha Education is a free-first student learning and career information platfo
 - [MVP Backlog](docs/MVP_BACKLOG.md)
 
 
+### CampusPulse attendance analytics
+
+- Student and approved teacher dashboards link to a read-only attendance and lecture-history report.
+- Student view includes attendance percentage, subject breakdown, lecture dates, check-in time and present/absent/late/excused status.
+- Teacher view shows records for assigned classes, grouped by student and subject.
+- CampusPulse remains the source of truth. A private outbox sends changes to the R-Alpha mirror through a bearer-secret protected server endpoint; verified email matching links accounts across the two separate Supabase projects.
+- Integration secrets and the CampusPulse scheduled Edge Function must be configured before live records appear.
+
 ### Mock-test engine
 
 - Configurable section navigation, test duration, marks per correct answer and negative marking.
