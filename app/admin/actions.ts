@@ -148,6 +148,16 @@ export async function publishExamEvent(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin?review-submitted=1");
 }
+async function requireAdmin() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims) redirect("/login");
+  const userId = String(data.claims.sub);
+  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  if (!(roles ?? []).some((item) => item.role === "admin")) redirect("/dashboard");
+  return { supabase, userId };
+}
+
 export async function reviewTeacherApplication(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = required(formData, "applicationId");
