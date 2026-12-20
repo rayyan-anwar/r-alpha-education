@@ -3,6 +3,7 @@ import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { toggleCourseSave } from "./actions";
+import { YouTubeCourseDiscovery } from "../components/youtube-course-discovery";
 
 export const metadata = { title: "Courses | R-Alpha Education", description: "Explore academic classes and other reviewed learning programmes." };
 
@@ -67,6 +68,7 @@ export default async function CoursesPage({ searchParams }: Props) {
         <button type="submit">Apply filters</button>
         {(query || subject || access) && <Link href={category === "all" ? "/courses" : "/courses?category=" + category}>Clear</Link>}
       </form>
+      {(query || subject) && <YouTubeCourseDiscovery initialQuery={[query, subject].filter(Boolean).join(" ")} />}
       {visible.length === 0 ? <div className="calendar-empty"><span className="eyebrow">{category === "academic" ? "ACADEMIC CLASSES" : category === "other" ? "OTHER LEARNING" : "COURSE DIRECTORY"}</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed in this category yet. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></div> :
         category === "all" ? <div className="course-category-sections">
           {academic.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SCHOOL & COLLEGE</span><h2>Academic classes</h2></div><Link href="/courses?category=academic">View all ↗</Link></div><div className="course-directory">{academic.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} />)}</div></section>}
