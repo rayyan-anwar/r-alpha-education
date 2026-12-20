@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission, permanentlyDeleteEditorialRecord } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -42,6 +42,13 @@ export default async function AdminPage({ searchParams }: Props) {
     .eq("status", "pending")
     .order("submitted_at", { ascending: true })
     .limit(100);
+
+  const [{ data: deletableOpportunities }, { data: deletableScholarships }, { data: deletableExams }, { data: archivedCourses }] = await Promise.all([
+    isAdmin ? supabase.from("opportunities").select("id,title,status").in("status", ["withdrawn", "expired"]).order("updated_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("scholarships").select("id,title,status").in("status", ["withdrawn", "expired"]).order("updated_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("exam_events").select("id,title,status").eq("status", "withdrawn").order("event_date", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from("courses").select("id,title,status").eq("status", "archived").order("updated_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
+  ]);
 
   return (
     <>
@@ -275,6 +282,35 @@ export default async function AdminPage({ searchParams }: Props) {
               <div className="section-intro compact"><div><span className="eyebrow">ADMIN AUDIT TRAIL</span><h2>Editorial <em>history.</em></h2></div><p>Recent changes to courses, opportunities, exam notices and scholarships.</p></div>
               {(editorialLogs ?? []).length === 0 ? <div className="admin-empty">No editorial changes recorded yet.</div> : (editorialLogs ?? []).map((item) => (
                 <article className="admin-record" key={item.id}><div><span className="eyebrow">{item.action} · {item.table_name}</span><p>Record: {item.record_id}</p><small>{new Date(item.changed_at).toLocaleString("en-IN")} · {item.actor_id ?? "System"}</small><details className="admin-audit-detail"><summary>View recorded before / after values</summary><strong>Before</strong><pre>{JSON.stringify(item.old_record, null, 2) ?? "No previous record"}</pre><strong>After</strong><pre>{JSON.stringify(item.new_record, null, 2) ?? "Record deleted"}</pre></details></div></article>
+              ))}
+            </section>
+          )}
+          {isAdmin && (
+            <section className="admin-calendar-section">
+              <div className="section-intro compact">
+                <div><span className="eyebrow">PERMANENT RECORD REMOVAL</span><h2>Archived record <em>cleanup.</em></h2></div>
+                <p>Only terminal records appear here. Type DELETE to confirm. The database blocks removal when learner Passport, notifications, course enrolments, saved courses or lesson records depend on the item. Every permitted deletion is retained in the audit log.</p>
+              </div>
+              {[
+                ...(deletableOpportunities ?? []).map((item) => ({ ...item, table: "opportunities" as const })),
+                ...(deletableScholarships ?? []).map((item) => ({ ...item, table: "scholarships" as const })),
+                ...(deletableExams ?? []).map((item) => ({ ...item, table: "exam_events" as const })),
+                ...(archivedCourses ?? []).map((item) => ({ ...item, table: "courses" as const })),
+              ].length === 0 ? <div className="admin-empty">No withdrawn, expired or archived records are eligible for cleanup.</div> : [
+                ...(deletableOpportunities ?? []).map((item) => ({ ...item, table: "opportunities" as const })),
+                ...(deletableScholarships ?? []).map((item) => ({ ...item, table: "scholarships" as const })),
+                ...(deletableExams ?? []).map((item) => ({ ...item, table: "exam_events" as const })),
+                ...(archivedCourses ?? []).map((item) => ({ ...item, table: "courses" as const })),
+              ].map((item) => (
+                <article className="admin-record" key={item.table + item.id}>
+                  <div><span className="eyebrow">{item.table.replace("_"," ").toUpperCase()} · {item.status.toUpperCase()}</span><h3>{item.title}</h3><small>{item.id}</small></div>
+                  <form action={permanentlyDeleteEditorialRecord} className="admin-form">
+                    <input type="hidden" name="table" value={item.table}/>
+                    <input type="hidden" name="id" value={item.id}/>
+                    <label>Type DELETE to permanently remove this record<input name="confirmation" required pattern="DELETE" autoComplete="off" maxLength={6}/></label>
+                    <button type="submit">Permanently delete</button>
+                  </form>
+                </article>
               ))}
             </section>
           )}
