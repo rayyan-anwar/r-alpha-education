@@ -65,6 +65,12 @@ export default async function AttendancePage() {
     monthStats.set(key, [...(monthStats.get(key) ?? []), record]);
   }
   const months = [...monthStats.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  const studentStats = new Map<string, AttendanceRow[]>();
+  for (const record of records) {
+    const key = record.student_roll_number || record.student_name;
+    studentStats.set(key, [...(studentStats.get(key) ?? []), record]);
+  }
+  const students = [...studentStats.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
   return <>
     <SiteHeader />
@@ -87,6 +93,18 @@ export default async function AttendancePage() {
           <article><span>LATE</span><strong>{late}</strong><small>Checked in late / corrected</small></article>
           <article><span>ABSENT</span><strong>{absent}</strong><small>Missed sessions</small></article>
         </section>
+
+        {(isTeacher || isAdmin) && <section className="attendance-students">
+          <div className="attendance-section-heading"><span className="eyebrow">STUDENT-WISE SUMMARY</span><h2>How each student is doing.</h2></div>
+          <div className="attendance-student-grid">
+            {students.map(([student, studentRows]) => <article key={student}>
+              <div><strong>{studentRows[0].student_name}</strong><span>{attendancePercent(studentRows)}%</span></div>
+              <small>{studentRows[0].student_roll_number || "Roll number not synced"} · {studentRows[0].class_name}</small>
+              <div className="attendance-track"><span style={{ width: attendancePercent(studentRows) + "%" }} /></div>
+              <small>{studentRows.filter((row) => row.status === "present").length} present · {studentRows.filter((row) => row.status === "late").length} late · {studentRows.filter((row) => row.status === "absent").length} absent</small>
+            </article>)}
+          </div>
+        </section>}
 
         <section className="attendance-subjects">
           <div className="attendance-section-heading"><span className="eyebrow">SUBJECT BREAKDOWN</span><h2>Consistency, by subject.</h2></div>
