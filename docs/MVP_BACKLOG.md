@@ -242,7 +242,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Production deployment `dpl_2KPDnHY2LmuNZBnpCBkFntfsnhfW` is READY for commit `575bb34b408e7caf78607d845379339edd2b7e9d`; canonical alias `r-alpha-education.vercel.app` assigned.
 - [x] Production smoke checks: `/attendance` and `/dashboard` resolve to sign-in for unauthenticated visitors; homepage returns HTTP 200; integration endpoint returns HTTP 405 for GET, as it accepts POST only.
 - [x] R-Alpha Supabase health advisor has no findings. Security advisor has only the existing INFO finding for private server-only rate-limit table. Performance advisor lists unused indexes while the content and attendance tables are still empty; indexes are retained.
-- [ ] Set the same high-entropy `CAMPUSPULSE_SYNC_SECRET` in encrypted Vercel production environment and in both Supabase Vaults. The integration now uses a scoped Vault-backed RPC; no service-role key is required in Vercel.
+- [ ] Replace the encrypted Vercel `CAMPUSPULSE_SYNC_SECRET` and both Vault entries with one identical 48-byte random value. Current R-Alpha and CampusPulse Vault fingerprints differ, so the sender must not be treated as active until all three match.
 
 
 ### CampusPulse sender deployment (2026-12-20)
@@ -252,5 +252,6 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] CampusPulse Edge Function `sync-r-alpha-attendance` deployed and ACTIVE (version 3; custom high-entropy Vault secret verification enabled).
 - [x] R-Alpha sync route no longer requires a service-role key in Vercel. It calls a secret-checked Vault-backed RPC using the public publishable key; the database links only verified matching emails.
 - [x] CampusPulse five-minute Cron job created and active; it skips sending until the shared Vault secret exists.
-- [ ] Add the same 48-byte random secret to encrypted Vercel production environment and both Supabase Vaults, then redeploy R-Alpha. This is the remaining activation step.
+- [x] CampusPulse five-minute Cron job created and active; it skips delivery until its Vault secret exists.
+- [ ] Replace Vercel production `CAMPUSPULSE_SYNC_SECRET` and both Supabase Vault entries with one identical 48-byte random value, then redeploy R-Alpha. Current Vault fingerprints differ.
 - [ ] Verify end-to-end with real student and teacher accounts. CampusPulse currently has 0 attendance records and R-Alpha has 0 linked accounts, so no real lecture history is available to display yet.
