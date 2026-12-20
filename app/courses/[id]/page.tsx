@@ -7,6 +7,34 @@ import { enrollFreeCourse, markLessonComplete } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ enrolled?: string; lesson?: string; error?: string }> };
 
+function getYouTubeEmbedUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.hostname === "youtu.be" || url.hostname.endsWith(".youtu.be")) {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? "https://www.youtube-nocookie.com/embed/" + id : null;
+    }
+    if (!["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(url.hostname)) return null;
+    const parts = url.pathname.split("/").filter(Boolean);
+    const marker = parts.findIndex((part) => part === "embed" || part === "shorts");
+    const pathId = marker >= 0 ? parts[marker + 1] : null;
+    const id = url.searchParams.get("v") || pathId;
+    return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? "https://www.youtube-nocookie.com/embed/" + id : null;
+  } catch { return null; }
+}
+
+function resourceLabel(value: string) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    if (host.includes("youtube") || host === "youtu.be") return "Watch class on YouTube";
+    if (host.includes("meet.google")) return "Join Google Meet class";
+    if (host.includes("zoom.us")) return "Join Zoom class";
+    if (host.includes("drive.google")) return "Open class material in Google Drive";
+  } catch { /* Keep a neutral label for legacy links. */ }
+  return "Open external class resource";
+}
+
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
   const supabase = await createClient();
@@ -62,12 +90,13 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
       {!enrolled && course.access_type === "paid" && <div className="status-note"><strong>Paid course</strong><p>R-Alpha does not process payments yet. The provider handles enrolment and payment on its official destination.</p><a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">Continue to provider ↗</a></div>}
       {(sections ?? []).length === 0 ? <div className="calendar-empty"><h2>Course content is being prepared.</h2><p>The provider has not published lesson material yet. Check back later.</p></div> : (sections ?? []).map((section) => {
         const sectionLessons = visibleLessons.filter((lesson) => lesson.section_id === section.id);
-        return <section className="admin-calendar-section" key={section.id}>
+        return <section className="admin-calendar-section course-module" key={section.id}>
           <h2>{section.title}</h2>{section.description && <p>{section.description}</p>}
-          {sectionLessons.length === 0 ? <p className="roadmap-footnote">Lessons in this section are available after enrolment.</p> : sectionLessons.map((lesson) => <article className="admin-record" key={lesson.id}>
+          {sectionLessons.length === 0 ? <p className="roadmap-footnote">Lessons in this section are available after enrolment.</p> : sectionLessons.map((lesson) => <article className="admin-record course-lesson" key={lesson.id}>
             <div><span className="eyebrow">{lesson.lesson_type} · {lesson.duration_minutes ? lesson.duration_minutes + " min" : "Lesson"}</span><h3>{lesson.title}</h3>
               {lesson.body_markdown && <p>{lesson.body_markdown}</p>}
-              {lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">Open lesson resource ↗</a>}
+              {lesson.content_url && {getYouTubeEmbedUrl(lesson.content_url) && <div className="lesson-video"><iframe src={getYouTubeEmbedUrl(lesson.content_url)!} title={"YouTube class: " + lesson.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>}
+              {lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">{resourceLabel(lesson.content_url)} ↗</a>}}
               {enrolled && completed.has(lesson.id) && <small>Completed</small>}
             </div>
             {enrolled && !completed.has(lesson.id) && <form action={markLessonComplete}><input type="hidden" name="lessonId" value={lesson.id}/><input type="hidden" name="courseId" value={id}/><button type="submit">Mark complete</button></form>}
