@@ -16,7 +16,10 @@ function getYouTubeEmbedUrl(value: string | null) {
       return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? "https://www.youtube-nocookie.com/embed/" + id : null;
     }
     if (!["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(url.hostname)) return null;
-    const id = url.searchParams.get("v") || url.pathname.match(/\\/(?:embed|shorts)\\/([a-zA-Z0-9_-]{11})/)?.[1];
+    const parts = url.pathname.split("/").filter(Boolean);
+    const marker = parts.findIndex((part) => part === "embed" || part === "shorts");
+    const pathId = marker >= 0 ? parts[marker + 1] : null;
+    const id = url.searchParams.get("v") || pathId;
     return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? "https://www.youtube-nocookie.com/embed/" + id : null;
   } catch { return null; }
 }
