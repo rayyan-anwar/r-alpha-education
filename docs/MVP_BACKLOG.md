@@ -153,7 +153,7 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] GitHub Actions run #395 (50591852505) passed: dependency audit, high-severity advisory gate, ESLint, TypeScript and production build.
 - [x] Vercel production deployment dpl_6KeiDXdWseDk1RSAj4NuS7SotC8B is READY; canonical alias r-alpha-education.vercel.app is assigned, region bom1, source commit 1800d4d6b2035c2069e089f7eac36acb876859f2.
 - [x] Published editorial correction forms, admin-only withdrawal/archive actions and immutable before/after audit history are present in the current application code.
-- [x] Supabase migrations are applied through 20261220143000, including independent review, guarded deletion, draft-first publication, configurable mock scoring, private answer keys and database-level attempt rate limiting.
+- [x] Supabase migrations are applied through 20261220072000, including independent review, guarded deletion, draft-first publication, configurable mock scoring, private answer keys, database-level attempt rate limiting and secure CampusPulse identity backfill.
 - [x] Supabase health advisor returned no findings. Security advisor returned one INFO-only finding for private.api_rate_limits (intentionally server-only). Performance advisor reports no remaining unindexed foreign keys; unused indexes remain informational because the database has no workload.
 - [ ] Real sign-in and owner admin provisioning remain untested because auth.users currently contains 0 accounts.
 - [ ] Verified editorial content remains absent: courses 0, opportunities 0, scholarships 0, exam_events 0. Do not seed fabricated listings.
@@ -226,13 +226,13 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] Added dashboard entry and responsive styling.
 - [x] Added CampusPulse outbox migration and Edge Function sender on branch feature/r-alpha-attendance-sync; sender exports attendance inserts and corrections without exposing the CampusPulse database.
 - [x] Documented environment variables, secret handling and five-minute scheduled delivery.
-- [ ] CampusPulse integration branch must pass CI and be merged; its outbox migration must be applied to the separate CampusPulse Supabase project.
-- [ ] Configure the same 32+ byte sync secret in R-Alpha Vercel and CampusPulse Edge Function; configure CampusPulse service-role key and function invocation secret.
-- [ ] Deploy the CampusPulse Edge Function and enable the five-minute Supabase Cron schedule.
+- [x] CampusPulse PR #3 merged after CI; migrations 0030, 0031 and 0032 are applied to the separate CampusPulse Supabase project.
+- [ ] Align the existing encrypted Vercel variable and both Vault secrets to the same 48-byte random value. No service-role key is stored in Vercel.
+- [x] CampusPulse Edge Function is deployed (version 3) and the five-minute Supabase Cron schedule is active.
 - [ ] Verify with real, verified student and teacher accounts on both platforms; current R-Alpha project has no registered users and no real attendance records.
 - [ ] Test correction propagation, unmatched-email handling, duplicate delivery, late/absent/holiday semantics and student/teacher/admin row-level isolation before public launch.
 
-**Important:** the two Supabase projects remain separate. No existing CampusPulse attendance data has been copied or fabricated. Until secrets, sender deployment, schedule and verified accounts are configured, the new R-Alpha page will correctly show an empty state.
+**Important:** the two Supabase projects remain separate. No existing CampusPulse attendance data has been copied or fabricated. Until the three shared-secret values match and verified accounts/attendance records exist, the new R-Alpha page correctly shows an empty state.
 
 
 ### CampusPulse integration deployment verification
