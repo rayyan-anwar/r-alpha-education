@@ -58,6 +58,13 @@ export default async function AttendancePage() {
     subjectStats.set(record.subject, [...(subjectStats.get(record.subject) ?? []), record]);
   }
   const subjects = [...subjectStats.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const monthStats = new Map<string, AttendanceRow[]>();
+  for (const record of records) {
+    const date = new Date(record.session_started_at);
+    const key = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(date);
+    monthStats.set(key, [...(monthStats.get(key) ?? []), record]);
+  }
+  const months = [...monthStats.entries()].sort((a, b) => b[0].localeCompare(a[0]));
 
   return <>
     <SiteHeader />
@@ -88,6 +95,17 @@ export default async function AttendancePage() {
               <div><strong>{subject}</strong><span>{attendancePercent(subjectRows)}%</span></div>
               <div className="attendance-track"><span style={{ width: attendancePercent(subjectRows) + "%" }} /></div>
               <small>{subjectRows.filter((row) => row.status === "present" || row.status === "late").length} attended of {subjectRows.filter((row) => row.status !== "excused").length} counted lectures</small>
+            </article>)}
+          </div>
+        </section>
+
+        <section className="attendance-months">
+          <div className="attendance-section-heading"><span className="eyebrow">MONTHLY TREND</span><h2>How your attendance is moving.</h2></div>
+          <div className="attendance-month-grid">
+            {months.slice(0, 12).map(([month, monthRows]) => <article key={month}>
+              <div><strong>{new Date(month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}</strong><span>{attendancePercent(monthRows)}%</span></div>
+              <div className="attendance-track"><span style={{ width: attendancePercent(monthRows) + "%" }} /></div>
+              <small>{monthRows.length} lecture records · {monthRows.filter((row) => row.status === "absent").length} absent</small>
             </article>)}
           </div>
         </section>
