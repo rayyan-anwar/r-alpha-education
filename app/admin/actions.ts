@@ -631,25 +631,34 @@ export async function permanentlyDeleteEditorialRecord(formData: FormData) {
     redirect("/admin?error=hard-delete-confirmation");
   }
 
+  let deleted = false;
   let error: { message: string } | null = null;
   if (table === "opportunities") {
-    ({ error } = await supabase.from("opportunities").delete().eq("id", id).in("status", ["withdrawn", "expired"]));
+    const result = await supabase.from("opportunities").delete().eq("id", id).in("status", ["withdrawn", "expired"]).select("id").maybeSingle();
+    error = result.error;
+    deleted = Boolean(result.data);
     revalidatePath("/opportunities");
   } else if (table === "scholarships") {
-    ({ error } = await supabase.from("scholarships").delete().eq("id", id).in("status", ["withdrawn", "expired"]));
+    const result = await supabase.from("scholarships").delete().eq("id", id).in("status", ["withdrawn", "expired"]).select("id").maybeSingle();
+    error = result.error;
+    deleted = Boolean(result.data);
     revalidatePath("/scholarships");
   } else if (table === "exam_events") {
-    ({ error } = await supabase.from("exam_events").delete().eq("id", id).eq("status", "withdrawn"));
+    const result = await supabase.from("exam_events").delete().eq("id", id).eq("status", "withdrawn").select("id").maybeSingle();
+    error = result.error;
+    deleted = Boolean(result.data);
     revalidatePath("/calendar");
   } else if (table === "courses") {
-    ({ error } = await supabase.from("courses").delete().eq("id", id).eq("status", "archived"));
+    const result = await supabase.from("courses").delete().eq("id", id).eq("status", "archived").select("id").maybeSingle();
+    error = result.error;
+    deleted = Boolean(result.data);
     revalidatePath("/courses");
     revalidatePath(`/courses/${id}`);
   } else {
     redirect("/admin?error=hard-delete-table");
   }
 
-  if (error) redirect("/admin?error=hard-delete-blocked");
+  if (error || !deleted) redirect("/admin?error=hard-delete-blocked");
   revalidatePath("/admin");
   redirect("/admin?hard-deleted=1");
 }
