@@ -192,6 +192,10 @@ export function PracticeWorkspace() {
           : <><p className="practice-result">Your score <strong>{result.score.toFixed(2)} / {result.maxScore.toFixed(2)}</strong></p><button className="button button-dark" type="button" onClick={reset}>Try again <span>↻</span></button></>}
       </div>
       {submitted && <p className="roadmap-footnote" role="status">{result.correct} correct · {result.wrong} wrong · {result.unanswered} unanswered · {starterQuizConfig.marksPerCorrect} mark per correct answer · {starterQuizConfig.negativeMarkPerWrong} deducted per wrong answer.</p>}
+      {submitted && <section className="practice-section-results"><span className="eyebrow">SECTION RESULTS</span>{starterQuizConfig.sections.map((section) => {
+        const stats = result.sectionBreakdown[section.id];
+        return <p key={section.id}><strong>{section.title}</strong><span>{stats.correct} correct · {stats.wrong} wrong · {stats.unanswered} skipped · {stats.score.toFixed(2)}/{stats.maxScore.toFixed(2)}</span></p>;
+      })}</section>}
       {saveMessage && <p className="roadmap-footnote" role="status">{saveMessage}</p>}
       {isSaving && <p className="roadmap-footnote">Saving attempt…</p>}
       {history.length > 0 && <section className="practice-history"><span className="eyebrow">RECENT ACCOUNT ATTEMPTS</span>{history.slice(0, 5).map((attempt, index) => <p key={attempt.id ?? attempt.completed_at + index}>{attempt.score.toFixed(2)}/{(attempt.max_score ?? attempt.total_questions).toFixed(2)} · {attempt.correct_answers ?? attempt.score} correct · {Math.floor(attempt.duration_seconds / 60)}m {attempt.duration_seconds % 60}s · {new Date(attempt.completed_at).toLocaleDateString("en-IN")}</p>)}</section>}
