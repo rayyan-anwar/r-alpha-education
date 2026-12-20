@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -35,6 +35,13 @@ export default async function AdminPage({ searchParams }: Props) {
     isAdmin ? supabase.from("scholarships").select("id,title,status,deadline,summary,eligibility,location,official_notice_url,publication_date,minimum_qualification,age_minimum,age_maximum,eligible_categories").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "published").order("event_date").limit(100) : Promise.resolve({ data: [] }),
   ]);
+
+  const { data: editorialReviewQueue } = await supabase
+    .from("editorial_review_requests")
+    .select("id,table_name,record_id,submitted_by,submitted_at")
+    .eq("status", "pending")
+    .order("submitted_at", { ascending: true })
+    .limit(100);
 
   return (
     <>
@@ -127,7 +134,7 @@ export default async function AdminPage({ searchParams }: Props) {
             {(drafts ?? []).length === 0 ? <div className="admin-empty">No opportunity drafts yet.</div> : (drafts ?? []).map((item) => (
               <article className="admin-record" key={item.id}>
                 <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.summary}</p><p>Deadline: {item.deadline ?? "Not specified"} · Publication: {item.publication_date ?? "Not specified"}</p><Link className="underlined-link" href={item.official_notice_url} target="_blank" rel="noreferrer">Open official notice ↗</Link></div>
-                <details className="admin-edit"><summary>Edit draft details</summary><form action={updateOpportunityDraft} className="admin-form"><input type="hidden" name="id" value={item.id}/><label>Title<input name="title" required defaultValue={item.title}/></label><label>Summary<textarea name="summary" required defaultValue={item.summary}/></label><label>Eligibility<textarea name="eligibility" required defaultValue={item.eligibility}/></label><label>Notice URL<input name="noticeUrl" type="url" required defaultValue={item.official_notice_url}/></label><label>Location<input name="location" defaultValue={item.location ?? ""}/></label><label>Publication date<input name="publicationDate" type="date" defaultValue={item.publication_date ?? ""}/></label><label>Deadline<input name="deadline" type="date" defaultValue={item.deadline ?? ""}/></label><label>Minimum qualification<input name="minimumQualification" defaultValue={item.minimum_qualification ?? ""}/></label><label>Minimum age<input name="ageMinimum" type="number" min="0" max="100" defaultValue={item.age_minimum ?? ""}/></label><label>Maximum age<input name="ageMaximum" type="number" min="0" max="100" defaultValue={item.age_maximum ?? ""}/></label><label>Eligible categories<input name="eligibleCategories" defaultValue={(item.eligible_categories ?? []).join(", ")}/></label><button type="submit">Save draft changes</button></form></details><form action={publishOpportunity}><input type="hidden" name="id" value={item.id} /><label><input type="checkbox" name="confirmed" value="yes" required /> I verified this notice</label><button type="submit">Publish after review</button></form>
+                <details className="admin-edit"><summary>Edit draft details</summary><form action={updateOpportunityDraft} className="admin-form"><input type="hidden" name="id" value={item.id}/><label>Title<input name="title" required defaultValue={item.title}/></label><label>Summary<textarea name="summary" required defaultValue={item.summary}/></label><label>Eligibility<textarea name="eligibility" required defaultValue={item.eligibility}/></label><label>Notice URL<input name="noticeUrl" type="url" required defaultValue={item.official_notice_url}/></label><label>Location<input name="location" defaultValue={item.location ?? ""}/></label><label>Publication date<input name="publicationDate" type="date" defaultValue={item.publication_date ?? ""}/></label><label>Deadline<input name="deadline" type="date" defaultValue={item.deadline ?? ""}/></label><label>Minimum qualification<input name="minimumQualification" defaultValue={item.minimum_qualification ?? ""}/></label><label>Minimum age<input name="ageMinimum" type="number" min="0" max="100" defaultValue={item.age_minimum ?? ""}/></label><label>Maximum age<input name="ageMaximum" type="number" min="0" max="100" defaultValue={item.age_maximum ?? ""}/></label><label>Eligible categories<input name="eligibleCategories" defaultValue={(item.eligible_categories ?? []).join(", ")}/></label><button type="submit">Save draft changes</button></form></details><form action={publishOpportunity}><input type="hidden" name="id" value={item.id} /><label><input type="checkbox" name="confirmed" value="yes" required /> I verified this notice</label><button type="submit">Submit for independent review</button></form>
               </article>
             ))}
           </section>
@@ -164,7 +171,7 @@ export default async function AdminPage({ searchParams }: Props) {
             {(courseDrafts ?? []).length === 0 ? <div className="admin-empty">No course drafts yet.</div> : (courseDrafts ?? []).map((item) => (
               <article className="admin-record" key={item.id}>
                 <div><span className="eyebrow">DRAFT · NOT PUBLIC</span><h3>{item.title}</h3><p>{item.subject} · {item.level} · {item.delivery_mode.replace("_"," ")} · {item.access_type === "free" ? "Free" : `₹${item.price_inr}`}</p><p>{item.description}</p><Link className="underlined-link" href={item.enrollment_url} target="_blank" rel="noreferrer">Review course destination ↗</Link></div>
-                <details className="admin-edit"><summary>Edit draft details</summary><form action={updateCourseDraft} className="admin-form"><input type="hidden" name="courseId" value={item.id}/><label>Title<input name="title" required defaultValue={item.title}/></label><label>Description<textarea name="description" required defaultValue={item.description}/></label><label>Subject<input name="subject" required defaultValue={item.subject}/></label><label>Level<input name="level" required defaultValue={item.level}/></label><label>Delivery format<select name="deliveryMode" defaultValue={item.delivery_mode}><option value="self_paced">Self-paced</option><option value="live">Live classes</option><option value="cohort">Cohort</option></select></label><label>Access type<select name="accessType" defaultValue={item.access_type}><option value="free">Free</option><option value="paid">Paid</option></select></label><label>Price in INR<input name="priceInr" type="number" min="0" defaultValue={item.price_inr}/></label><label>Enrollment URL<input name="enrollmentUrl" type="url" required defaultValue={item.enrollment_url}/></label><button type="submit">Save draft changes</button></form></details><form action={publishCourse}><input type="hidden" name="courseId" value={item.id} /><label><input type="checkbox" name="courseConfirmed" value="yes" required /> I reviewed this course</label><button type="submit">Publish course</button></form>
+                <details className="admin-edit"><summary>Edit draft details</summary><form action={updateCourseDraft} className="admin-form"><input type="hidden" name="courseId" value={item.id}/><label>Title<input name="title" required defaultValue={item.title}/></label><label>Description<textarea name="description" required defaultValue={item.description}/></label><label>Subject<input name="subject" required defaultValue={item.subject}/></label><label>Level<input name="level" required defaultValue={item.level}/></label><label>Delivery format<select name="deliveryMode" defaultValue={item.delivery_mode}><option value="self_paced">Self-paced</option><option value="live">Live classes</option><option value="cohort">Cohort</option></select></label><label>Access type<select name="accessType" defaultValue={item.access_type}><option value="free">Free</option><option value="paid">Paid</option></select></label><label>Price in INR<input name="priceInr" type="number" min="0" defaultValue={item.price_inr}/></label><label>Enrollment URL<input name="enrollmentUrl" type="url" required defaultValue={item.enrollment_url}/></label><button type="submit">Save draft changes</button></form></details><form action={publishCourse}><input type="hidden" name="courseId" value={item.id} /><label><input type="checkbox" name="courseConfirmed" value="yes" required /> I reviewed this course</label><button type="submit">Submit for independent review</button></form>
               </article>
             ))}
           </section>
@@ -193,6 +200,25 @@ export default async function AdminPage({ searchParams }: Props) {
               <button className="button button-dark" type="submit">Save lesson</button>
             </form>
           </section>
+          <section className="admin-calendar-section">
+            <div className="section-intro compact">
+              <div><span className="eyebrow">INDEPENDENT PUBLICATION GATE</span><h2>Second-person <em>review.</em></h2></div>
+              <p>A different editor or administrator must approve each submission. The person who submitted a record cannot approve it.</p>
+            </div>
+            {(editorialReviewQueue ?? []).length === 0 ? <div className="admin-empty">No submissions are waiting for independent review.</div> : (editorialReviewQueue ?? []).map((item) => (
+              <article className="admin-record" key={item.id}>
+                <div><span className="eyebrow">PENDING · {item.table_name.replace("_"," ").toUpperCase()}</span><h3>Record awaiting approval</h3><p>Record ID: {item.record_id}</p><p>Submitted by: {item.submitted_by}</p><small>Submitted: {new Date(item.submitted_at).toLocaleString("en-IN")}</small></div>
+                {item.submitted_by === userId
+                  ? <p className="roadmap-footnote">You submitted this record. A different editor must review it.</p>
+                  : <form action={reviewEditorialSubmission} className="admin-form">
+                      <input type="hidden" name="reviewId" value={item.id}/>
+                      <label>Reviewer note <textarea name="reviewerNote" maxLength={1200} placeholder="Evidence checked, corrections needed, or reason for rejection"/></label>
+                      <div className="form-actions"><button type="submit" name="decision" value="approved">Approve and publish</button><button type="submit" name="decision" value="rejected">Reject submission</button></div>
+                    </form>}
+              </article>
+            ))}
+          </section>
+
           {isAdmin && (
             <section className="admin-calendar-section">
               <div className="section-intro compact">
