@@ -50,6 +50,13 @@ export default async function AdminPage({ searchParams }: Props) {
     isAdmin ? supabase.from("courses").select("id,title,status").eq("status", "archived").order("updated_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
   ]);
 
+  const deletableRecords = [
+    ...(deletableOpportunities ?? []).map((item) => ({ ...item, table: "opportunities" as const })),
+    ...(deletableScholarships ?? []).map((item) => ({ ...item, table: "scholarships" as const })),
+    ...(deletableExams ?? []).map((item) => ({ ...item, table: "exam_events" as const })),
+    ...(archivedCourses ?? []).map((item) => ({ ...item, table: "courses" as const })),
+  ];
+
   return (
     <>
       <SiteHeader />
@@ -291,17 +298,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 <div><span className="eyebrow">PERMANENT RECORD REMOVAL</span><h2>Archived record <em>cleanup.</em></h2></div>
                 <p>Only terminal records appear here. Type DELETE to confirm. The database blocks removal when learner Passport, notifications, course enrolments, saved courses or lesson records depend on the item. Every permitted deletion is retained in the audit log.</p>
               </div>
-              {[
-                ...(deletableOpportunities ?? []).map((item) => ({ ...item, table: "opportunities" as const })),
-                ...(deletableScholarships ?? []).map((item) => ({ ...item, table: "scholarships" as const })),
-                ...(deletableExams ?? []).map((item) => ({ ...item, table: "exam_events" as const })),
-                ...(archivedCourses ?? []).map((item) => ({ ...item, table: "courses" as const })),
-              ].length === 0 ? <div className="admin-empty">No withdrawn, expired or archived records are eligible for cleanup.</div> : [
-                ...(deletableOpportunities ?? []).map((item) => ({ ...item, table: "opportunities" as const })),
-                ...(deletableScholarships ?? []).map((item) => ({ ...item, table: "scholarships" as const })),
-                ...(deletableExams ?? []).map((item) => ({ ...item, table: "exam_events" as const })),
-                ...(archivedCourses ?? []).map((item) => ({ ...item, table: "courses" as const })),
-              ].map((item) => (
+              {deletableRecords.length === 0 ? <div className="admin-empty">No withdrawn, expired or archived records are eligible for cleanup.</div> : deletableRecords.map((item) => (
                 <article className="admin-record" key={item.table + item.id}>
                   <div><span className="eyebrow">{item.table.replace("_"," ").toUpperCase()} · {item.status.toUpperCase()}</span><h3>{item.title}</h3><small>{item.id}</small></div>
                   <form action={permanentlyDeleteEditorialRecord} className="admin-form">
