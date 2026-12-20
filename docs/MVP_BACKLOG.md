@@ -233,3 +233,13 @@ The application is deployed to production, but it is not yet ready for student l
 - [ ] Test correction propagation, unmatched-email handling, duplicate delivery, late/absent/holiday semantics and student/teacher/admin row-level isolation before public launch.
 
 **Important:** the two Supabase projects remain separate. No existing CampusPulse attendance data has been copied or fabricated. Until secrets, sender deployment, schedule and verified accounts are configured, the new R-Alpha page will correctly show an empty state.
+
+
+### CampusPulse integration deployment verification
+
+- [x] R-Alpha Supabase migration history includes `campuspulse_attendance_mirror` (20261220064916), `allow_late_attendance_without_checkin_time` (20261220065244) and `protect_campuspulse_attendance_from_stale_events` (20261220065254).
+- [x] R-Alpha GitHub Actions run #431 (50593425131) passed dependency audit, high-severity advisory gate, lint, TypeScript and production build.
+- [x] Production deployment `dpl_2KPDnHY2LmuNZBnpCBkFntfsnhfW` is READY for commit `575bb34b408e7caf78607d845379339edd2b7e9d`; canonical alias `r-alpha-education.vercel.app` assigned.
+- [x] Production smoke checks: `/attendance` and `/dashboard` resolve to sign-in for unauthenticated visitors; homepage returns HTTP 200; integration endpoint returns HTTP 405 for GET, as it accepts POST only.
+- [x] R-Alpha Supabase health advisor has no findings. Security advisor has only the existing INFO finding for private server-only rate-limit table. Performance advisor lists unused indexes while the content and attendance tables are still empty; indexes are retained.
+- [ ] R-Alpha production environment still lacks `SUPABASE_SERVICE_ROLE_KEY` and `CAMPUSPULSE_SYNC_SECRET`; never put either in a public variable.
