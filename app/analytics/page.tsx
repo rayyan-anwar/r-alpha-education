@@ -13,15 +13,15 @@ export default async function AnalyticsPage() {
   if (error || !claims?.claims) redirect("/login");
   const userId = String(claims.claims.sub);
   const { data: attempts } = await supabase.from("quiz_attempts")
-    .select("id,score,total_questions,duration_seconds,answers,completed_at")
+    .select("id,score,max_score,total_questions,correct_answers,wrong_answers,unanswered_questions,duration_seconds,answers,completed_at")
     .eq("user_id", userId).eq("quiz_key", starterQuizKey)
     .order("completed_at", { ascending: false }).limit(100);
 
   const rows = attempts ?? [];
-  const totalAnswered = rows.reduce((sum, row) => sum + row.total_questions, 0);
-  const totalCorrect = rows.reduce((sum, row) => sum + row.score, 0);
-  const average = rows.length ? Math.round(rows.reduce((sum, row) => sum + (row.score / row.total_questions) * 100, 0) / rows.length) : 0;
-  const best = rows.length ? Math.max(...rows.map((row) => Math.round((row.score / row.total_questions) * 100))) : 0;
+  const totalAnswered = rows.reduce((sum, row) => sum + row.correct_answers + row.wrong_answers, 0);
+  const totalCorrect = rows.reduce((sum, row) => sum + row.correct_answers, 0);
+  const average = rows.length ? Math.round(rows.reduce((sum, row) => sum + (row.correct_answers + row.wrong_answers ? row.correct_answers / (row.correct_answers + row.wrong_answers) : 0) * 100, 0) / rows.length) : 0;
+  const best = rows.length ? Math.max(...rows.map((row) => Math.round((row.correct_answers + row.wrong_answers ? row.correct_answers / (row.correct_answers + row.wrong_answers) : 0) * 100))) : 0;
   const topics = new Map<string, { correct: number; answered: number }>();
   for (const question of starterQuestions) topics.set(question.topic, { correct: 0, answered: 0 });
   for (const row of rows) {
@@ -50,7 +50,7 @@ export default async function AnalyticsPage() {
           return <article className="admin-record" key={topic}><div><h3>{topic}</h3><p>{stats.correct} correct out of {stats.answered} answered · {stats.answered ? accuracy + "% accuracy" : "Not attempted yet"}</p><div className="progress-track" role="progressbar" aria-label={topic + " accuracy"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={accuracy}><span style={{ width: accuracy + "%" }}/></div></div></article>;
         })}
       </section>
-      <section className="admin-calendar-section"><span className="eyebrow">RECENT ATTEMPTS</span>{rows.slice(0, 10).map((row) => <article className="admin-record" key={row.id}><div><h3>{row.score}/{row.total_questions} correct</h3><p>{Math.round((row.score / row.total_questions) * 100)}% · {Math.floor(row.duration_seconds / 60)}m {row.duration_seconds % 60}s · {new Date(row.completed_at).toLocaleDateString("en-IN")}</p></div></article>)}</section>
+      <section className="admin-calendar-section"><span className="eyebrow">RECENT ATTEMPTS</span>{rows.slice(0, 10).map((row) => <article className="admin-record" key={row.id}><div><h3>{row.score.toFixed(2)} / {row.max_score.toFixed(2)} marks</h3><p>{row.correct_answers} correct · {row.wrong_answers} wrong · {row.unanswered_questions} unanswered · {Math.floor(row.duration_seconds / 60)}m {row.duration_seconds % 60}s · {new Date(row.completed_at).toLocaleDateString("en-IN")}</p></div></article>)}</section>
     </>}
     <Link className="underlined-link" href="/practice">Return to practice ↗</Link>
   </main><SiteFooter /></>;
