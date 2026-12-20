@@ -1,14 +1,64 @@
+import Link from "next/link";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 
-export const metadata = { title: "Learning | R-Alpha Education", description: "A student-first approach to structured learning and teaching." };
+export const metadata = {
+  title: "Learning hub | R-Alpha Education",
+  description: "A connected student workspace for classes, practice, study planning, attendance and progress.",
+};
+
+const learningTools = [
+  { number: "01", title: "Course library", description: "Find academic classes, skill programmes and reviewed teachers. Open lesson pages for recorded videos, class links and study material.", href: "/courses", action: "Explore courses", tag: "CLASSES & LESSONS" },
+  { number: "02", title: "Study roadmap", description: "Turn a broad goal into a seven-day routine with focused study, revision and practice steps.", href: "/roadmap", action: "Plan this week", tag: "STUDY PLANNER" },
+  { number: "03", title: "Practice tests", description: "Attempt a timed, section-based starter mock, review explanations and build a regular practice habit.", href: "/practice", action: "Start practicing", tag: "TESTS & PRACTICE" },
+  { number: "04", title: "Performance analytics", description: "Review saved attempts, accuracy, topic-level strengths and areas that need another round of work.", href: "/analytics", action: "Review progress", tag: "PROGRESS REPORT" },
+  { number: "05", title: "Attendance & lecture history", description: "See CampusPulse attendance, subject-wise participation and the date and time of recorded lectures.", href: "/attendance", action: "View attendance", tag: "CAMPUSPULSE" },
+  { number: "06", title: "Exam calendar", description: "Track published exam notices and dates with links back to the issuing authority.", href: "/calendar", action: "View exam notices", tag: "EXAM SCHEDULE" },
+  { number: "07", title: "Verified teachers", description: "Discover educator profiles that have passed the platform's review process.", href: "/teachers", action: "Meet teachers", tag: "EDUCATORS" },
+  { number: "08", title: "Scholarships & opportunities", description: "Find education support, admissions and career opportunities with source and eligibility details.", href: "/scholarships", action: "Find opportunities", tag: "NEXT STEPS" },
+];
+
+const studyFlow = [
+  ["Choose", "Pick a course, subject or exam goal."],
+  ["Schedule", "Set a realistic weekly study plan."],
+  ["Learn", "Attend a class or use its recorded lesson and material."],
+  ["Practice", "Test what you understood and review each explanation."],
+  ["Improve", "Use your results and attendance history to decide what to do next."],
+];
 
 export default function LearnPage() {
   return <><SiteHeader /><main id="main-content">
-    <section className="page-hero page-wrap"><span className="eyebrow">01 / LEARNING</span><h1>Learn with<br /><em>understanding.</em></h1><p className="page-lead">Build strong foundations, find a subject direction and learn at a pace that works for you.</p></section>
-    <section className="content-section page-wrap"><div className="section-intro compact"><div><span className="eyebrow">WHAT BELONGS HERE</span><h2>Learning that has<br /><em>a clear purpose.</em></h2></div><p>We are shaping the learning catalogue around useful structure and teacher-led instruction, rather than an endless list of courses.</p></div>
-      <div className="detail-grid"><article><span>01</span><h3>Subject learning</h3><p>Organised lessons and study material across school, college and professional subjects.</p></article><article><span>02</span><h3>Teacher directory</h3><p>Profiles for educators, with a review process before a teacher is listed publicly.</p></article><article><span>03</span><h3>Recorded and live classes</h3><p>Flexible learning formats, introduced after reliable course and access controls are in place.</p></article></div>
-      <div className="status-note"><strong>Current release</strong><p>The public learning catalogue and teacher enrolment are not live yet. Course listings will appear only when the content and instructor details are ready for review.</p></div>
+    <section className="page-hero page-wrap">
+      <span className="eyebrow">01 / STUDENT LEARNING HUB</span>
+      <h1>One place to learn.<br /><em>A clearer next step.</em></h1>
+      <p className="page-lead">Classes, study planning, practice, attendance and progress tools connected in one student workspace. Start with what you need today, then keep moving.</p>
+      <div className="hero-actions"><Link className="button button-dark" href="/courses">Explore classes <span>↗</span></Link><Link className="underlined-link" href="/dashboard">Open my workspace</Link></div>
+    </section>
+    <section className="content-section page-wrap">
+      <div className="section-intro compact"><div><span className="eyebrow">YOUR LEARNING TOOLKIT</span><h2>Learn. Practice.<br /><em>See your progress.</em></h2></div><p>Use each tool independently or follow the learning cycle below. Your saved practice history and account-based progress are available when you sign in.</p></div>
+      <div className="learning-tool-grid">
+        {learningTools.map((tool) => <article className="learning-tool-card" key={tool.number}>
+          <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.tag}</small></div>
+          <h2>{tool.title}</h2>
+          <p>{tool.description}</p>
+          <Link className="underlined-link" href={tool.href}>{tool.action} ↗</Link>
+        </article>)}
+      </div>
+    </section>
+    <section className="principle-band">
+      <div className="page-wrap principle-inner">
+        <span className="eyebrow">A SIMPLE LEARNING CYCLE</span>
+        <h2>Progress comes from<br /><em>what you do next.</em></h2>
+        <div className="learning-flow">
+          {studyFlow.map(([title, description], index) => <div className="learning-flow-step" key={title}>
+            <span>0{index + 1}</span><strong>{title}</strong><p>{description}</p>
+          </div>)}
+        </div>
+      </div>
+    </section>
+    <section className="content-section page-wrap">
+      <div className="section-intro compact"><div><span className="eyebrow">BUILT AROUND STUDENTS</span><h2>Useful first.<br /><em>Transparent always.</em></h2></div><p>Core discovery and essential student information stay free to access. Paid courses must show their price and provider before you leave R-Alpha.</p></div>
+      <div className="status-note"><strong>Content and data integrity</strong><p>Course lessons appear only after a provider publishes them and the course passes review. Practice results are labelled according to the question set used. Attendance is sourced from CampusPulse. Exam and opportunity notices link to their original authorities. No fake course counts, rankings, vacancies or deadlines.</p></div>
     </section>
   </main><SiteFooter /></>;
 }

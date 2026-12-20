@@ -283,3 +283,12 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] CampusPulse outbox trigger and five-minute Cron job are active; no existing attendance records are present in CampusPulse yet.
 - [x] R-Alpha production build is READY and `/attendance` is protected by authentication; unauthenticated requests resolve to sign-in.
 - [ ] Real student/teacher account E2E and attendance display are pending because R-Alpha currently has 0 auth users and CampusPulse has 0 attendance records.
+
+
+## Competitor-informed learning hub update (2026-12-20)
+
+- [x] Reviewed publicly documented learning workflows from Physics Wallah, Unacademy, Vedantu and Khan Academy.
+- [x] Reworked the Learning page into a connected student hub linking courses, study roadmap, practice, analytics, CampusPulse attendance, exam calendar, teachers, scholarships and opportunities.
+- [x] Added an explicit study cycle: choose, schedule, learn, practice and improve.
+- [x] Documented current implementation, gaps and phased competitor-informed roadmap in `docs/COMPETITOR_FEATURE_REVIEW.md`.
+- [ ] P1 next: batch timetable, assignment queue, teacher-authored assignments and doubt workflow. These require schema, authorization and teacher/student end-to-end tests before release.

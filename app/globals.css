@@ -250,3 +250,19 @@
   .lesson-video{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.sidebar-group a{transition:none}}
+
+/* Connected learning hub */
+.learning-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.learning-tool-card{min-width:0;min-height:230px;padding:25px 27px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;background:rgba(255,255,255,.34)}
+.learning-tool-top{width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--moss)}
+.learning-tool-top>span{font:18px var(--serif)}
+.learning-tool-top small{font-size:8px;letter-spacing:.14em;color:#7a8678}
+.learning-tool-card h2{font:28px/1.1 var(--serif);font-weight:400;letter-spacing:-.035em;margin:28px 0 10px}
+.learning-tool-card p{font-size:11px;line-height:1.75;color:var(--muted);max-width:420px;margin:0 0 22px}
+.learning-tool-card .underlined-link{margin-top:auto}
+.learning-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:36px;border-top:1px solid rgba(255,255,255,.24);padding-top:22px}
+.learning-flow-step>span{display:block;font-size:9px;letter-spacing:.12em;color:#c5d3b2}
+.learning-flow-step strong{display:block;font:22px var(--serif);font-weight:400;margin-top:13px}
+.learning-flow-step p{font-size:10px;line-height:1.7;color:#d1d9cf;margin:9px 0 0}
+@media(max-width:700px){.learning-tool-grid{grid-template-columns:1fr}.learning-tool-card{min-height:190px;padding:21px}.learning-tool-card h2{font-size:25px;margin-top:20px}.learning-flow{grid-template-columns:1fr 1fr;gap:22px 16px}.learning-flow-step:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.learning-tool-card{transition:none}}
