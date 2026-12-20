@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       duration_seconds: duration,
       answers,
     })
-    .select("id,score,total_questions,duration_seconds,completed_at")
+    .select("id,score,max_score,total_questions,correct_answers,wrong_answers,unanswered_questions,duration_seconds,section_breakdown,completed_at")
     .single();
 
   if (insertError || !attempt) return NextResponse.json({ error: "Could not save this result." }, { status: 500 });
