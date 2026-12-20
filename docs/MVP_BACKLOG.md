@@ -264,3 +264,12 @@ The application is deployed to production, but it is not yet ready for student l
 - [x] R-Alpha migration `secure_campuspulse_sync_rpc` applied; the Vercel route now uses the public publishable key plus the Vault-checked RPC, not a service-role key.
 - [x] CampusPulse cron job is active at every five minutes; no source attendance rows or pending outbox events exist yet.
 - [ ] Synchronization remains blocked until Vercel `CAMPUSPULSE_SYNC_SECRET` and the two Vault secrets are overwritten with the same value. The current two Vault fingerprints differ.
+
+
+### Cross-platform identity backfill
+
+- [x] Added a private email-to-CampusPulse-ID mapping table; no email addresses are exposed through the public attendance table.
+- [x] Added auth-user and teacher-role triggers to link historical CampusPulse records when a verified R-Alpha account is created, verified or approved later.
+- [x] Reworked the secret-checked sync RPC to retain private identity mappings and link current records immediately when accounts already exist.
+- [x] Teacher role removal clears the teacher-side link, preventing former teachers from retaining class-register access through the mirror.
+- [ ] Verify the backfill with real verified student and teacher accounts after the shared secret values are aligned.
