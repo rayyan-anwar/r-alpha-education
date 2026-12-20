@@ -42,7 +42,11 @@ export async function GET(request: NextRequest) {
       const snippet = item.snippet;
       if (!id || !snippet?.title) return [];
       const thumbnail = snippet.thumbnails?.high?.url ?? snippet.thumbnails?.medium?.url ?? snippet.thumbnails?.default?.url;
-      if (!thumbnail || !/^https:\/\/i.test(thumbnail)) return [];
+      if (!thumbnail) return [];
+      try {
+        const host = new URL(thumbnail).hostname;
+        if (!(host === "ytimg.com" || host.endsWith(".ytimg.com") || host === "youtube.com" || host.endsWith(".youtube.com"))) return [];
+      } catch { return []; }
       return [{
         id,
         title: snippet.title,
