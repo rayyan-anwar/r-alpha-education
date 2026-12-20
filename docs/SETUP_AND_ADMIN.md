@@ -69,3 +69,17 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 - Admins can correct published opportunities, scholarships, exam notices and courses. Corrections update the immutable before/after audit log. Independent two-person review is implemented and database-enforced. Admins can permanently delete only withdrawn/expired editorial records or archived courses after typing DELETE. Database triggers block deletion when learner Passport, notification, course enrolment, saved-course or lesson records depend on the item, and the deletion audit remains. Account-data deletion and retention must follow the separately approved legal schedule.
 - Payment processing, hosted recorded lessons, live classes, email/push/WhatsApp delivery and external integrations require provider choices and credentials.
 - Complete backup/restore drills, monitoring, legal review, consent and retention/deletion schedule, accessibility and real-device QA before public launch.
+
+
+## CampusPulse attendance reporting
+
+The dashboard links to **Attendance & lecture history** at `/attendance`. This page is a read-only reporting mirror; CampusPulse remains the source of truth for check-ins, attendance corrections and monthly registers.
+
+The R-Alpha Supabase project must have migration `20261220065000_campuspulse_attendance_mirror.sql` applied. Configure these server-only production variables in Vercel:
+
+- `CAMPUSPULSE_SYNC_SECRET`: at least 32 random bytes, shared only with the CampusPulse Edge Function.
+- `SUPABASE_SERVICE_ROLE_KEY`: the R-Alpha Supabase service-role key. Never expose it in browser code or a `NEXT_PUBLIC_` variable.
+
+CampusPulse sends events to `/api/integrations/campuspulse/attendance` using the shared bearer secret. Records are linked to R-Alpha accounts only when student/teacher email addresses match verified R-Alpha Auth accounts; the teacher must also have the approved `teacher` role. Keep the same verified email on both platforms. Unmatched records are stored without a user link and are not visible to students or teachers.
+
+The sender deployment, CampusPulse secrets and five-minute Supabase Cron schedule must be configured separately in the CampusPulse project. See the CampusPulse README section **R-Alpha Education attendance reporting integration**. Do not merge the two Supabase databases.
