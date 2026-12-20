@@ -1,6 +1,7 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
+import { indiaStatesAndTerritories } from "@/lib/india-states";
 
 export const metadata = { title: "Scholarships and admissions | R-Alpha Education", description: "Reach official scholarship information and reviewed scholarship schemes." };
 
@@ -41,7 +42,7 @@ export default async function ScholarshipsPage({ searchParams }: Props) {
       <div className="section-intro compact"><div><span className="eyebrow">REVIEWED SCHOLARSHIP SCHEMES</span><h2>Support worth<br /><em>knowing about.</em></h2></div><p>Eligibility and application windows can change. Confirm the current rules on the relevant government or institution portal before applying.</p></div>
       <form className="opportunity-filters" method="get">
         <label>Search scheme<input name="q" maxLength={60} defaultValue={query} placeholder="Scholarship or scheme name" /></label>
-        <label>State or coverage<input name="place" maxLength={60} defaultValue={place} placeholder="State or All India" /></label>
+        <label>State or coverage<input name="place" list="india-states" maxLength={60} defaultValue={place} placeholder="State or All India" /></label><datalist id="india-states">{indiaStatesAndTerritories.map((state) => <option key={state} value={state} />)}</datalist>
         <label>Qualification<input name="qualification" maxLength={80} defaultValue={qualification} placeholder="Class 12 / Undergraduate" /></label>
         <label>Category<input name="category" maxLength={40} defaultValue={category} placeholder="OBC / SC / ST / EWS" /></label>
         <label>Your age<input name="age" type="number" min="0" max="100" defaultValue={validAge ? age : ""} /></label>
