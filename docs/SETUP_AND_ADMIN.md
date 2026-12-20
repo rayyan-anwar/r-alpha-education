@@ -75,7 +75,7 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 
 The dashboard links to **Attendance & lecture history** at `/attendance`. This page is a read-only reporting mirror; CampusPulse remains the source of truth for check-ins, attendance corrections and monthly registers.
 
-The R-Alpha Supabase project must have migration `20261220065000_campuspulse_attendance_mirror.sql` applied. Configure these server-only production variables in Vercel:
+The R-Alpha Supabase project must have migrations `20261220065000_campuspulse_attendance_mirror.sql`, `20261220065500_allow_late_attendance_without_checkin_time.sql`, `20261220065600_protect_campuspulse_attendance_from_stale_events.sql` and `20261220070000_secure_campuspulse_sync_rpc.sql` applied. Configure these server-only production variables in Vercel:
 
 - `CAMPUSPULSE_SYNC_SECRET`: at least 32 random bytes, shared only with the CampusPulse Edge Function.
 
