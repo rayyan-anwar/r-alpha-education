@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 type Video = { id: string; title: string; description: string; thumbnail: string; channel: string; publishedAt: string };
 type SearchResponse = { configured: boolean; videos: Video[]; error?: string };
