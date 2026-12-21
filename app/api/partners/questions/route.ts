@@ -8,14 +8,14 @@ type Question = { prompt: string; options: string[]; correct_answer: string; exp
 const licenceTypes = ["owned", "written_permission", "public_domain", "official_reuse_policy"];
 
 export async function POST(request: NextRequest) {
-  const length = Number(request.headers.get("content-length") ?? 0);
-  if (length > 900_000) return NextResponse.json({ error: "Request is too large. Maximum payload is 900 KB." }, { status: 413 });
   const authorization = request.headers.get("authorization") ?? "";
   const match = authorization.match(/^Bearer (rap_[A-Za-z0-9_-]{40,80})$/);
   if (!match) return NextResponse.json({ error: "Provide a valid partner API key in Authorization: Bearer." }, { status: 401 });
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = await request.json();
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 900_000) return NextResponse.json({ error: "Request is too large. Maximum payload is 900 KB." }, { status: 413 });
+    const parsed: unknown = JSON.parse(rawBody);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid body");
     body = parsed as Record<string, unknown>;
   } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
