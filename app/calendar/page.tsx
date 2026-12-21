@@ -21,7 +21,9 @@ const sources = [
 
 const officialCalendarItems = [
   { date: "2027-01-10", exam: "UPSC Combined Geo-Scientist (Preliminary)", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-01-13", exam: "Civil Services / Indian Forest Service 2027 notification", type: "Notification", status: "Confirmed on UPSC forthcoming examinations page", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
   { date: "2027-01-31", exam: "UPSC Engineering Services (Preliminary)", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-02-10", exam: "Indian Economic Service / Indian Statistical Service 2027 notification", type: "Notification", status: "Confirmed on UPSC forthcoming examinations page", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
   { date: "2027-02-27", exam: "CBI (DSP) LDCE", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
   { date: "2027-04-11", exam: "NDA & NA Examination (I), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
   { date: "2027-04-11", exam: "CDS Examination (I), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
@@ -47,6 +49,13 @@ const officialCalendarItems = [
   { date: "2027-03-05", exam: "NITTT · Part 2", type: "Examination dates · 5 and 7 Mar", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
 ].sort((a, b) => a.date.localeCompare(b.date));
 
+const noticeOnlyItems = [
+  { exam: "SSC Constable (GD) 2027", window: "January–March 2027", status: "Tentative examination window; exact date not stated in SSC calendar", url: "https://ssc.gov.in/for-candidates/examination-calendar", authority: "SSC" },
+  { exam: "SSC 2026–27 recruitment notices", window: "Check the live official calendar", status: "Advertisement and closing dates vary by examination", url: "https://ssc.gov.in/for-candidates/examination-calendar", authority: "SSC" },
+  { exam: "IBPS 2026–27 recruitment cycle", window: "Check individual official notices", status: "The published CRP calendar contains 2026 dates; no 2027 date is inferred here", url: "https://www.ibps.in/", authority: "IBPS" },
+  { exam: "Railway Recruitment Board examinations", window: "No common 2027 date confirmed", status: "Notice-only until an RRB notification gives dates", url: "https://www.rrbcdg.gov.in/", authority: "RRB" },
+  { exam: "UPPSC / UPSSSC recruitment", window: "Check current notices", status: "Individual recruitment calendars and notices govern dates", url: "https://uppsc.up.nic.in/", authority: "UP State" },
+];
 function displayDate(value: string) {
   return new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
@@ -67,6 +76,10 @@ export default async function CalendarPage() {
         <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
         <div><span className="eyebrow">{item.authority} · {item.status}</span><h2>{item.exam}</h2><p>{item.type}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check latest official notice ↗</a></div>
       </article>)}</div>
+      <section className="admin-calendar-section">
+        <div className="section-intro compact"><div><span className="eyebrow">NOTICE-ONLY TRACKER</span><h2>Dates not <em>confirmed yet.</em></h2></div><p>These are important exam authorities and recruitment windows. No exact date is invented where the authority has not published one.</p></div>
+        <div className="calendar-events">{noticeOnlyItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}><div className="calendar-event-date"><span>—</span><small>Notice only</small></div><div><span className="eyebrow">{item.authority} · NOT A CONFIRMED DATE</span><h2>{item.exam}</h2><p>{item.window}</p><p>{item.status}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check official updates ↗</a></div></article>)}</div>
+      </section>
       {(events ?? []).length > 0 && <section className="admin-calendar-section"><div className="section-intro compact"><div><span className="eyebrow">EDITORIALLY VERIFIED NOTICES</span><h2>Additional <em>updates.</em></h2></div><p>These records have been separately reviewed and published by the platform’s editorial process.</p></div>
         <div className="calendar-events">{(events ?? []).map((event) => {
           const source = Array.isArray(event.sources) ? event.sources[0] : event.sources;
