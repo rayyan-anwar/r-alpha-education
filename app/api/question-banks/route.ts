@@ -49,11 +49,9 @@ export async function POST(request: NextRequest) {
  }
  if (body.action === "submit_for_review") {
   const bankId = String(body.bankId ?? "");
-  const { data: bank, error } = await supabase.from("question_banks").update({ status: "in_review" }).eq("id", bankId).eq("created_by", userId).eq("status", "draft").select("id").single();
-  if (error || !bank) return NextResponse.json({ error: "Only the owner can submit a draft bank for review." }, { status: 400 });
-  const update = await supabase.from("question_items").update({ status: "in_review" }).eq("bank_id", bankId).eq("created_by", userId).eq("status", "draft");
-  if (update.error) return NextResponse.json({ error: "Bank submitted, but question review status could not be updated." }, { status: 500 });
-  return NextResponse.json({ submitted: true });
+  const { data, error } = await supabase.rpc("submit_question_bank_review", { p_bank_id: bankId });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ submitted: true, reviewId: data });
  }
  return NextResponse.json({ error: "Unknown action." }, { status: 400 });
 }
