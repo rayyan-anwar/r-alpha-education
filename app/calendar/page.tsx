@@ -6,7 +6,7 @@ export const metadata = { title: "Official exam calendar 2027", description: "Up
 
 const sources = [
   { name: "UPSC examination calendar and notices", url: "https://www.upsc.gov.in/examination-calendar/" },
-  { name: "National Testing Agency (JEE, NEET, CUET)", url: "https://www.nta.gov.in/" },
+  { name: "National Testing Agency (JEE, NEET, CUET)", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf" },
   { name: "SSC examination calendar and notices", url: "https://ssc.gov.in/" },
   { name: "Railway Recruitment Boards", url: "https://www.rrbcdg.gov.in/" },
   { name: "IBPS recruitment calendar and notices", url: "https://www.ibps.in/" },
@@ -36,9 +36,15 @@ const officialCalendarItems = [
   { date: "2027-09-19", exam: "NDA & NA Examination (II), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
   { date: "2027-09-19", exam: "CDS Examination (II), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
   { date: "2027-11-21", exam: "Indian Forest Service (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-01-22", exam: "JEE (Main) Session 1", type: "Examination window · 22–24 and 28–30 Jan", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/", authority: "NTA" },
-  { date: "2027-02-07", exam: "Common Management Admission Test (CMAT)", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/", authority: "NTA" },
-  { date: "2027-03-01", exam: "CUET (PG)", type: "Examination window · March 1–5, 8, 12–20 and 24–25", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/", authority: "NTA" },
+  { date: "2027-01-04", exam: "Army Cadets College", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-01-10", exam: "SHRESHTA (NETS)", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-01-10", exam: "NIFT Entrance Examination", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-01-31", exam: "All India Sainik Schools Entrance Examination", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-01-22", exam: "JEE (Main) Session 1", type: "Examination window · 22–24 and 28–30 Jan", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-02-07", exam: "Common Management Admission Test (CMAT)", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-02-26", exam: "NITTT · Part 1", type: "Examination window · 26–27 Feb", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-03-01", exam: "CUET (PG)", type: "Examination window · March 1–5, 8, 12–20 and 24–25", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-03-05", exam: "NITTT · Part 2", type: "Examination dates · 5 and 7 Mar", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
 ].sort((a, b) => a.date.localeCompare(b.date));
 
 function displayDate(value: string) {
