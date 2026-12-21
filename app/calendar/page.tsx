@@ -27,7 +27,7 @@ export default async function CalendarPage() {
     .limit(100);
 
   return <><SiteHeader /><main id="main-content">
-    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Use the issuing authority’s own calendar and notices for confirmed dates. Tentative schedules must never be mistaken for final dates.</p></section>
+    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Use the issuing authority’s own calendar and notices for confirmed dates. The directory covers national recruitment, defence, banking, railways, boards, entrance tests and Uttar Pradesh state recruitment. Aggregator websites can help discover a notice, but the official authority remains the source of truth.</p></section>
     <section className="content-section page-wrap">
       {(events ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">VERIFICATION FIRST</span><h2>No dates published<br /><em>without a notice.</em></h2><p>There are no independently verified exam dates in this calendar yet. We will publish a date only after checking the official notice, its publication date and whether the schedule is confirmed or tentative.</p></div> :
         <div className="calendar-events">{(events ?? []).map((event) => {
