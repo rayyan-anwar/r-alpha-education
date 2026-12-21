@@ -5,6 +5,59 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type CatalogNode = { id: string; node_type: string; title: string };
 type Ad = { id: string; sponsor_name: string; headline: string; body: string; image_url: string | null; click_url: string; placement: string };
 type Submission = { id: string; provider_name: string; title: string; status: string; reviewer_note: string | null; created_at: string; submitted_by?: string };
+function parseCsvRows(input: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false;
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+    if (char === '"' && quoted && input[i + 1] === '"') { cell += '"'; i++; }
+    else if (char === '"') quoted = !quoted;
+    else if (char === "," && !quoted) { row.push(cell.trim()); cell = ""; }
+    else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && input[i + 1] === "\n") i++;
+      row.push(cell.trim()); cell = "";
+      if (row.some((value) => value.length)) rows.push(row);
+      row = [];
+    } else cell += char;
+  }
+  row.push(cell.trim());
+  if (row.some((value) => value.length)) rows.push(row);
+  return rows;
+}
+
+type PartnerQuestion = { prompt: string; options: string[]; correct_answer: string; explanation?: string; marks?: number; negative_marks?: number; difficulty?: string };
+
+function questionsFromCsv(input: string): PartnerQuestion[] {
+  const rows = parseCsvRows(input);
+  if (rows.length < 2) throw new Error("CSV must include a header row and at least one question.");
+  const headers = rows[0].map((value) => value.toLowerCase().replace(/\s+/g, "_"));
+  const column = (...names: string[]) => names.map((name) => headers.indexOf(name)).find((index) => index >= 0) ?? -1;
+  const promptCol = column("prompt", "question", "question_text");
+  const answerCol = column("correct_answer", "answer", "correct_option");
+  if (promptCol < 0 || answerCol < 0) throw new Error("CSV needs prompt/question and correct_answer/answer columns.");
+  const optionsCol = column("options");
+  const optionCols = ["option_a", "option_b", "option_c", "option_d", "option_e", "option_f", "option_g", "option_h"].map((name) => headers.indexOf(name)).filter((index) => index >= 0);
+  const explanationCol = column("explanation");
+  const marksCol = column("marks");
+  const negativeCol = column("negative_marks");
+  const difficultyCol = column("difficulty");
+  return rows.slice(1).map((values, index) => {
+    const rawOptions = optionsCol >= 0 ? values[optionsCol] : "";
+    let options: string[] = [];
+    if (rawOptions) {
+      try { const parsed: unknown = JSON.parse(rawOptions); options = Array.isArray(parsed) ? parsed.map(String) : rawOptions.split("|").map((item) => item.trim()); }
+      catch { options = rawOptions.split("|").map((item) => item.trim()); }
+    } else options = optionCols.map((col) => values[col] ?? "").filter(Boolean);
+    const prompt = values[promptCol] ?? "";
+    const correct = values[answerCol] ?? "";
+    if (!prompt.trim() || options.length < 2 || !options.includes(correct)) throw new Error("CSV row " + (index + 2) + " needs a question, at least two options and a matching correct answer.");
+    const marks = marksCol >= 0 && values[marksCol] ? Number(values[marksCol]) : 1;
+    const negative = negativeCol >= 0 && values[negativeCol] ? Number(values[negativeCol]) : 0;
+    if (!Number.isFinite(marks) || !Number.isFinite(negative)) throw new Error("CSV row " + (index + 2) + " has invalid marks.");
+    return { prompt, options, correct_answer: correct, explanation: explanationCol >= 0 ? values[explanationCol] ?? "" : "", marks, negative_marks: negative, difficulty: difficultyCol >= 0 ? values[difficultyCol] ?? "medium" : "medium" };
+  });
+}
+
 type AdEvent = { event_type: string };
 type AdInquiry = { id: string; organization: string; contact_name: string; email: string; placement: string; budget_range: string; status: string };
 const placements = [
@@ -89,6 +142,23 @@ export function PartnerRevenueWorkspace() {
     return data;
   }
 
+  async function importQuestionFile(file: File) {
+    setMessage("");
+    try {
+      const contents = await file.text();
+      let questions: unknown;
+      if (file.name.toLowerCase().endsWith(".json")) {
+        const parsed: unknown = JSON.parse(contents);
+        questions = Array.isArray(parsed) ? parsed : parsed && typeof parsed === "object" && "questions" in parsed ? (parsed as { questions: unknown }).questions : null;
+      } else questions = questionsFromCsv(contents);
+      if (!Array.isArray(questions) || questions.length < 1 || questions.length > 200) throw new Error("The file must contain 1–200 questions.");
+      setQuestionJson(JSON.stringify(questions, null, 2));
+      setMessage(file.name + " loaded. Review the questions and source details before submitting.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not read this question file.");
+    }
+  }
+
   async function submitQuestionPack() {
     setBusy(true); setMessage("");
     try {
@@ -144,7 +214,7 @@ export function PartnerRevenueWorkspace() {
     </section>
 
     <div className="partner-workspace-grid">
-      <section className="partner-form-card"><span className="eyebrow">FOR EDUCATION WEBSITES</span><h3>Submit questions directly</h3><p>Send a question pack in JSON format. Once approved, it is converted into a student question bank with source attribution and answer keys.</p>
+      <section className="partner-form-card"><span className="eyebrow">FOR EDUCATION WEBSITES</span><h3>Submit questions directly</h3><p>Upload a JSON or CSV question pack. Once approved, it is converted into a student question bank with source attribution and answer keys.</p>
         <label>Website / provider name<input value={providerName} onChange={(event)=>setProviderName(event.target.value)} placeholder="Your education website"/></label>
         <label>Provider website<input type="url" value={providerWebsite} onChange={(event)=>setProviderWebsite(event.target.value)} placeholder="https://example.com"/></label>
         <label>Contact email<input type="email" value={contactEmail} onChange={(event)=>setContactEmail(event.target.value)} placeholder="content@example.com"/></label>
@@ -153,9 +223,10 @@ export function PartnerRevenueWorkspace() {
         <label>Original question source URL<input type="url" value={sourceUrl} onChange={(event)=>setSourceUrl(event.target.value)} placeholder="https://example.com/questions"/></label>
         <label>Content rights<select value={licenceType} onChange={(event)=>setLicenceType(event.target.value)}><option value="owned">We own this content</option><option value="written_permission">Written permission obtained</option><option value="public_domain">Public domain</option><option value="official_reuse_policy">Official reuse policy permits this use</option></select></label>
         <label className="partner-consent"><input type="checkbox" checked={licenceConfirmed} onChange={(event)=>setLicenceConfirmed(event.target.checked)}/> I confirm we have the legal right to submit and republish these questions for student practice, and that the answer keys are accurate.</label>
+        <label>Upload question pack (.json or .csv)<input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event)=>{const file=event.target.files?.[0];if(file)void importQuestionFile(file);}} /></label>
         <label>Question pack JSON<textarea rows={10} value={questionJson} onChange={(event)=>setQuestionJson(event.target.value)} spellCheck={false}/></label>
         <button className="button button-dark" type="button" disabled={busy || !providerName.trim() || !providerWebsite.trim() || !contactEmail.trim() || !packTitle.trim() || !catalogNodeId || !sourceUrl.trim() || !licenceConfirmed} onClick={()=>void submitQuestionPack()}>Submit question pack</button>
-        <p className="partner-small-note">Accepted format: 1–200 multiple-choice questions. Each question needs a prompt, 2–8 options and one matching correct_answer. PDF/CSV import and automated partner APIs are separate future integrations.</p>
+        <p className="partner-small-note">Accepted format: JSON or CSV, 1–200 MCQs. CSV columns: prompt, options (pipe-separated) or option_a–option_h, correct_answer, explanation, marks, negative_marks and difficulty. PDF import and partner API keys remain future integrations.</p>
       </section>
 
       <section className="partner-form-card"><span className="eyebrow">FOR ADVERTISERS</span><h3>Reach active learners</h3><p>Request a sponsored placement for a course, book, test series or education service. All campaigns are reviewed before they go live.</p>
