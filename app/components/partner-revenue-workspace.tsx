@@ -6,6 +6,7 @@ type CatalogNode = { id: string; node_type: string; title: string };
 type Ad = { id: string; sponsor_name: string; headline: string; body: string; image_url: string | null; click_url: string; placement: string };
 type Submission = { id: string; provider_name: string; title: string; status: string; reviewer_note: string | null; created_at: string; submitted_by?: string };
 type AdEvent = { event_type: string };
+type AdInquiry = { id: string; organization: string; contact_name: string; email: string; placement: string; budget_range: string; status: string };
 const placements = [
   { value: "practice_top", label: "Practice page · top" },
   { value: "course_inline", label: "Inside course pages" },
@@ -19,6 +20,7 @@ export function PartnerRevenueWorkspace() {
   const [isEditor, setIsEditor] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [events, setEvents] = useState<AdEvent[]>([]);
+  const [adInquiries, setAdInquiries] = useState<AdInquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,6 +58,7 @@ export function PartnerRevenueWorkspace() {
     setIsEditor(Boolean(revenueData.canReview));
     setIsAdmin(Boolean(revenueData.canManageAds));
     setEvents(revenueData.events ?? []);
+    setAdInquiries(revenueData.adInquiries ?? []);
   };
 
   useEffect(() => {
@@ -175,6 +178,8 @@ export function PartnerRevenueWorkspace() {
     {isAdmin && <section className="partner-admin-ads"><div className="partner-section-heading"><span className="eyebrow">ADMIN · AD INVENTORY</span><h3>Set up a sponsored campaign</h3><p>Campaigns created by an admin are marked approved and become visible in the selected placement.</p><div className="partner-ad-metrics"><span>Impressions <strong>{metrics.impressions}</strong></span><span>Clicks <strong>{metrics.clicks}</strong></span></div></div>
       <div className="partner-admin-fields"><label>Sponsor<input value={campaignSponsor} onChange={(event)=>setCampaignSponsor(event.target.value)} /></label><label>Headline<input value={campaignHeadline} onChange={(event)=>setCampaignHeadline(event.target.value)} /></label><label>Destination URL<input type="url" value={campaignUrl} onChange={(event)=>setCampaignUrl(event.target.value)} placeholder="https://"/></label><label>Image URL (optional)<input type="url" value={campaignImage} onChange={(event)=>setCampaignImage(event.target.value)} placeholder="https://"/></label><label>Placement<select value={campaignPlacement} onChange={(event)=>setCampaignPlacement(event.target.value)}>{placements.map((item)=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label>Short description<input value={campaignBody} onChange={(event)=>setCampaignBody(event.target.value)} maxLength={360}/></label></div><button type="button" className="button button-dark" disabled={busy || !campaignSponsor.trim() || !campaignHeadline.trim() || !campaignUrl.startsWith("https://")} onClick={()=>void createCampaign()}>Create campaign</button>
     </section>}
+
+    {isAdmin && <section className="partner-review-panel"><div className="partner-section-heading"><span className="eyebrow">ADMIN · ADVERTISER LEADS</span><h3>Advertising enquiries</h3><p>New business requests for sponsored placements.</p></div>{adInquiries.length ? adInquiries.map((inquiry)=><article className="partner-review-row" key={inquiry.id}><div><strong>{inquiry.organization}</strong><span>{inquiry.contact_name} · {inquiry.email} · {inquiry.placement} · {inquiry.budget_range}</span></div><span>{inquiry.status}</span></article>) : <p className="partner-small-note">No advertiser enquiries yet.</p>}</section>}
 
     {!isEditor && submissions.length > 0 && <section className="partner-review-panel"><div className="partner-section-heading"><span className="eyebrow">YOUR SUBMISSIONS</span><h3>Question pack status</h3></div>{submissions.map((item)=><article className="partner-review-row" key={item.id}><div><strong>{item.title}</strong><span>{item.provider_name} · {item.status}</span></div>{item.reviewer_note && <p>{item.reviewer_note}</p>}</article>)}</section>}
     {loading && <p className="partner-small-note">Loading partner workspace…</p>}
