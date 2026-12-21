@@ -2,13 +2,14 @@ import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Official exam calendar", description: "Check official examination calendars and notices from their issuing authorities." };
+export const metadata = { title: "Official exam calendar 2027", description: "Upcoming examination dates sourced from official UPSC and NTA calendars, with tentative status clearly identified." };
+
 const sources = [
-  { name: "UPSC examination calendar and notices", url: "https://www.upsc.gov.in/" },
+  { name: "UPSC examination calendar and notices", url: "https://www.upsc.gov.in/examination-calendar/" },
+  { name: "National Testing Agency (JEE, NEET, CUET)", url: "https://www.nta.gov.in/" },
   { name: "SSC examination calendar and notices", url: "https://ssc.gov.in/" },
   { name: "Railway Recruitment Boards", url: "https://www.rrbcdg.gov.in/" },
   { name: "IBPS recruitment calendar and notices", url: "https://www.ibps.in/" },
-  { name: "National Testing Agency (JEE, NEET, CUET)", url: "https://nta.ac.in/" },
   { name: "CBSE examination notices", url: "https://www.cbse.gov.in/" },
   { name: "CISCE (ICSE / ISC)", url: "https://cisce.org/" },
   { name: "UP Public Service Commission", url: "https://uppsc.up.nic.in/" },
@@ -17,6 +18,32 @@ const sources = [
   { name: "Indian Air Force AFCAT", url: "https://afcat.cdac.in/" },
   { name: "Sarkari Result (secondary discovery only)", url: "https://www.sarkariresult.com/" },
 ];
+
+const officialCalendarItems = [
+  { date: "2027-01-10", exam: "UPSC Combined Geo-Scientist (Preliminary)", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-01-31", exam: "UPSC Engineering Services (Preliminary)", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-02-27", exam: "CBI (DSP) LDCE", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-04-11", exam: "NDA & NA Examination (I), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-04-11", exam: "CDS Examination (I), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-05-23", exam: "Civil Services (Preliminary) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-05-23", exam: "Indian Forest Service (Preliminary), 2027", type: "Examination", status: "Through Civil Services Preliminary", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-06-18", exam: "Engineering Services (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-06-18", exam: "Indian Economic Service / Indian Statistical Service, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-06-19", exam: "Combined Geo-Scientist (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-07-04", exam: "Central Armed Police Forces (ACs) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-07-18", exam: "Combined Medical Services Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-08-20", exam: "Civil Services (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-09-19", exam: "NDA & NA Examination (II), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-09-19", exam: "CDS Examination (II), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-11-21", exam: "Indian Forest Service (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
+  { date: "2027-01-22", exam: "JEE (Main) Session 1", type: "Examination window · 22–24 and 28–30 Jan", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/", authority: "NTA" },
+  { date: "2027-02-07", exam: "Common Management Admission Test (CMAT)", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/", authority: "NTA" },
+  { date: "2027-03-01", exam: "CUET (PG)", type: "Examination window · March 1–5, 8, 12–20 and 24–25", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/", authority: "NTA" },
+].sort((a, b) => a.date.localeCompare(b.date));
+
+function displayDate(value: string) {
+  return new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
 
 export default async function CalendarPage() {
   const supabase = await createClient();
@@ -27,19 +54,22 @@ export default async function CalendarPage() {
     .limit(100);
 
   return <><SiteHeader /><main id="main-content">
-    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Use the issuing authority’s own calendar and notices for confirmed dates. The directory covers national recruitment, defence, banking, railways, boards, entrance tests and Uttar Pradesh state recruitment. Aggregator websites can help discover a notice, but the official authority remains the source of truth.</p></section>
+    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Upcoming 2027 dates are listed from published UPSC and NTA calendars. UPSC annual programme dates may be altered; NTA dates are explicitly tentative. Always open the issuing authority’s latest notice before applying or travelling.</p></section>
     <section className="content-section page-wrap">
-      {(events ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">VERIFICATION FIRST</span><h2>No dates published<br /><em>without a notice.</em></h2><p>There are no independently verified exam dates in this calendar yet. We will publish a date only after checking the official notice, its publication date and whether the schedule is confirmed or tentative.</p></div> :
+      <div className="calendar-summary"><span className="eyebrow">2027 OFFICIAL CALENDAR SNAPSHOT</span><strong>{officialCalendarItems.length} scheduled entries</strong><small>Sources reviewed: 21 December 2026 · UPSC annual calendar and NTA public notice</small></div>
+      <div className="calendar-events">{officialCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
+        <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
+        <div><span className="eyebrow">{item.authority} · {item.status}</span><h2>{item.exam}</h2><p>{item.type}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check latest official notice ↗</a></div>
+      </article>)}</div>
+      {(events ?? []).length > 0 && <section className="admin-calendar-section"><div className="section-intro compact"><div><span className="eyebrow">EDITORIALLY VERIFIED NOTICES</span><h2>Additional <em>updates.</em></h2></div><p>These records have been separately reviewed and published by the platform’s editorial process.</p></div>
         <div className="calendar-events">{(events ?? []).map((event) => {
           const source = Array.isArray(event.sources) ? event.sources[0] : event.sources;
-          return <article className="calendar-event" key={event.id}>
-            <div className="calendar-event-date"><span>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" }) : "—"}</span><small>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "Date not stated"}</small></div>
-            <div><span className="eyebrow">{source?.name ?? "Official authority"} · {event.date_status.replace("_"," ")}</span><h2>{event.title}</h2><p>{event.exam_name} · {event.event_type}</p><p className="calendar-event-meta">Notice published: {event.publication_date ?? "Not stated"} · Verified: {event.verified_at ? new Date(event.verified_at).toLocaleDateString("en-IN") : "Review pending"}</p><a className="underlined-link" href={event.official_notice_url} target="_blank" rel="noreferrer">Open original notice ↗</a></div>
-          </article>;
+          return <article className="calendar-event" key={event.id}><div className="calendar-event-date"><span>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" }) : "—"}</span><small>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "Date not stated"}</small></div><div><span className="eyebrow">{source?.name ?? "Official authority"} · {event.date_status.replace("_", " ")}</span><h2>{event.title}</h2><p>{event.exam_name} · {event.event_type}</p><p className="calendar-event-meta">Notice published: {event.publication_date ?? "Not stated"} · Verified: {event.verified_at ? new Date(event.verified_at).toLocaleDateString("en-IN") : "Review pending"}</p><a className="underlined-link" href={event.official_notice_url} target="_blank" rel="noreferrer">Open original notice ↗</a></div></article>;
         })}</div>
-      }
-      <div className="section-intro compact calendar-source-intro"><div><span className="eyebrow">OFFICIAL AUTHORITIES</span><h2>Check the<br /><em>latest notice.</em></h2></div><p>Dates are added to the calendar only after editorial verification of the original notice. Sarkari Result is included only as a secondary discovery directory, never as final proof of a deadline or exam date.</p></div>
-      <div className="opportunity-directory">{sources.map((item, index) => <a href={item.url} target="_blank" rel="noreferrer" key={item.name}><span className="directory-number">0{index + 1}</span><span><strong>{item.name}</strong><small>Official authority website</small></span><b>↗</b></a>)}</div>
+      </section>}
+      <div className="section-intro compact calendar-source-intro"><div><span className="eyebrow">OFFICIAL AUTHORITIES</span><h2>Check the<br /><em>latest notice.</em></h2></div><p>Only authorities with a published date are shown above. SSC, IBPS, Railway and state commission entries remain linked below until their relevant 2027 dates are confirmed from official notices. Sarkari Result is discovery-only, never final proof.</p></div>
+      <div className="opportunity-directory">{sources.map((item, index) => <a href={item.url} target="_blank" rel="noreferrer" key={item.name}><span className="directory-number">0{index + 1}</span><span><strong>{item.name}</strong><small>Official authority website / secondary discovery where labelled</small></span><b>↗</b></a>)}</div>
+      <p className="roadmap-footnote">Calendar snapshot reviewed on 21 December 2026. Dates are not an application confirmation. Check the linked authority for corrigenda, revised schedules, eligibility and deadlines. NTA entries are tentative.</p>
     </section>
   </main><SiteFooter /></>;
 }
