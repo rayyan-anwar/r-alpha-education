@@ -7,6 +7,10 @@ Create a partner key from the administrator-only Partner Revenue workspace. The 
 
 Send it as `Authorization: Bearer rap_...`.
 
+## Find the education category ID
+
+Fetch `GET https://r-alpha-education.vercel.app/api/question-banks`. The JSON response includes a `catalogue` array. Use the `id` of the active node matching the required board, class, subject, degree or exam in `catalogNodeId`.
+
 ## Endpoint
 `POST https://r-alpha-education.vercel.app/api/partners/questions`
 
