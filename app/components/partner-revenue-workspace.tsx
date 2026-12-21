@@ -49,7 +49,8 @@ function questionsFromCsv(input: string): PartnerQuestion[] {
       catch { options = rawOptions.split("|").map((item) => item.trim()); }
     } else options = optionCols.map((col) => values[col] ?? "").filter(Boolean);
     const prompt = values[promptCol] ?? "";
-    const correct = values[answerCol] ?? "";
+    let correct = values[answerCol] ?? "";
+    if (!options.includes(correct) && /^[A-H]$/i.test(correct)) correct = options[correct.toUpperCase().charCodeAt(0) - 65] ?? correct;
     if (!prompt.trim() || options.length < 2 || !options.includes(correct)) throw new Error("CSV row " + (index + 2) + " needs a question, at least two options and a matching correct answer.");
     const marks = marksCol >= 0 && values[marksCol] ? Number(values[marksCol]) : 1;
     const negative = negativeCol >= 0 && values[negativeCol] ? Number(values[negativeCol]) : 0;
@@ -144,6 +145,7 @@ export function PartnerRevenueWorkspace() {
 
   async function importQuestionFile(file: File) {
     setMessage("");
+    if (file.size > 2_000_000) { setMessage("Question files must be smaller than 2 MB."); return; }
     try {
       const contents = await file.text();
       let questions: unknown;
