@@ -1,12 +1,13 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { PracticeWorkspace } from "../components/practice-workspace";
+import { QuestionBankWorkspace } from "../components/question-bank-workspace";
 
-export const metadata = { title: "Practice and syllabus", description: "Try an original aptitude starter quiz and organise broad study topics." };
+export const metadata = { title: "Practice and question banks", description: "Practice original questions across school, undergraduate and competitive exam tracks." };
 
 export default function PracticePage() {
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / PRACTICE</span><h1>Learn by doing.<br /><em>Improve with review.</em></h1><p className="page-lead">A short practice set with explanations, alongside a simple topic checklist. Use official syllabi to plan exam-specific preparation.</p></section>
-    <section className="content-section page-wrap"><PracticeWorkspace /></section>
+    <section className="content-section page-wrap"><QuestionBankWorkspace /><PracticeWorkspace /></section>
   </main><SiteFooter /></>;
 }
