@@ -41,7 +41,9 @@ export async function POST(request: NextRequest) {
  if (body.action === "save_question") {
   const options = Array.isArray(body.options) ? body.options.map(String) : []; const correctAnswer = String(body.correctAnswer ?? "");
   if (!body.bankId || !body.catalogNodeId || !String(body.prompt ?? "").trim() || !options.length || !options.includes(correctAnswer)) return NextResponse.json({ error: "Complete the question, options and correct answer." }, { status: 400 });
-  const { data, error } = await supabase.rpc("save_question_item", { p_question_id: null, p_bank_id: String(body.bankId), p_catalog_node_id: String(body.catalogNodeId), p_prompt: String(body.prompt), p_question_type: "mcq", p_options: options.map((label, index) => ({ id: String(index), label })), p_correct_answer: { value: correctAnswer }, p_marks: Number(body.marks ?? 1), p_negative_marks: Number(body.negativeMarks ?? 0), p_difficulty: String(body.difficulty ?? "medium"), p_explanation: String(body.explanation ?? ""), p_source_type: "teacher_created", p_source_reference: null, p_source_url: null });
+  const { data: bank, error: bankError } = await supabase.from("question_banks").select("negative_marks").eq("id", String(body.bankId)).single();
+  if (bankError || !bank) return NextResponse.json({ error: "Question bank not found or not accessible." }, { status: 404 });
+  const { data, error } = await supabase.rpc("save_question_item", { p_question_id: null, p_bank_id: String(body.bankId), p_catalog_node_id: String(body.catalogNodeId), p_prompt: String(body.prompt), p_question_type: "mcq", p_options: options.map((label, index) => ({ id: String(index), label })), p_correct_answer: { value: correctAnswer }, p_marks: Number(body.marks ?? 1), p_negative_marks: Number(body.negativeMarks ?? bank.negative_marks), p_difficulty: String(body.difficulty ?? "medium"), p_explanation: String(body.explanation ?? ""), p_source_type: "teacher_created", p_source_reference: null, p_source_url: null });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ questionId: data }, { status: 201 });
  }
