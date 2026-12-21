@@ -10,9 +10,9 @@ export function QuestionBankWorkspace() {
  const [nodeId,setNodeId]=useState(""); const [bankId,setBankId]=useState(""); const [answers,setAnswers]=useState<Record<string,string>>({});
  const [attempt,setAttempt]=useState<AttemptResult|null>(null); const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
  const [title,setTitle]=useState(""); const [slug,setSlug]=useState(""); const [description,setDescription]=useState("");
- const [prompt,setPrompt]=useState(""); const [optionsText,setOptionsText]=useState("Option A\\nOption B\\nOption C\\nOption D"); const [correct,setCorrect]=useState("Option A"); const [explanation,setExplanation]=useState("");
+ const [prompt,setPrompt]=useState(""); const [optionsText,setOptionsText]=useState("Option A\nOption B\nOption C\nOption D"); const [correct,setCorrect]=useState("Option A"); const [explanation,setExplanation]=useState("");
  const filteredBanks=useMemo(()=>banks.filter((bank)=>bank.catalog_node_id===nodeId),[banks,nodeId]);
- const options=useMemo(()=>optionsText.split("\\n").map((value)=>value.trim()).filter(Boolean),[optionsText]);
+ const options=useMemo(()=>optionsText.split("\n").map((value)=>value.trim()).filter(Boolean),[optionsText]);
  const load = useCallback(async (selectedBank?:string) => { setLoading(true); try { const response=await fetch("/api/question-banks"+(selectedBank?"?bankId="+encodeURIComponent(selectedBank):"")); const data=await response.json(); if(!response.ok) throw new Error(data.error??"Could not load catalogue."); setNodes(data.catalogue??[]); setBanks(data.banks??[]); setQuestions(data.questions??[]); if(!nodeId && data.catalogue?.length) setNodeId(data.catalogue[0].id); } catch(error) { setMessage(error instanceof Error?error.message:"Could not load catalogue."); } finally { setLoading(false); } }, [nodeId]);
  useEffect(()=>{void load();},[load]);
  async function post(payload:Record<string,unknown>) { const response=await fetch("/api/question-banks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}); const data=await response.json(); if(!response.ok) throw new Error(data.error??"Request failed."); return data; }
