@@ -8,9 +8,7 @@ type Submission = { id: string; provider_name: string; title: string; status: st
 type AdEvent = { event_type: string };
 type AdInquiry = { id: string; organization: string; contact_name: string; email: string; placement: string; budget_range: string; status: string };
 const placements = [
-  { value: "practice_top", label: "Practice page · top" },
-  { value: "course_inline", label: "Inside course pages" },
-  { value: "results_bottom", label: "After practice results" }
+  { value: "practice_top", label: "Practice page · top" }
 ];
 
 export function PartnerRevenueWorkspace() {
