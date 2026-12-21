@@ -1,3 +1,4 @@
+drop function if exists public.review_partner_question_submission(uuid,text,text);
 create or replace function public.review_partner_question_submission(p_submission_id uuid,p_decision text,p_note text default null)
 returns uuid language plpgsql security definer set search_path=''
 as $function$
