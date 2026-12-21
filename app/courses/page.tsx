@@ -7,7 +7,7 @@ import { YouTubeCourseDiscovery } from "../components/youtube-course-discovery";
 
 export const metadata = { title: "Courses | R-Alpha Education", description: "Explore academic classes and other reviewed learning programmes." };
 
-type Props = { searchParams: Promise<{ q?: string; subject?: string; access?: string; category?: string }> };
+type Props = { searchParams: Promise<{ q?: string; subject?: string; access?: string; category?: string; kind?: string }> };
 type CourseRow = {
   id: string; title: string; description: string; subject: string; level: string;
   delivery_mode: string; access_type: string; price_inr: number; enrollment_url: string;
@@ -36,6 +36,7 @@ export default async function CoursesPage({ searchParams }: Props) {
   const subject = (params.subject ?? "").trim().slice(0, 60).replace(/[%_]/g, "");
   const access = params.access === "free" || params.access === "paid" ? params.access : null;
   const category = params.category === "academic" || params.category === "other" ? params.category : "all";
+  const kind = params.kind === "classes" || params.kind === "courses" ? params.kind : "all";
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims ? String(claims.claims.sub) : null;
@@ -49,7 +50,8 @@ export default async function CoursesPage({ searchParams }: Props) {
   const courses = (data ?? []) as unknown as CourseRow[];
   const academic = courses.filter(isAcademicClass);
   const other = courses.filter((course) => !isAcademicClass(course));
-  const visible = category === "academic" ? academic : category === "other" ? other : courses;
+  const scopedCourses = kind === "classes" ? academic : kind === "courses" ? other : courses;
+  const visible = category === "academic" ? scopedCourses.filter(isAcademicClass) : category === "other" ? scopedCourses.filter((course) => !isAcademicClass(course)) : scopedCourses;
 
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">LEARNING / COURSE DIRECTORY</span><h1>Make room<br /><em>to grow.</em></h1><p className="page-lead">Choose school and college classes or explore practical skills, technology and other learning programmes.</p></section>
@@ -62,11 +64,12 @@ export default async function CoursesPage({ searchParams }: Props) {
       </nav>
       <form className="opportunity-filters course-filters" method="get">
         <input type="hidden" name="category" value={category} />
-        <label>Course title<input name="q" maxLength={60} defaultValue={query} placeholder="Search courses" /></label>
+        <label>Search in<select name="kind" defaultValue={kind}><option value="all">Classes & courses</option><option value="classes">School & college classes</option><option value="courses">Other courses & skills</option></select></label>
+        <label>Class or course name<input name="q" maxLength={60} defaultValue={query} placeholder="e.g. Class 10, BCA, Physics, Python" /></label>
         <label>Subject<input name="subject" maxLength={60} defaultValue={subject} placeholder="e.g. Mathematics" /></label>
         <label>Access<select name="access" defaultValue={access ?? "all"}><option value="all">All courses</option><option value="free">Free</option><option value="paid">Paid</option></select></label>
         <button type="submit">Apply filters</button>
-        {(query || subject || access) && <Link href={category === "all" ? "/courses" : "/courses?category=" + category}>Clear</Link>}
+        {(query || subject || access || kind !== "all") && <Link href={category === "all" ? "/courses" : "/courses?category=" + category}>Clear</Link>}
       </form>
       {(query || subject) && <YouTubeCourseDiscovery initialQuery={[query, subject].filter(Boolean).join(" ")} />}
       {visible.length === 0 ? <div className="calendar-empty"><span className="eyebrow">{category === "academic" ? "ACADEMIC CLASSES" : category === "other" ? "OTHER LEARNING" : "COURSE DIRECTORY"}</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed in this category yet. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></div> :
