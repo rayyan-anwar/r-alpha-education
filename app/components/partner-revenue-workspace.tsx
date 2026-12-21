@@ -17,6 +17,7 @@ export function PartnerRevenueWorkspace() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [isEditor, setIsEditor] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [events, setEvents] = useState<AdEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -53,6 +54,7 @@ export function PartnerRevenueWorkspace() {
     setAds(revenueData.ads ?? []);
     setSubmissions(revenueData.submissions ?? []);
     setIsEditor(Boolean(revenueData.canReview));
+    setIsAdmin(Boolean(revenueData.canManageAds));
     setEvents(revenueData.events ?? []);
   };
 
@@ -170,7 +172,7 @@ export function PartnerRevenueWorkspace() {
 
     {isEditor && <section className="partner-review-panel"><div className="partner-section-heading"><span className="eyebrow">EDITORIAL CONTROL</span><h3>Partner question review queue</h3><p>Approval publishes the pack into the student question bank. Reject submissions that lack verifiable rights or reliable answer keys.</p></div>{submissions.filter((item)=>item.status==="pending" || item.status==="in_review").map((item)=><article className="partner-review-row" key={item.id}><div><strong>{item.title}</strong><span>{item.provider_name} · {item.status}</span></div><div><button type="button" className="button button-quiet" disabled={busy} onClick={()=>void reviewSubmission(item.id,"rejected")}>Reject</button><button type="button" className="button button-dark" disabled={busy} onClick={()=>void reviewSubmission(item.id,"approved")}>Approve & publish</button></div></article>)}</section>}
 
-    {isEditor && <section className="partner-admin-ads"><div className="partner-section-heading"><span className="eyebrow">ADMIN · AD INVENTORY</span><h3>Set up a sponsored campaign</h3><p>Campaigns created by an admin are marked approved and become visible in the selected placement.</p><div className="partner-ad-metrics"><span>Impressions <strong>{metrics.impressions}</strong></span><span>Clicks <strong>{metrics.clicks}</strong></span></div></div>
+    {isAdmin && <section className="partner-admin-ads"><div className="partner-section-heading"><span className="eyebrow">ADMIN · AD INVENTORY</span><h3>Set up a sponsored campaign</h3><p>Campaigns created by an admin are marked approved and become visible in the selected placement.</p><div className="partner-ad-metrics"><span>Impressions <strong>{metrics.impressions}</strong></span><span>Clicks <strong>{metrics.clicks}</strong></span></div></div>
       <div className="partner-admin-fields"><label>Sponsor<input value={campaignSponsor} onChange={(event)=>setCampaignSponsor(event.target.value)} /></label><label>Headline<input value={campaignHeadline} onChange={(event)=>setCampaignHeadline(event.target.value)} /></label><label>Destination URL<input type="url" value={campaignUrl} onChange={(event)=>setCampaignUrl(event.target.value)} placeholder="https://"/></label><label>Image URL (optional)<input type="url" value={campaignImage} onChange={(event)=>setCampaignImage(event.target.value)} placeholder="https://"/></label><label>Placement<select value={campaignPlacement} onChange={(event)=>setCampaignPlacement(event.target.value)}>{placements.map((item)=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label>Short description<input value={campaignBody} onChange={(event)=>setCampaignBody(event.target.value)} maxLength={360}/></label></div><button type="button" className="button button-dark" disabled={busy || !campaignSponsor.trim() || !campaignHeadline.trim() || !campaignUrl.startsWith("https://")} onClick={()=>void createCampaign()}>Create campaign</button>
     </section>}
 
