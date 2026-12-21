@@ -15,14 +15,14 @@ const sources = [
 
 export default function Home() {
   return <><SiteHeader /><main id="main-content">
-    <section className="home-hero page-wrap">
+    <section className="home-hero page-wrap overview-motion">
       <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward</div>
       <div className="hero-grid"><div>
         <h1>Make your next<br /><em>move count.</em></h1>
         <p className="hero-intro">A practical place to learn, prepare for exams and find education and career opportunities. Built around students, not subscriptions.</p>
         <div className="hero-actions"><a className="button button-dark" href="/learn">Start exploring <span>↗</span></a><a className="underlined-link" href="/opportunities">Browse opportunities</a></div>
       </div><aside className="hero-aside"><span className="aside-label">OUR PROMISE</span><p>Useful information should be easy to find. The original source should always be one click away.</p><div className="aside-bottom"><span>01</span><span>LEARN WITH PURPOSE</span></div></aside></div>
-      <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div>
+      <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div><div className="overview-motion-note" aria-hidden="true"><span>LEARN</span><i /><span>PRACTISE</span><i /><span>PROGRESS</span></div>
     </section>
     <section className="pathway-section page-wrap"><div className="section-intro"><div><span className="eyebrow">THE STUDENT JOURNEY</span><h2>One step at a time.<br /><em>All the way forward.</em></h2></div><p>From choosing what to study to finding where it can take you, bring the important steps together.</p></div>
       <div className="pathway-list">{pathways.map((item) => <a className="pathway-row" href={item.href} key={item.n}><span className="pathway-number">{item.n}</span><span className="pathway-title">{item.title}</span><span className="pathway-description">{item.desc}</span><span className="pathway-arrow" aria-label={item.action}>↗</span></a>)}</div>

@@ -66,6 +66,9 @@ export default async function ScholarshipsPage({ searchParams }: Props) {
       <div className="opportunity-directory">
         <a href="https://scholarships.gov.in/" target="_blank" rel="noreferrer"><span className="directory-number">01</span><span><strong>National Scholarship Portal</strong><small>Central and participating scholarship schemes</small></span><b>↗</b></a>
         <a href="https://www.education.gov.in/" target="_blank" rel="noreferrer"><span className="directory-number">02</span><span><strong>Ministry of Education</strong><small>Education policy, institutions and official announcements</small></span><b>↗</b></a>
+        <a href="https://scholarship.up.gov.in/" target="_blank" rel="noreferrer"><span className="directory-number">03</span><span><strong>Uttar Pradesh Scholarship & Fee Reimbursement</strong><small>UP state scholarship portal</small></span><b>↗</b></a>
+        <a href="https://www.aicte-india.org/" target="_blank" rel="noreferrer"><span className="directory-number">04</span><span><strong>AICTE</strong><small>Technical education and official student schemes</small></span><b>↗</b></a>
+        <a href="https://www.ugc.gov.in/" target="_blank" rel="noreferrer"><span className="directory-number">05</span><span><strong>University Grants Commission</strong><small>Higher education fellowships and notices</small></span><b>↗</b></a>
       </div>
       <div className="status-note"><strong>Our publishing standard</strong><p>Each published scheme must include an official notice, eligibility details, application deadline or explicit statement that no deadline is stated, current status and a verification timestamp. This page does not provide a personalised eligibility assessment.</p></div>
     </section>
