@@ -56,10 +56,6 @@ const noticeOnlyItems = [
   { exam: "Railway Recruitment Board examinations", window: "No common 2027 date confirmed", status: "Notice-only until an RRB notification gives dates", url: "https://www.rrbcdg.gov.in/", authority: "RRB" },
   { exam: "UPPSC / UPSSSC recruitment", window: "Check current notices", status: "Individual recruitment calendars and notices govern dates", url: "https://uppsc.up.nic.in/", authority: "UP State" },
 ];
-function displayDate(value: string) {
-  return new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-}
-
 export default async function CalendarPage() {
   const supabase = await createClient();
   const { data: events } = await supabase.from("exam_events")
