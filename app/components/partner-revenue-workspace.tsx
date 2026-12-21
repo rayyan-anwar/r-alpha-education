@@ -61,6 +61,7 @@ function questionsFromCsv(input: string): PartnerQuestion[] {
 
 type AdEvent = { event_type: string };
 type AdInquiry = { id: string; organization: string; contact_name: string; email: string; placement: string; budget_range: string; status: string };
+type PartnerApiKey = { id: string; provider_name: string; provider_website: string; contact_email: string; active: boolean; created_at: string; last_used_at: string | null };
 const placements = [
   { value: "practice_top", label: "Practice page · top" }
 ];
@@ -98,6 +99,11 @@ export function PartnerRevenueWorkspace() {
   const [campaignImage, setCampaignImage] = useState("");
   const [campaignUrl, setCampaignUrl] = useState("");
   const [campaignPlacement, setCampaignPlacement] = useState("practice_top");
+  const [partnerKeys, setPartnerKeys] = useState<PartnerApiKey[]>([]);
+  const [keyProviderName, setKeyProviderName] = useState("");
+  const [keyProviderWebsite, setKeyProviderWebsite] = useState("");
+  const [keyContactEmail, setKeyContactEmail] = useState("");
+  const [newPartnerKey, setNewPartnerKey] = useState("");
 
   const load = useCallback(async () => {
     const [catalogueResponse, revenueResponse] = await Promise.all([fetch("/api/question-banks"), fetch("/api/partner-revenue")]);
@@ -111,6 +117,11 @@ export function PartnerRevenueWorkspace() {
     setIsAdmin(Boolean(revenueData.canManageAds));
     setEvents(revenueData.events ?? []);
     setAdInquiries(revenueData.adInquiries ?? []);
+    if (revenueData.canManageAds) {
+      const keyResponse = await fetch("/api/partner-api-keys");
+      const keyData = await keyResponse.json();
+      if (keyResponse.ok) setPartnerKeys(keyData.keys ?? []);
+    }
   }, []);
 
   useEffect(() => {
@@ -194,6 +205,34 @@ export function PartnerRevenueWorkspace() {
     finally { setBusy(false); }
   }
 
+  async function createPartnerKey() {
+    setBusy(true); setMessage(""); setNewPartnerKey("");
+    try {
+      const response = await fetch("/api/partner-api-keys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ providerName: keyProviderName, providerWebsite: keyProviderWebsite, contactEmail: keyContactEmail }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not create API key.");
+      setNewPartnerKey(data.apiKey);
+      setKeyProviderName(""); setKeyProviderWebsite(""); setKeyContactEmail("");
+      setMessage("Partner API key created. Copy it now; it will not be shown again.");
+      const refreshed = await fetch("/api/partner-api-keys");
+      const refreshedData = await refreshed.json();
+      if (refreshed.ok) setPartnerKeys(refreshedData.keys ?? []);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not create partner API key."); }
+    finally { setBusy(false); }
+  }
+
+  async function revokePartnerKey(id: string) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/partner-api-keys", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not revoke key.");
+      setPartnerKeys((current) => current.map((key) => key.id === id ? { ...key, active: false } : key));
+      setMessage("Partner API key revoked.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not revoke partner API key."); }
+    finally { setBusy(false); }
+  }
+
   async function createCampaign() {
     setBusy(true); setMessage("");
     try {
@@ -228,7 +267,7 @@ export function PartnerRevenueWorkspace() {
         <label>Upload question pack (.json or .csv)<input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event)=>{const file=event.target.files?.[0];if(file)void importQuestionFile(file);}} /></label>
         <label>Question pack JSON<textarea rows={10} value={questionJson} onChange={(event)=>setQuestionJson(event.target.value)} spellCheck={false}/></label>
         <button className="button button-dark" type="button" disabled={busy || !providerName.trim() || !providerWebsite.trim() || !contactEmail.trim() || !packTitle.trim() || !catalogNodeId || !sourceUrl.trim() || !licenceConfirmed} onClick={()=>void submitQuestionPack()}>Submit question pack</button>
-        <p className="partner-small-note">Accepted format: JSON or CSV, 1–200 MCQs. CSV columns: prompt, options (pipe-separated) or option_a–option_h, correct_answer, explanation, marks, negative_marks and difficulty. PDF import and partner API keys remain future integrations.</p>
+        <p className="partner-small-note">Accepted format: JSON or CSV, 1–200 MCQs. CSV columns: prompt, options (pipe-separated) or option_a–option_h, correct_answer, explanation, marks, negative_marks and difficulty. PDF import remains a future integration. External partners can use the API key integration in the administrator panel.</p>
       </section>
 
       <section className="partner-form-card"><span className="eyebrow">FOR ADVERTISERS</span><h3>Reach active learners</h3><p>Request a sponsored placement for a course, book, test series or education service. All campaigns are reviewed before they go live.</p>
@@ -248,6 +287,19 @@ export function PartnerRevenueWorkspace() {
 
     {isAdmin && <section className="partner-admin-ads"><div className="partner-section-heading"><span className="eyebrow">ADMIN · AD INVENTORY</span><h3>Set up a sponsored campaign</h3><p>Campaigns created by an admin are marked approved and become visible in the selected placement.</p><div className="partner-ad-metrics"><span>Impressions <strong>{metrics.impressions}</strong></span><span>Clicks <strong>{metrics.clicks}</strong></span></div></div>
       <div className="partner-admin-fields"><label>Sponsor<input value={campaignSponsor} onChange={(event)=>setCampaignSponsor(event.target.value)} /></label><label>Headline<input value={campaignHeadline} onChange={(event)=>setCampaignHeadline(event.target.value)} /></label><label>Destination URL<input type="url" value={campaignUrl} onChange={(event)=>setCampaignUrl(event.target.value)} placeholder="https://"/></label><label>Image URL (optional)<input type="url" value={campaignImage} onChange={(event)=>setCampaignImage(event.target.value)} placeholder="https://"/></label><label>Placement<select value={campaignPlacement} onChange={(event)=>setCampaignPlacement(event.target.value)}>{placements.map((item)=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label>Short description<input value={campaignBody} onChange={(event)=>setCampaignBody(event.target.value)} maxLength={360}/></label></div><button type="button" className="button button-dark" disabled={busy || !campaignSponsor.trim() || !campaignHeadline.trim() || !campaignUrl.startsWith("https://")} onClick={()=>void createCampaign()}>Create campaign</button>
+    </section>}
+
+    {isAdmin && <section className="partner-admin-ads">
+      <div className="partner-section-heading"><span className="eyebrow">ADMIN · PARTNER API ACCESS</span><h3>External website API keys</h3><p>Create a dedicated key for each education partner. The raw key is displayed once; store it on the partner's server, never in browser code.</p></div>
+      <div className="partner-admin-fields">
+        <label>Provider name<input value={keyProviderName} onChange={(event)=>setKeyProviderName(event.target.value)} placeholder="Education website name"/></label>
+        <label>Provider website<input type="url" value={keyProviderWebsite} onChange={(event)=>setKeyProviderWebsite(event.target.value)} placeholder="https://example.com"/></label>
+        <label>Partner contact email<input type="email" value={keyContactEmail} onChange={(event)=>setKeyContactEmail(event.target.value)} placeholder="content@example.com"/></label>
+      </div>
+      <button type="button" className="button button-dark" disabled={busy || !keyProviderName.trim() || !keyProviderWebsite.startsWith("https://") || !keyContactEmail.includes("@")} onClick={()=>void createPartnerKey()}>Generate partner API key</button>
+      {newPartnerKey && <div className="partner-status"><strong>Copy this key now. It will not be displayed again.</strong><code>{newPartnerKey}</code><button type="button" className="button button-quiet" onClick={()=>{void navigator.clipboard.writeText(newPartnerKey);setMessage("API key copied.");}}>Copy key</button></div>}
+      {partnerKeys.length ? partnerKeys.map((key)=><article className="partner-review-row" key={key.id}><div><strong>{key.provider_name} · {key.active ? "Active" : "Revoked"}</strong><span>{key.provider_website} · {key.contact_email} · Last used: {key.last_used_at ? new Date(key.last_used_at).toLocaleString() : "Never"}</span></div>{key.active && <button type="button" className="button button-quiet" disabled={busy} onClick={()=>void revokePartnerKey(key.id)}>Revoke key</button>}</article>) : <p className="partner-small-note">No partner API keys created yet.</p>}
+      <p className="partner-small-note">Endpoint: POST /api/partners/questions · 1–200 MCQs per pack · maximum 20 submissions per hour per provider. Every pack enters editorial review.</p>
     </section>}
 
     {isAdmin && <section className="partner-review-panel"><div className="partner-section-heading"><span className="eyebrow">ADMIN · ADVERTISER LEADS</span><h3>Advertising enquiries</h3><p>New business requests for sponsored placements.</p></div>{adInquiries.length ? adInquiries.map((inquiry)=><article className="partner-review-row" key={inquiry.id}><div><strong>{inquiry.organization}</strong><span>{inquiry.contact_name} · {inquiry.email} · {inquiry.placement} · {inquiry.budget_range}</span></div><span>{inquiry.status}</span></article>) : <p className="partner-small-note">No advertiser enquiries yet.</p>}</section>}
