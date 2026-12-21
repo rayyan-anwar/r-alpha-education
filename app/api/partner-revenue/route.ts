@@ -19,8 +19,8 @@ export async function GET() {
   const canReview = Boolean(reviewPermission.data);
   const canManageAds = Boolean(adminPermission.data);
   const submissions = userId ? await supabase.from("partner_question_submissions").select("id,provider_name,title,status,reviewer_note,created_at").order("created_at", { ascending: false }).limit(50) : { data: [], error: null };
-  const eventRows = canManageAds ? await supabase.from("ad_events").select("event_type").limit(5000) : { data: [], error: null };
-  return NextResponse.json({ ads: practiceAds.data ?? [], submissions: submissions.data ?? [], canReview, canManageAds, events: eventRows.data ?? [] });
+  const [eventRows, adInquiries] = canManageAds ? await Promise.all([supabase.from("ad_events").select("event_type").limit(5000), supabase.from("ad_inquiries").select("id,organization,contact_name,email,placement,budget_range,status,created_at").order("created_at", { ascending: false }).limit(50)]) : [{ data: [], error: null }, { data: [], error: null }];
+  return NextResponse.json({ ads: practiceAds.data ?? [], submissions: submissions.data ?? [], canReview, canManageAds, events: eventRows.data ?? [], adInquiries: adInquiries.data ?? [] });
 }
 
 export async function POST(request: NextRequest) {
