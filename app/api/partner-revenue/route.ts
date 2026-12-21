@@ -10,14 +10,14 @@ export async function GET() {
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub ? String(claims.claims.sub) : null;
   const now = new Date().toISOString();
-  const [practiceAds, reviewPermission, adminPermission] = await Promise.all([
+  const [practiceAds, roleRows] = await Promise.all([
     supabase.from("ad_campaigns").select("id,sponsor_name,headline,body,image_url,click_url,placement").eq("status", "approved").eq("placement", "practice_top").lte("starts_at", now).or("ends_at.is.null,ends_at.gt." + now).limit(3),
-    userId ? supabase.rpc("can_review_partner_submissions") : Promise.resolve({ data: false, error: null }),
-    userId ? supabase.rpc("can_manage_ad_campaigns") : Promise.resolve({ data: false, error: null })
+    userId ? supabase.from("user_roles").select("role").eq("user_id", userId) : Promise.resolve({ data: [], error: null })
   ]);
   if (practiceAds.error) return NextResponse.json({ error: "Sponsored placements are temporarily unavailable." }, { status: 503 });
-  const canReview = Boolean(reviewPermission.data);
-  const canManageAds = Boolean(adminPermission.data);
+  const roles = new Set((roleRows.data ?? []).map((row) => String(row.role)));
+  const canReview = roles.has("admin") || roles.has("editor");
+  const canManageAds = roles.has("admin");
   const submissions = userId ? await supabase.from("partner_question_submissions").select("id,provider_name,title,status,reviewer_note,created_at").order("created_at", { ascending: false }).limit(50) : { data: [], error: null };
   const [eventRows, adInquiries] = canManageAds ? await Promise.all([supabase.from("ad_events").select("event_type").limit(5000), supabase.from("ad_inquiries").select("id,organization,contact_name,email,placement,budget_range,status,created_at").order("created_at", { ascending: false }).limit(50)]) : [{ data: [], error: null }, { data: [], error: null }];
   return NextResponse.json({ ads: practiceAds.data ?? [], submissions: submissions.data ?? [], canReview, canManageAds, events: eventRows.data ?? [], adInquiries: adInquiries.data ?? [] });
