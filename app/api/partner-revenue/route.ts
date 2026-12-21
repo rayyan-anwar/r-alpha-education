@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     const email = String(body.email ?? "").trim();
     const placement = String(body.placement ?? "");
     const budgetRange = String(body.budgetRange ?? "discuss");
-    if (organization.length < 2 || contactName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !["practice_top", "course_inline", "results_bottom"].includes(placement) || !["under_5000", "5000_25000", "25000_100000", "above_100000", "discuss"].includes(budgetRange)) return NextResponse.json({ error: "Complete the advertiser details with a valid email and placement." }, { status: 400 });
+    if (organization.length < 2 || contactName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !["practice_top"].includes(placement) || !["under_5000", "5000_25000", "25000_100000", "above_100000", "discuss"].includes(budgetRange)) return NextResponse.json({ error: "Complete the advertiser details with a valid email and placement." }, { status: 400 });
     const { error } = await supabase.from("ad_inquiries").insert({ organization, contact_name: contactName, email, website: isHttps(body.website) ? body.website : null, placement, budget_range: budgetRange, message: String(body.message ?? "").slice(0, 1000) });
     if (error) return NextResponse.json({ error: "Could not submit the advertising enquiry." }, { status: 400 });
     return NextResponse.json({ submitted: true }, { status: 201 });
