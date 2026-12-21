@@ -18,6 +18,9 @@ const directories = [
   { name: "National Career Service", type: "Employment and career services", url: "https://www.ncs.gov.in/" },
   { name: "Employment News", type: "Official employment publication", url: "https://employmentnews.gov.in/" },
   { name: "Apprenticeship India", type: "Apprenticeship opportunities", url: "https://www.apprenticeshipindia.gov.in/" },
+  { name: "UP Public Service Commission", type: "Uttar Pradesh state recruitment", url: "https://uppsc.up.nic.in/" },
+  { name: "UPSSSC", type: "Uttar Pradesh subordinate services", url: "https://upsssc.gov.in/" },
+  { name: "National Testing Agency", type: "Entrance and eligibility examinations", url: "https://nta.ac.in/" },
 ];
 
 type Props = { searchParams: Promise<{ q?: string; place?: string; status?: string; qualification?: string; category?: string; age?: string; deadlineFrom?: string; deadlineTo?: string }> };
