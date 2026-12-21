@@ -290,7 +290,7 @@ export function PartnerRevenueWorkspace() {
     </section>}
 
     {isAdmin && <section className="partner-admin-ads">
-      <div className="partner-section-heading"><span className="eyebrow">ADMIN · PARTNER API ACCESS</span><h3>External website API keys</h3><p>Create a dedicated key for each education partner. The raw key is displayed once; store it on the partner's server, never in browser code.</p></div>
+      <div className="partner-section-heading"><span className="eyebrow">ADMIN · PARTNER API ACCESS</span><h3>External website API keys</h3><p>Create a dedicated key for each education partner. The raw key is displayed once; store it on the partner&apos;s server, never in browser code.</p></div>
       <div className="partner-admin-fields">
         <label>Provider name<input value={keyProviderName} onChange={(event)=>setKeyProviderName(event.target.value)} placeholder="Education website name"/></label>
         <label>Provider website<input type="url" value={keyProviderWebsite} onChange={(event)=>setKeyProviderWebsite(event.target.value)} placeholder="https://example.com"/></label>
