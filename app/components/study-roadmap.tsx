@@ -56,14 +56,6 @@ export function StudyRoadmap() {
   const daysRemaining = examDate ? Math.max(0, Math.ceil((new Date(examDate + "T12:00:00").getTime() - new Date(startDate + "T12:00:00").getTime()) / 86400000)) : 0;
   const totalHours = daysRemaining * hoursPerDay * studyDays / 7;
   const planBars = Array.from({ length: 7 }, (_, index) => ({ label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index], hours: index < studyDays ? hoursPerDay : 0 }));
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [examDate, setExamDate] = useState("");
-  const [hoursPerDay, setHoursPerDay] = useState(3);
-  const [studyDays, setStudyDays] = useState(6);
-  const [planCreated, setPlanCreated] = useState(false);
-  const daysRemaining = examDate ? Math.max(0, Math.ceil((new Date(examDate + "T12:00:00").getTime() - new Date(startDate + "T12:00:00").getTime()) / 86400000)) : 0;
-  const totalHours = daysRemaining * hoursPerDay * studyDays / 7;
-  const planBars = Array.from({ length: 7 }, (_, index) => ({ label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index], hours: index < studyDays ? hoursPerDay : 0 }));
   const accountSync = accountDone !== null;
   const done = accountDone ?? localDone;
 
