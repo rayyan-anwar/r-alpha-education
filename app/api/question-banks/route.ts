@@ -3,10 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
  const supabase = await createClient();
+ const { data: claims } = await supabase.auth.getClaims();
+ const userId = claims?.claims?.sub ? String(claims.claims.sub) : null;
  const bankId = request.nextUrl.searchParams.get("bankId");
  const [catalogue, banks] = await Promise.all([
   supabase.from("education_catalog_nodes").select("id,parent_id,node_type,slug,title,sort_order").eq("is_active", true).order("sort_order").order("title").limit(1500),
-  supabase.from("question_banks").select("id,catalog_node_id,title,slug,description,question_mode,difficulty,duration_minutes,negative_marks").eq("status", "published").order("title").limit(500)
+  userId
+    ? supabase.from("question_banks").select("id,catalog_node_id,title,slug,description,question_mode,difficulty,duration_minutes,negative_marks,status").or("status.eq.published,created_by.eq." + userId).order("title").limit(500)
+    : supabase.from("question_banks").select("id,catalog_node_id,title,slug,description,question_mode,difficulty,duration_minutes,negative_marks,status").eq("status", "published").order("title").limit(500)
  ]);
  if (catalogue.error || banks.error) return NextResponse.json({ error: "Question catalogue is temporarily unavailable." }, { status: 503 });
  let questions: unknown[] = [];
