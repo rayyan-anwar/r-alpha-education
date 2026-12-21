@@ -17,7 +17,7 @@ const externalQuestionSources = [
  { name: "YESPYQ", group: "Independent resource", coverage: "UPSC, JEE, NEET, SSC, defence and boards", detail: "Third-party solved PYQ and quiz resource. Verify answers against official keys.", url: "https://yespyq.com/", official: false },
  { name: "ExamSiri", group: "Independent resource", coverage: "Boards, entrance and recruitment examinations", detail: "Free-to-view paper archive. Its terms prohibit bulk copying, scraping and republication.", url: "https://www.examsiri.com/", official: false },
 ];
-\nexport function QuestionBankWorkspace() {
+export function QuestionBankWorkspace() {
  const [nodes,setNodes]=useState<Node[]>([]); const [banks,setBanks]=useState<Bank[]>([]); const [questions,setQuestions]=useState<Question[]>([]);
  const [nodeType,setNodeType]=useState("exam"); const [nodeId,setNodeId]=useState(""); const [bankId,setBankId]=useState(""); const [answers,setAnswers]=useState<Record<string,string>>({});
  const [attempt,setAttempt]=useState<AttemptResult|null>(null); const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
