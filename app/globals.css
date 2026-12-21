@@ -441,3 +441,60 @@
 .partner-status{padding:12px 14px;margin:18px 0 0;background:var(--pale);font-size:10px;line-height:1.7;color:var(--ink)}
 @media(max-width:760px){.partner-revenue-workspace{padding:18px}.partner-workspace-grid{grid-template-columns:1fr}.partner-ad-grid{grid-template-columns:1fr 1fr}.partner-admin-fields{grid-template-columns:1fr 1fr}.partner-review-row{align-items:flex-start;flex-direction:column}.partner-review-row>div:last-child{width:100%}.partner-review-row .button{flex:1}}
 @media(max-width:480px){.partner-ad-grid{grid-template-columns:1fr}.partner-admin-fields{grid-template-columns:1fr}.partner-form-card{padding:15px}.partner-review-row .button{width:100%}}
+
+
+/* Site-wide motion system: subtle entrances, staggered content, and tactile hover feedback */
+@keyframes ra-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ra-soft-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.home-hero .hero-kicker { animation: ra-fade-up .65s cubic-bezier(.2,.7,.2,1) both; }
+.home-hero .hero-grid > div:first-child { animation: ra-fade-up .8s .08s cubic-bezier(.2,.7,.2,1) both; }
+.home-hero .hero-aside { animation: ra-fade-up .8s .2s cubic-bezier(.2,.7,.2,1) both; }
+.home-hero .hero-foot, .home-hero .overview-motion-note { animation: ra-soft-in .9s .35s ease both; }
+.pathway-row { animation: ra-fade-up .65s both; }
+.pathway-row:nth-child(2) { animation-delay: .08s; }
+.pathway-row:nth-child(3) { animation-delay: .16s; }
+.pathway-row:nth-child(4) { animation-delay: .24s; }
+.detail-grid article, .learning-tool-card, .question-source-card,
+.partner-ad-card, .youtube-video-card, .bank-question {
+  animation: ra-fade-up .65s both;
+}
+.detail-grid article:nth-child(2), .learning-tool-card:nth-child(2),
+.question-source-card:nth-child(2), .partner-ad-card:nth-child(2),
+.youtube-video-card:nth-child(2) { animation-delay: .08s; }
+.detail-grid article:nth-child(3), .learning-tool-card:nth-child(3),
+.question-source-card:nth-child(3), .partner-ad-card:nth-child(3),
+.youtube-video-card:nth-child(3) { animation-delay: .16s; }
+.question-source-card:nth-child(4), .partner-ad-card:nth-child(4) { animation-delay: .24s; }
+.pathway-row, .learning-tool-card, .question-source-card, .partner-ad-card,
+.youtube-video-card, .detail-grid article {
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+.learning-tool-card:hover, .question-source-card:hover, .partner-ad-card:hover,
+.youtube-video-card:hover, .detail-grid article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(32,59,48,.08);
+  border-color: #c2cdbb;
+}
+.pathway-row:hover { transform: translateX(5px); }
+.button, .header-action, .source-directory>a, .opportunity-directory>a {
+  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.button:hover, .header-action:hover { transform: translateY(-2px); }
+.source-directory>a:hover, .opportunity-directory>a:hover { padding-left: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .home-hero .hero-kicker, .home-hero .hero-grid > div:first-child,
+  .home-hero .hero-aside, .home-hero .hero-foot, .home-hero .overview-motion-note,
+  .pathway-row, .detail-grid article, .learning-tool-card, .question-source-card,
+  .partner-ad-card, .youtube-video-card, .bank-question {
+    animation: none !important;
+  }
+  .pathway-row, .learning-tool-card, .question-source-card, .partner-ad-card,
+  .youtube-video-card, .detail-grid article, .button, .header-action,
+  .source-directory>a, .opportunity-directory>a { transition: none !important; }
+}
