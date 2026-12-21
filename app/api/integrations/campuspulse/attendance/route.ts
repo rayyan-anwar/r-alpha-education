@@ -76,9 +76,15 @@ export async function POST(request: NextRequest) {
 
   let body: { events?: unknown };
   try {
-    body = await request.json();
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 900_000) {
+      return NextResponse.json({ error: "Request is too large. Maximum payload is 900 KB." }, { status: 413 });
+    }
+    const parsed: unknown = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid payload");
+    body = parsed as { events?: unknown };
   } catch {
-    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
   }
   if (!Array.isArray(body.events) || body.events.length < 1 || body.events.length > 100
       || !body.events.every(validRecord)) {
@@ -92,7 +98,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Duplicate attendance record IDs are not allowed in one batch." }, { status: 400 });
     }
     duplicateIds.add(event.record_id);
-    if (event.status === "present" && !event.checked_in_at) {
+    if ((event.status === "present" || event.status === "late") && !event.checked_in_at) {
       return NextResponse.json({ error: "Present or late records must include a check-in timestamp." }, { status: 400 });
     }
   }
