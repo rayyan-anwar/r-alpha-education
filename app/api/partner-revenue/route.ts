@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     const headline = String(body.headline ?? "").trim();
     const clickUrl = body.clickUrl;
     const placement = String(body.placement ?? "");
-    if (sponsorName.length < 2 || headline.length < 3 || !isHttps(clickUrl) || !["practice_top", "course_inline", "results_bottom"].includes(placement) || (body.imageUrl && !isHttps(body.imageUrl))) return NextResponse.json({ error: "Enter a sponsor, headline, HTTPS destination and valid placement." }, { status: 400 });
+    if (sponsorName.length < 2 || headline.length < 3 || !isHttps(clickUrl) || !["practice_top"].includes(placement) || (body.imageUrl && !isHttps(body.imageUrl))) return NextResponse.json({ error: "Enter a sponsor, headline, HTTPS destination and valid placement." }, { status: 400 });
     const { error } = await supabase.from("ad_campaigns").insert({ sponsor_name: sponsorName, headline, body: String(body.body ?? "").slice(0, 360), image_url: body.imageUrl || null, click_url: clickUrl, placement, status: "approved", starts_at: new Date().toISOString(), created_by: userId, approved_by: userId, approved_at: new Date().toISOString() });
     if (error) return NextResponse.json({ error: "Only an administrator can publish ad campaigns." }, { status: 403 });
     return NextResponse.json({ created: true }, { status: 201 });
