@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type CatalogNode = { id: string; node_type: string; title: string };
 type Ad = { id: string; sponsor_name: string; headline: string; body: string; image_url: string | null; click_url: string; placement: string };
@@ -45,7 +45,7 @@ export function PartnerRevenueWorkspace() {
   const [campaignUrl, setCampaignUrl] = useState("");
   const [campaignPlacement, setCampaignPlacement] = useState("practice_top");
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [catalogueResponse, revenueResponse] = await Promise.all([fetch("/api/question-banks"), fetch("/api/partner-revenue")]);
     const catalogueData = await catalogueResponse.json();
     const revenueData = await revenueResponse.json();
