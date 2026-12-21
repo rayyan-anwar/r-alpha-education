@@ -1,8 +1,6 @@
 import Link from "next/link";
 import {
   sendMagicLink,
-  signInWithFacebook,
-  signInWithGoogle,
   signInWithPassword,
   signUpWithEmail,
 } from "./actions";
@@ -63,16 +61,8 @@ export default async function LoginPage({ searchParams }: Props) {
             </div>
           )}
 
-          <div className="auth-form">
-            <form action={signInWithGoogle}>
-              <button className="button button-dark auth-provider" type="submit">Continue with Google <span>↗</span></button>
-            </form>
-            <form action={signInWithFacebook}>
-              <button className="button auth-provider auth-provider-light" type="submit">Continue with Facebook <span>↗</span></button>
-            </form>
-          </div>
-
-          <div className="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+          <p className="auth-footnote">Google and Facebook sign-in are temporarily unavailable while their Supabase providers are configured. Use email and password or a secure sign-in link.</p>
+          <div className="auth-divider"><span>CONTINUE WITH EMAIL</span></div>
 
           {isSignup ? (
             <form action={signUpWithEmail} className="auth-form">
