@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
  if (catalogue.error || banks.error) return NextResponse.json({ error: "Question catalogue is temporarily unavailable." }, { status: 503 });
  let questions: unknown[] = [];
  if (bankId) {
-  const result = await supabase.from("question_items").select("id,bank_id,catalog_node_id,prompt,question_type,options,marks,negative_marks,difficulty,explanation,source_type,source_reference,source_url").eq("bank_id", bankId).eq("status", "published").order("created_at").limit(200);
+  const result = await supabase.from("question_items").select("id,bank_id,catalog_node_id,prompt,question_type,options,marks,negative_marks,difficulty,source_type,source_reference,source_url").eq("bank_id", bankId).eq("status", "published").order("created_at").limit(200);
   if (result.error) return NextResponse.json({ error: "Could not load this question set." }, { status: 503 });
   questions = result.data ?? [];
  }
@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
  if (body.action === "create_bank") {
   const title = String(body.title ?? "").trim(); const slug = String(body.slug ?? "").trim().toLowerCase(); const catalogNodeId = String(body.catalogNodeId ?? "");
   if (!title || !/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(slug) || !catalogNodeId) return NextResponse.json({ error: "Enter a title, valid slug and category." }, { status: 400 });
-  const { data, error } = await supabase.from("question_banks").insert({ catalog_node_id: catalogNodeId, title, slug, description: String(body.description ?? ""), created_by: userId }).select("id,catalog_node_id,title,slug,description,question_mode,difficulty,duration_minutes,negative_marks,status").single();
+  const durationMinutes = body.durationMinutes == null || body.durationMinutes === "" ? null : Number(body.durationMinutes); const negativeMarks = Number(body.negativeMarks ?? 0); if ((durationMinutes !== null && (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 600)) || !Number.isFinite(negativeMarks) || negativeMarks < 0 || negativeMarks > 100) return NextResponse.json({ error: "Enter a valid time limit (1–600 minutes) and negative marks (0–100)." }, { status: 400 });
+  const { data, error } = await supabase.from("question_banks").insert({ catalog_node_id: catalogNodeId, title, slug, description: String(body.description ?? ""), duration_minutes: durationMinutes, negative_marks: negativeMarks, created_by: userId }).select("id,catalog_node_id,title,slug,description,question_mode,difficulty,duration_minutes,negative_marks,status").single();
   if (error || !data) return NextResponse.json({ error: error?.message ?? "Could not create bank." }, { status: 400 });
   return NextResponse.json({ bank: data }, { status: 201 });
  }
