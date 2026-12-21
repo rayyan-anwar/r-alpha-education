@@ -68,7 +68,7 @@ export function PartnerRevenueWorkspace() {
       })();
     }, 0);
     return () => { active = false; window.clearTimeout(timer); };
-  }, []);
+  }, [load]);
 
   useEffect(() => {
     if (!ads.length) return;
