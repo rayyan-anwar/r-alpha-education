@@ -57,7 +57,7 @@ export function PartnerRevenueWorkspace() {
     setIsAdmin(Boolean(revenueData.canManageAds));
     setEvents(revenueData.events ?? []);
     setAdInquiries(revenueData.adInquiries ?? []);
-  };
+  }, []);
 
   useEffect(() => {
     let active = true;
