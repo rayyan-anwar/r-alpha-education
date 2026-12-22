@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { askCourseDoubt, replyToCourseDoubt, scheduleLiveSession, updateCourseDoubtStatus } from "./actions";
+import { askCourseDoubt, replyToCourseDoubt, scheduleLiveSession, updateCourseDoubtStatus, updateLiveSessionStatus } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 const dateLabel = (value: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value));
@@ -61,7 +61,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
     {params.scheduled === "1" && <p className="auth-message" role="status">Live session scheduled.</p>}
     {params.doubt === "1" && <p className="auth-message" role="status">Your question has been posted to the course.</p>}
     {params.replied === "1" && <p className="auth-message" role="status">Reply posted.</p>}
-    {params.status === "1" && <p className="auth-message" role="status">Question status updated.</p>}
+    {params.status === "1" && <p className="auth-message" role="status">Question status updated.</p>}\n    {params["session-status"] === "1" && <p className="auth-message" role="status">Session status updated.</p>}
     {params.error && <p className="auth-error" role="alert">The action could not be completed. Check your course access, teacher approval and entered details.</p>}
 
     {isTeacher && <section className="admin-form">
@@ -93,7 +93,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
       <div className="section-intro compact"><div><span className="eyebrow">UPCOMING SESSIONS</span><h2>Next in your<br/><em>classroom.</em></h2></div><p>Session dates are displayed in India Standard Time. Meeting providers open in a new tab.</p></div>
       {upcoming.length === 0 ? <div className="calendar-empty"><h2>No live sessions scheduled.</h2><p>When a teacher schedules a class for an enrolled course, it appears here.</p></div> : upcoming.map((session) => <article className="admin-record" key={session.id}>
         <div><span className="eyebrow">{courseNames.get(session.course_id) ?? "Course"} · {session.status.toUpperCase()}</span><h3>{session.title}</h3><p>{dateLabel(session.starts_at)} – {dateLabel(session.ends_at)}</p>{session.description && <p>{session.description}</p>}</div>
-        <a className="button button-dark" href={session.meeting_url} target="_blank" rel="noopener noreferrer">Open meeting ↗</a>
+        <div className="admin-form-grid"><a className="button button-dark" href={session.meeting_url} target="_blank" rel="noopener noreferrer">Open meeting ↗</a>{isTeacher && <form action={updateLiveSessionStatus}><input type="hidden" name="sessionId" value={session.id}/><label>Session status<select name="status" defaultValue={session.status}><option value="scheduled">Scheduled</option><option value="live">Live now</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label><button className="button button-dark" type="submit">Update session</button></form>}</div>
       </article>)}
     </section>
 
