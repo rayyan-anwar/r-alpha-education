@@ -498,3 +498,15 @@
   .youtube-video-card, .detail-grid article, .button, .header-action,
   .source-directory>a, .opportunity-directory>a { transition: none !important; }
 }
+
+
+/* Teacher curriculum workspace */
+.teacher-curriculum{width:100%;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.teacher-curriculum>h3{font-family:var(--serif);font-size:24px;font-weight:500;margin:0 0 8px}
+.teacher-curriculum>.auth-lead{max-width:760px}
+.teacher-section{margin:18px 0;padding:18px;border:1px solid var(--line);background:var(--paper)}
+.teacher-section h4{font-size:16px;margin:6px 0}
+.teacher-section>div>p,.teacher-lesson{font-size:12px;line-height:1.7;color:var(--muted)}
+.teacher-lesson{padding:8px 10px;border-left:2px solid var(--accent);background:var(--surface)}
+.teacher-section .admin-form-grid{margin-top:14px}
+@media(max-width:640px){.teacher-section{padding:13px}.teacher-curriculum .admin-form-grid{grid-template-columns:1fr}}
