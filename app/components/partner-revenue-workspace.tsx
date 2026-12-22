@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 
 type CatalogNode = { id: string; node_type: string; title: string };
 type Ad = { id: string; sponsor_name: string; headline: string; body: string; image_url: string | null; click_url: string; placement: string };
@@ -249,7 +250,7 @@ export function PartnerRevenueWorkspace() {
     <section className="partner-live-ads" aria-label="Sponsored placements">
       <div className="partner-section-heading"><span className="eyebrow">SUPPORTED BY EDUCATION PARTNERS</span><h3>Sponsored learning partners</h3><p>Every paid placement is labelled. No advertisements appear inside an active timed test.</p></div>
       {ads.length ? <div className="partner-ad-grid">{ads.map((ad) => <article className="partner-ad-card" key={ad.id}>
-        {ad.image_url && <img src={ad.image_url} alt="" loading="lazy"/>}
+        {ad.image_url && <Image src={ad.image_url} alt="" width={640} height={360} unoptimized/>}
         <div><span className="partner-ad-label">ADVERTISEMENT · {ad.sponsor_name}</span><h4>{ad.headline}</h4><p>{ad.body}</p><a href={ad.click_url} target="_blank" rel="sponsored noopener noreferrer" onClick={() => { const sessionKey = window.sessionStorage.getItem("ra-ad-session") ?? "session-" + Math.random().toString(36).slice(2); void post({ action: "record_ad_event", campaignId: ad.id, eventType: "click", placement: ad.placement, sessionKey }); }}>Visit partner ↗</a></div>
       </article>)}</div> : <p className="partner-empty">No sponsored campaigns are active in this placement yet.</p>}
     </section>
