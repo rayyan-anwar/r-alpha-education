@@ -92,7 +92,7 @@ export default async function CalendarPage() {
       </section>}
       <div className="section-intro compact calendar-source-intro"><div><span className="eyebrow">OFFICIAL AUTHORITIES</span><h2>Check the<br /><em>latest notice.</em></h2></div><p>Only dates supported by the UPSC Annual Calendar or an individual NTA public notice are shown above. Other authorities remain notice-only until an official schedule is verified. Secondary sites are discovery-only, never final proof.</p></div>
       <div className="opportunity-directory">{sources.map((item, index) => <a href={item.url} target="_blank" rel="noreferrer" key={item.name}><span className="directory-number">0{index + 1}</span><span><strong>{item.name}</strong><small>Official authority website / secondary discovery where labelled</small></span><b>↗</b></a>)}</div>
-      <p className="roadmap-footnote">UPSC&apos;s annual programme and NTA's tentative dates may be revised. This page is a discovery aid, not an application confirmation. Check each linked notice and subsequent corrigenda.</p>
+      <p className="roadmap-footnote">UPSC&apos;s annual programme and NTA&apos;s tentative dates may be revised. This page is a discovery aid, not an application confirmation. Check each linked notice and subsequent corrigenda.</p>
     </section>
   </main><SiteFooter /></>;
 }
