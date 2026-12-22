@@ -61,7 +61,8 @@ export default async function ClassroomPage({ searchParams }: Props) {
     {params.scheduled === "1" && <p className="auth-message" role="status">Live session scheduled.</p>}
     {params.doubt === "1" && <p className="auth-message" role="status">Your question has been posted to the course.</p>}
     {params.replied === "1" && <p className="auth-message" role="status">Reply posted.</p>}
-    {params.status === "1" && <p className="auth-message" role="status">Question status updated.</p>}\n    {params["session-status"] === "1" && <p className="auth-message" role="status">Session status updated.</p>}
+    {params.status === "1" && <p className="auth-message" role="status">Question status updated.</p>}
+    {params["session-status"] === "1" && <p className="auth-message" role="status">Session status updated.</p>}
     {params.error && <p className="auth-error" role="alert">The action could not be completed. Check your course access, teacher approval and entered details.</p>}
 
     {isTeacher && <section className="admin-form">
