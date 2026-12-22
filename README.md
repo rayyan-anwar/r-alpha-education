@@ -34,7 +34,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Course assignments support due dates, student submissions, teacher grading and feedback. Database policies enforce course ownership, active enrolment and approved-teacher status.
 - Live classroom scheduling supports course-owned sessions with HTTPS meeting links, IST/UTC scheduling, student visibility and approved-teacher controls.
 - Course doubt threads support student questions, teacher replies and status tracking with course-scoped row-level security.
-- Learning search provides YouTube video discovery and SlideShare deck search links. SlideShare's public API is retired, so the platform uses supported website search and user-supplied embeds rather than an unsupported API.
+- Learning search provides YouTube video discovery and SlideShare deck search links. SlideShare search is provided as an outbound website search rather than a server-side API integration.
 - YouTube topic discovery supports searchable video previews when a valid server-side API key is configured.
 
 ### Editorial experience
