@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 import { submitTeacherCourse } from "./actions";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createTeacherLesson, createTeacherSection } from "./content-actions";
 
-type Props = { searchParams: Promise<{ submitted?: string; error?: string }> };
+type Props = { searchParams: Promise<{ submitted?: string; content-saved?: string; error?: string }> };
 
 export const metadata = { title: "Teacher workspace | R-Alpha Education", description: "Submit and track reviewed course listings as an approved teacher." };
 
@@ -24,10 +26,20 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
       .eq("instructor_id", userId).order("created_at", { ascending: false }).limit(50),
   ]);
   if (!profile) redirect("/teach/apply");
+  const db = supabase as unknown as SupabaseClient;
+  const courseIds = (courses ?? []).map((course) => course.id);
+  const { data: sections } = courseIds.length
+    ? await db.from("course_sections").select("id,course_id,title,description,position").in("course_id", courseIds).order("position")
+    : { data: [] };
+  const sectionIds = (sections ?? []).map((section: { id: string }) => section.id);
+  const { data: lessons } = sectionIds.length
+    ? await db.from("course_lessons").select("id,section_id,title,lesson_type,body_markdown,content_url,duration_minutes,position,published").in("section_id", sectionIds).order("position")
+    : { data: [] };
 
   return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
     <section className="page-hero"><span className="eyebrow">APPROVED EDUCATOR</span><h1>Your teaching<br /><em>workspace.</em></h1><p className="page-lead">Welcome, {profile.display_name}. Submit a course for editorial review and track its publication status here.</p></section>
     {params.submitted === "1" && <p className="auth-message" role="status">Course draft submitted. An editor will review it before it appears publicly.</p>}
+    {params["content-saved"] === "1" && <p className="auth-message" role="status">Curriculum draft saved. An editor must review and publish lessons before students can access them.</p>}
     {params.error && <p className="auth-error" role="alert">The course draft could not be saved. Check the details and try again.</p>}
     <section className="admin-form">
       <h2>Submit a course for review</h2>
@@ -46,9 +58,41 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
     </section>
     <section className="admin-calendar-section">
       <div className="section-intro compact"><div><span className="eyebrow">YOUR SUBMISSIONS</span><h2>Course <em>status.</em></h2></div><p>Only approved editorial listings appear in the public course directory.</p></div>
-      {(courses ?? []).length === 0 ? <div className="admin-empty">You have not submitted a course yet.</div> : (courses ?? []).map((course) => <article className="admin-record" key={course.id}>
-        <div><span className="eyebrow">{course.status.replace("_"," ")}</span><h3>{course.title}</h3><p>{course.subject} · {course.level} · {course.delivery_mode.replace("_"," ")}</p><p>{course.access_type === "free" ? "Free" : `₹${course.price_inr.toLocaleString("en-IN")}`}</p></div>
-      </article>)}
+      {(courses ?? []).length === 0 ? <div className="admin-empty">You have not submitted a course yet.</div> : (courses ?? []).map((course) => {
+        const courseSections = (sections ?? []).filter((section: { course_id: string }) => section.course_id === course.id);
+        return <article className="admin-record" key={course.id}>
+          <div><span className="eyebrow">{course.status.replace("_"," ")}</span><h3>{course.title}</h3><p>{course.subject} · {course.level} · {course.delivery_mode.replace("_"," ")}</p><p>{course.access_type === "free" ? "Free" : `₹${course.price_inr.toLocaleString("en-IN")}`}</p></div>
+          <section className="teacher-curriculum">
+            <h3>Course curriculum</h3>
+            <p className="auth-lead">Create sections and add recorded videos, external learning links or written lessons. New content stays private until an editor reviews and publishes it.</p>
+            <form action={createTeacherSection} className="admin-form-grid">
+              <input type="hidden" name="courseId" value={course.id}/>
+              <label>Section title<input name="sectionTitle" required maxLength={180} placeholder="Module 1: Foundations"/></label>
+              <label>Section description<textarea name="sectionDescription" rows={2} maxLength={800}/></label>
+              <label>Position<input name="sectionPosition" type="number" min="0" max="500" defaultValue={courseSections.length}/></label>
+              <button className="button button-dark" type="submit">Add section ↗</button>
+            </form>
+            {courseSections.map((section: { id: string; title: string; description: string }) => {
+              const sectionLessons = (lessons ?? []).filter((lesson: { section_id: string }) => lesson.section_id === section.id);
+              return <div className="teacher-section" key={section.id}>
+                <div><span className="eyebrow">SECTION</span><h4>{section.title}</h4>{section.description && <p>{section.description}</p>}</div>
+                {sectionLessons.map((lesson: { id: string; title: string; lesson_type: string; content_url: string | null; duration_minutes: number; published: boolean }) => <p className="teacher-lesson" key={lesson.id}>{lesson.title} · {lesson.lesson_type} · {lesson.duration_minutes} min · {lesson.published ? "Published" : "Draft awaiting review"}</p>)}
+                <form action={createTeacherLesson} className="admin-form-grid">
+                  <input type="hidden" name="courseId" value={course.id}/>
+                  <input type="hidden" name="sectionId" value={section.id}/>
+                  <label>Lesson title<input name="lessonTitle" required maxLength={180}/></label>
+                  <label>Lesson type<select name="lessonType" defaultValue="video"><option value="video">Recorded video</option><option value="text">Written lesson</option><option value="external">External resource</option></select></label>
+                  <label>Video / resource URL<input name="lessonUrl" type="url" placeholder="https://..."/></label>
+                  <label>Lesson notes<textarea name="lessonBody" rows={3} maxLength={12000}/></label>
+                  <label>Duration in minutes<input name="lessonDuration" type="number" min="0" max="600" defaultValue="0"/></label>
+                  <label>Position<input name="lessonPosition" type="number" min="0" max="1000" defaultValue={sectionLessons.length}/></label>
+                  <button className="button button-dark" type="submit">Save lesson draft ↗</button>
+                </form>
+              </div>;
+            })}
+          </section>
+        </article>;
+      })}
     </section>
     <Link href="/dashboard" className="underlined-link">Return to dashboard</Link>
   </main><SiteFooter /></>;
