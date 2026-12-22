@@ -12,7 +12,7 @@ async function googleCseSearch(query:string,key:string,cx:string){
  const trustedHosts=new Set(["upsc.gov.in","ssc.gov.in","nta.ac.in","rrbcdg.gov.in","ibps.in","cbse.gov.in","cisce.org","ctet.nic.in","uppsc.up.nic.in","upsssc.gov.in","scholarships.gov.in","scholarship.up.gov.in","ugc.gov.in","aicte-india.org","ncs.gov.in","employmentnews.gov.in","sarkariresult.com","freejobalert.com"]);
  return (payload.items||[]).flatMap(item=>{
   if(!item.title||!item.link)return[];
-  try{const host=new URL(item.link).hostname.replace(/^www\\./,"");if(!host.endsWith(".gov.in")&&!trustedHosts.has(host))return[];return[{title:item.title,link:item.link,snippet:item.snippet||"",source:item.displayLink||host}];}catch{return[];}
+  try{const host=new URL(item.link).hostname.replace(/^www\\./,"");if(!host.endsWith(".gov.in")&&!host.endsWith(".ac.in")&&!host.endsWith(".edu.in")&&!trustedHosts.has(host))return[];return[{title:item.title,link:item.link,snippet:item.snippet||"",source:item.displayLink||host}];}catch{return[];}
  });
 }
 export async function GET(req:NextRequest){const q=(req.nextUrl.searchParams.get("q")||"").trim().slice(0,160);if(q.length<2)return NextResponse.json({configured:true,results:[]});
