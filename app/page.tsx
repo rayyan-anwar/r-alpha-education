@@ -1,5 +1,6 @@
 import { SiteHeader } from "./components/site-header";
 import { SiteFooter } from "./components/site-footer";
+import { InfinityMark } from "./components/infinity-mark";
 
 const pathways = [
   { n: "01", title: "Learn", desc: "Find structured learning, subject guidance and teachers who make difficult ideas easier to understand.", href: "/learn", action: "Explore learning" },
@@ -16,7 +17,7 @@ const sources = [
 export default function Home() {
   return <><SiteHeader /><main id="main-content">
     <section className="home-hero page-wrap overview-motion">
-      <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward</div>
+      <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward <InfinityMark className="infinity-mark--hero" /></div>
       <div className="hero-grid"><div>
         <h1>Make your next<br /><em>move count.</em></h1>
         <p className="hero-intro">A practical place to learn, prepare for exams and find education and career opportunities. Built around students, not subscriptions.</p>
