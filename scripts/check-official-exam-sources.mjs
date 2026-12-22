@@ -4,13 +4,14 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 const sources = [
   { id: "upsc-calendar", name: "UPSC examination calendar", url: "https://www.upsc.gov.in/examination-calendar/" },
   { id: "upsc-notifications", name: "UPSC examination notifications", url: "https://www.upsc.gov.in/exam-notification/" },
+  { id: "upsc-active-exams", name: "UPSC active examinations", url: "https://www.upsc.gov.in/active-examinations/" },
   { id: "nta-exams", name: "NTA examination pages", url: "https://examination.nta.gov.in/exams/" },
   { id: "nta-notices", name: "NTA notices", url: "https://examination.nta.gov.in/notices/" },
   { id: "nta-documents", name: "NTA official documents", url: "https://examination.nta.gov.in/documents/" },
-  { id: "upsc-active-exams", name: "UPSC active examinations", url: "https://www.upsc.gov.in/active-examinations/" },
   { id: "ssc-calendar", name: "SSC examination calendar", url: "https://ssc.gov.in/for-candidates/examination-calendar" },
 ];
 
+const newline = String.fromCharCode(10);
 const file = "docs/official-source-snapshots.json";
 let previous = {};
 try { previous = JSON.parse(readFileSync(file, "utf8")); } catch { previous = {}; }
@@ -62,21 +63,15 @@ for (const source of sources) {
 }
 
 if (successful === 0) throw new Error("No official exam source could be checked.");
-writeFileSync(file, JSON.stringify(next, null, 2) + "
-");
+writeFileSync(file, JSON.stringify(next, null, 2) + newline);
 
 const needsReview = changed.length > 0 || failures.length > 0;
 const summary = [
   changed.length ? "Changed sources requiring editorial review: " + changed.join(", ") : "No official source content changes detected.",
   failures.length ? "Fetch failures requiring a retry: " + failures.join("; ") : "All source requests succeeded.",
-].join("
-");
+].join(newline);
 if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(process.env.GITHUB_OUTPUT, "needs_review=" + String(needsReview) + "
-");
-  appendFileSync(process.env.GITHUB_OUTPUT, "summary<<EOF
-" + summary + "
-EOF
-");
+  appendFileSync(process.env.GITHUB_OUTPUT, "needs_review=" + String(needsReview) + newline);
+  appendFileSync(process.env.GITHUB_OUTPUT, "summary<<EOF" + newline + summary + newline + "EOF" + newline);
 }
 console.log(summary);
