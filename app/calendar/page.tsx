@@ -6,7 +6,7 @@ export const metadata = { title: "Official exam calendar 2027", description: "Up
 
 const sources = [
   { name: "UPSC examination calendar and notices", url: "https://www.upsc.gov.in/examination-calendar/" },
-  { name: "National Testing Agency (JEE, NEET, CUET)", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf" },
+  { name: "National Testing Agency (JEE, NEET, CUET)", url: "https://nta.ac.in/" },
   { name: "SSC examination calendar and notices", url: "https://ssc.gov.in/" },
   { name: "Railway Recruitment Boards", url: "https://www.rrbcdg.gov.in/" },
   { name: "IBPS recruitment calendar and notices", url: "https://www.ibps.in/" },
@@ -20,33 +20,24 @@ const sources = [
 ];
 
 const officialCalendarItems = [
-  { date: "2027-01-10", exam: "UPSC Combined Geo-Scientist (Preliminary)", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-01-13", exam: "Civil Services / Indian Forest Service 2027 notification", type: "Notification", status: "Confirmed on UPSC forthcoming examinations page", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-01-31", exam: "UPSC Engineering Services (Preliminary)", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-02-10", exam: "Indian Economic Service / Indian Statistical Service 2027 notification", type: "Notification", status: "Confirmed on UPSC forthcoming examinations page", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-02-27", exam: "CBI (DSP) LDCE", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-04-11", exam: "NDA & NA Examination (I), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-04-11", exam: "CDS Examination (I), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-05-23", exam: "Civil Services (Preliminary) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-05-23", exam: "Indian Forest Service (Preliminary), 2027", type: "Examination", status: "Through Civil Services Preliminary", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-06-18", exam: "Engineering Services (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-06-18", exam: "Indian Economic Service / Indian Statistical Service, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-06-19", exam: "Combined Geo-Scientist (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-07-04", exam: "Central Armed Police Forces (ACs) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-07-18", exam: "Combined Medical Services Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-08-20", exam: "Civil Services (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-09-19", exam: "NDA & NA Examination (II), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-09-19", exam: "CDS Examination (II), 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-11-21", exam: "Indian Forest Service (Main) Examination, 2027", type: "Examination", status: "Scheduled in UPSC annual calendar", url: "https://www.upsc.gov.in/examination-calendar/", authority: "UPSC" },
-  { date: "2027-01-04", exam: "Army Cadets College", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-01-10", exam: "SHRESHTA (NETS)", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-01-10", exam: "NIFT Entrance Examination", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-01-31", exam: "All India Sainik Schools Entrance Examination", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-01-22", exam: "JEE (Main) Session 1", type: "Examination window · 22–24 and 28–30 Jan", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-02-07", exam: "Common Management Admission Test (CMAT)", type: "Examination", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-02-26", exam: "NITTT · Part 1", type: "Examination window · 26–27 Feb", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-03-01", exam: "CUET (PG)", type: "Examination window · March 1–5, 8, 12–20 and 24–25", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
-  { date: "2027-03-05", exam: "NITTT · Part 2", type: "Examination dates · 5 and 7 Mar", status: "Tentative · NTA proposed calendar", url: "https://www.nta.gov.in/cms/uploads/Notice_20260916195948_08d9787b51.pdf", authority: "NTA" },
+  { date: "2027-01-10", exam: "Combined Geo-Scientist (Preliminary) Examination, 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-01-31", exam: "Engineering Services (Preliminary) Examination, 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-02-27", exam: "CBI (DSP) LDCE", type: "Examination · 2 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-03-14", exam: "CISF AC (EXE) LDCE-2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-04-11", exam: "NDA & NA Examination (I), 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-04-11", exam: "CDS Examination (I), 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-05-23", exam: "Civil Services (Preliminary) Examination, 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-05-23", exam: "Indian Forest Service (Preliminary) Examination, 2027", type: "Examination · 1 day · through CSE Preliminary", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-06-18", exam: "Engineering Services (Main) Examination, 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-06-18", exam: "Indian Economic Service / Indian Statistical Service Examination, 2027", type: "Examination · 3 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-06-19", exam: "Combined Geo-Scientist (Main) Examination, 2027", type: "Examination · 2 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-07-04", exam: "Central Armed Police Forces (ACs) Examination, 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-07-18", exam: "Combined Medical Services Examination, 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-08-20", exam: "Civil Services (Main) Examination, 2027", type: "Examination · 5 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-09-19", exam: "NDA & NA Examination (II), 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-09-19", exam: "CDS Examination (II), 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-11-21", exam: "Indian Forest Service (Main) Examination, 2027", type: "Examination · 7 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-12-18", exam: "S.O. / Steno (GD-B/GD-I) LDCE", type: "Examination · 2 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
 ].sort((a, b) => a.date.localeCompare(b.date));
 
 const noticeOnlyItems = [
@@ -65,9 +56,9 @@ export default async function CalendarPage() {
     .limit(100);
 
   return <><SiteHeader /><main id="main-content">
-    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Upcoming 2027 dates are listed from published UPSC and NTA calendars. UPSC annual programme dates may be altered; NTA dates are explicitly tentative. Always open the issuing authority’s latest notice before applying or travelling.</p></section>
+    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">The UPSC 2027 annual examination programme is shown below. Other authorities remain in the notice-only tracker until a specific official 2027 schedule is verified. Dates may be revised; always check the issuing authority’s latest notice.</p></section>
     <section className="content-section page-wrap">
-      <div className="calendar-summary"><span className="eyebrow">2027 OFFICIAL CALENDAR SNAPSHOT</span><strong>{officialCalendarItems.length} scheduled entries</strong><small>Sources reviewed: 21 December 2026 · UPSC annual calendar and NTA public notice</small></div>
+      <div className="calendar-summary"><span className="eyebrow">2027 UPSC ANNUAL CALENDAR</span><strong>{officialCalendarItems.length} scheduled entries</strong><small>Source: UPSC Annual Calendar 2027, uploaded 20 May 2026</small></div>
       <div className="calendar-events">{officialCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
         <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
         <div><span className="eyebrow">{item.authority} · {item.status}</span><h2>{item.exam}</h2><p>{item.type}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check latest official notice ↗</a></div>
@@ -82,9 +73,9 @@ export default async function CalendarPage() {
           return <article className="calendar-event" key={event.id}><div className="calendar-event-date"><span>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" }) : "—"}</span><small>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "Date not stated"}</small></div><div><span className="eyebrow">{source?.name ?? "Official authority"} · {event.date_status.replace("_", " ")}</span><h2>{event.title}</h2><p>{event.exam_name} · {event.event_type}</p><p className="calendar-event-meta">Notice published: {event.publication_date ?? "Not stated"} · Verified: {event.verified_at ? new Date(event.verified_at).toLocaleDateString("en-IN") : "Review pending"}</p><a className="underlined-link" href={event.official_notice_url} target="_blank" rel="noreferrer">Open original notice ↗</a></div></article>;
         })}</div>
       </section>}
-      <div className="section-intro compact calendar-source-intro"><div><span className="eyebrow">OFFICIAL AUTHORITIES</span><h2>Check the<br /><em>latest notice.</em></h2></div><p>Only authorities with a published date are shown above. SSC, IBPS, Railway and state commission entries remain linked below until their relevant 2027 dates are confirmed from official notices. Sarkari Result is discovery-only, never final proof.</p></div>
+      <div className="section-intro compact calendar-source-intro"><div><span className="eyebrow">OFFICIAL AUTHORITIES</span><h2>Check the<br /><em>latest notice.</em></h2></div><p>Only dates explicitly listed in the UPSC Annual Calendar 2027 are shown above. Other authorities remain notice-only until an official 2027 schedule is verified. Secondary sites are discovery-only, never final proof.</p></div>
       <div className="opportunity-directory">{sources.map((item, index) => <a href={item.url} target="_blank" rel="noreferrer" key={item.name}><span className="directory-number">0{index + 1}</span><span><strong>{item.name}</strong><small>Official authority website / secondary discovery where labelled</small></span><b>↗</b></a>)}</div>
-      <p className="roadmap-footnote">Calendar snapshot reviewed on 21 December 2026. Dates are not an application confirmation. Check the linked authority for corrigenda, revised schedules, eligibility and deadlines. NTA entries are tentative.</p>
+      <p className="roadmap-footnote">UPSC Annual Calendar 2027 is a provisional programme and may be revised. This page is a discovery aid, not an application confirmation. Check the linked official calendar and subsequent corrigenda.</p>
     </section>
   </main><SiteFooter /></>;
 }
