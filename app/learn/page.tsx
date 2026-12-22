@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { EducationSearch } from "../components/education-search";
 
 export const metadata = {
   title: "Learning hub | R-Alpha Education",
@@ -57,6 +58,7 @@ export default function LearnPage() {
         </div>
       </div>
     </section>
+    <section className="content-section page-wrap"><EducationSearch /></section>
     <section className="content-section page-wrap">
       <div className="section-intro compact"><div><span className="eyebrow">BUILT AROUND STUDENTS</span><h2>Useful first.<br /><em>Transparent always.</em></h2></div><p>Core discovery and essential student information stay free to access. Paid courses must show their price and provider before you leave R-Alpha.</p></div>
       <div className="status-note"><strong>Content and data integrity</strong><p>Course lessons appear only after a provider publishes them and the course passes review. Practice results are labelled according to the question set used. Attendance is sourced from CampusPulse. Exam and opportunity notices link to their original authorities. No fake course counts, rankings, vacancies or deadlines.</p></div>
