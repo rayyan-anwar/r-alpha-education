@@ -1,0 +1,64 @@
+name: Official exam source watch
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: official-exam-source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check official source pages
+        id: watch
+        run: node scripts/check-official-exam-sources.mjs
+      - name: Commit source fingerprints
+        run: |
+          if ! git diff --quiet -- docs/official-source-snapshots.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/official-source-snapshots.json
+            git commit -m "Update official exam source fingerprints"
+            git push
+          fi
+      - name: Request editorial review
+        if: steps.watch.outputs.needs_review == 'true'
+        uses: actions/github-script@v7
+        env:
+          WATCH_SUMMARY: ${{ steps.watch.outputs.summary }}
+        with:
+          script: |
+            const title = "Official exam source changed or unavailable: review required";
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            const existing = open.data.find((issue) => issue.title === title);
+            const body = [
+              "The daily source watcher detected a change or fetch failure.",
+              "",
+              process.env.WATCH_SUMMARY,
+              "",
+              "Review the original official notice and update the calendar only after editorial verification. This automation does not publish dates automatically.",
+              "",
+              "Sources: UPSC examination calendar, UPSC notifications, NTA exams/notices, SSC calendar."
+            ].join("\\n");
+            if (existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body });
+            }
