@@ -46,22 +46,22 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
     setSubmitted(query.trim().slice(0, 100));
   }
 
-  const youtubeSearch = "https://www.youtube.com/results?search_query=" + encodeURIComponent(submitted || query);
+  const searchTerm = submitted || query;\n  const youtubeSearch = "https://www.youtube.com/results?search_query=" + encodeURIComponent(searchTerm);\n  const slideShareSearch = "https://www.slideshare.net/search/slideshow?searchfrom=header&q=" + encodeURIComponent(searchTerm);
 
   return <section className="youtube-discovery" aria-labelledby="youtube-discovery-title">
     <div className="youtube-discovery-heading">
       <div><span className="eyebrow">VIDEO DISCOVERY</span><h2 id="youtube-discovery-title">Learn it on <em>YouTube.</em></h2>
-        <p>Find related lectures, explanations and revision videos. Preview videos here before opening YouTube.</p></div>
+        <p>Find related lectures and revision videos, preview YouTube results, or open matching slide decks on SlideShare.</p></div>
       <span className="youtube-mark">▶ YouTube</span>
     </div>
     <form className="youtube-search-form" onSubmit={submit}>
       <label className="sr-only" htmlFor="youtube-topic-search">Search YouTube by topic</label>
       <input id="youtube-topic-search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search a topic, chapter or concept" />
-      <button type="submit" disabled={!query.trim() || loading}>{loading ? "Searching…" : "Find videos"}</button>
+      <button type="submit" disabled={!query.trim() || loading}>{loading ? "Searching…" : "Find videos"}</button>\n      <a className="underlined-link" href={slideShareSearch} target="_blank" rel="noreferrer">Find slide decks ↗</a>
     </form>
     {loading && <p className="youtube-status" role="status">Finding related videos…</p>}
-    {!loading && message && <div className="youtube-status"><p>{message}</p><a className="underlined-link" href={youtubeSearch} target="_blank" rel="noreferrer">Open YouTube search ↗</a></div>}
-    {videos.length > 0 && <><div className="youtube-results-meta"><span>{videos.length} related videos</span><a href={youtubeSearch} target="_blank" rel="noreferrer">See more on YouTube ↗</a></div>
+    {!loading && message && <div className="youtube-status"><p>{message}</p><a className="underlined-link" href={youtubeSearch} target="_blank" rel="noreferrer">Open YouTube search ↗</a> <a className="underlined-link" href={slideShareSearch} target="_blank" rel="noreferrer">Search SlideShare ↗</a></div>}
+    {videos.length > 0 && <><div className="youtube-results-meta"><span>{videos.length} related videos</span><span><a href={youtubeSearch} target="_blank" rel="noreferrer">See more on YouTube ↗</a> · <a href={slideShareSearch} target="_blank" rel="noreferrer">Find slide decks on SlideShare ↗</a></span></div>
       <div className="youtube-video-grid">{videos.map((video) => <article className="youtube-video-card" key={video.id}>
         {activeVideo === video.id ? <div className="youtube-preview"><iframe src={"https://www.youtube-nocookie.com/embed/" + video.id + "?autoplay=1"} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> :
           <button className="youtube-thumbnail" type="button" onClick={() => setActiveVideo(video.id)} aria-label={"Preview video: " + video.title}>
@@ -69,6 +69,6 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
           </button>}
         <div className="youtube-video-copy"><h3>{video.title}</h3><p>{video.channel}</p><a href={"https://www.youtube.com/watch?v=" + video.id} target="_blank" rel="noreferrer">Open on YouTube ↗</a></div>
       </article>)}</div></>}
-    <p className="youtube-disclaimer">Videos are provided by YouTube and belong to their respective creators. R-Alpha does not claim ownership or endorse every result. Check the channel and lesson quality before relying on a video.</p>
+    <p className="youtube-disclaimer">Videos and slide decks are hosted by their respective providers and creators. R-Alpha does not claim ownership or endorse every result. Check the creator, licence and lesson quality before relying on a resource.</p>
   </section>;
 }
