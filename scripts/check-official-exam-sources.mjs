@@ -4,8 +4,8 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 const sources = [
   { id: "upsc-calendar", name: "UPSC examination calendar", url: "https://www.upsc.gov.in/examination-calendar/" },
   { id: "upsc-notifications", name: "UPSC examination notifications", url: "https://www.upsc.gov.in/exam-notification/" },
-  { id: "nta-exams", name: "NTA examination pages", url: "https://www.nta.gov.in/exams/" },
-  { id: "nta-notices", name: "NTA notices", url: "https://www.nta.gov.in/notices/" },
+  { id: "nta-exams", name: "NTA examination pages", url: "https://examination.nta.gov.in/exams/" },
+  { id: "nta-notices", name: "NTA notices", url: "https://examination.nta.gov.in/notices/" },\n  { id: "nta-documents", name: "NTA official documents", url: "https://examination.nta.gov.in/documents/" },\n  { id: "upsc-active-exams", name: "UPSC active examinations", url: "https://www.upsc.gov.in/active-examinations/" },
   { id: "ssc-calendar", name: "SSC examination calendar", url: "https://ssc.gov.in/for-candidates/examination-calendar" },
 ];
 
