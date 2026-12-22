@@ -30,6 +30,9 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Seven-day Study Roadmap syncs to the account when signed in; guests use browser-local storage.
 - Teacher application form with admin-only transactional moderation, teacher role grant and a public directory of approved teacher profiles.
 - Course catalogue with editor-reviewed drafts, optional approved instructor assignment and public publishing.
+- Approved teachers can create course sections and draft text, recorded-video or external-resource lessons. Lesson drafts remain private until editorial publication.
+- Course assignments support due dates, student submissions, teacher grading and feedback. Database policies enforce course ownership, active enrolment and approved-teacher status.
+- YouTube topic discovery supports searchable video previews when a valid server-side API key is configured.
 
 ### Editorial experience
 - Role-checked admin/editor dashboard.
@@ -42,14 +45,16 @@ R-Alpha Education is a free-first student learning and career information platfo
 ### Important scope limits
 - The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
 - Practice contains an original 24-question, section-based timed starter mock with configurable negative-marking support and server-recomputed scores. It is not an official exam paper or a complete exam-specific syllabus; reviewed exam question banks are still needed.
+- The universal question catalogue supports reviewed question banks, private answer keys, timed attempts, partner question-pack ingestion and independent publication review. The live catalogue still needs licensed/reviewed question content before it can offer comprehensive exam-specific coverage.
+- The official calendar snapshot uses the published UPSC Annual Calendar 2027. Other authorities remain notice-only until a specific official date is verified.
 - The editorial dashboard supports draft editing, publishing, automatic expiry, admin-only correction of published records, withdrawal/archive and before/after audit inspection. Guarded admin-only permanent deletion is available for withdrawn/expired or archived editorial records. Database triggers prevent deletion when learner Passport, notification, enrolment, saved-course or lesson records depend on the item; deletion is audited. User-account retention and erasure still require the approved legal schedule.
 - Email/password, magic-link and social sign-in require production end-to-end tests. Configure Supabase Auth redirect URLs, production email delivery, and Google/Facebook provider credentials before enabling those providers. The first owner admin role must be granted once through the documented SQL procedure.
-- This is not yet a public-launch-ready learning management system. In-app deadline reminders are active, but email/push/WhatsApp delivery, hosted recorded/live lesson delivery, paid enrolment and payment processing, legal approval, backup/restore drills, monitoring and authenticated end-to-end QA remain outstanding.
+- This remains a controlled beta rather than a fully launch-ready commercial LMS. In-app notifications are active. External OAuth, email/push/WhatsApp delivery, hosted live-class delivery, payment processing, legal approval, backup/restore drills, monitoring and authenticated end-to-end QA require provider setup and real account tests.
 
 ## Stack and performance
 - Next.js App Router, TypeScript and React.
 - Supabase Postgres, Auth and row-level security.
-- CSS-first styling, system fonts, no UI framework, no animation library and no remote font dependency.
+- CSS-first styling, responsive system fonts, accessible motion with reduced-motion support, no UI framework and no remote font dependency.
 - Server-rendered public pages, lightweight client-side workspaces and baseline security response headers.
 
 ## Local development
@@ -59,6 +64,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Quality commands: `npm run lint`, `npm run typecheck`, `npm run build`.
 
 ## Documentation
+- [Learning Platform Architecture](docs/ARCHITECTURE.md)
 - [Product Direction](docs/PRODUCT_DIRECTION.md)
 - [Product Specification](docs/PRODUCT_SPEC.md)
 - [Design System](docs/DESIGN.md)
@@ -75,7 +81,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Teacher view shows per-student attendance percentages and present/late/absent counts, plus the lecture register for assigned classes.
 - Verified-email identity mappings are kept private and automatically backfill earlier lectures when a student registers or a teacher is approved later.
 - CampusPulse remains the source of truth. A private outbox sends changes to the R-Alpha mirror through a bearer-secret protected server endpoint; verified email matching links accounts across the two separate Supabase projects.
-- The CampusPulse Edge Function and five-minute Cron job are deployed. The current Vault credentials differ; replace the Vercel production variable and both Vault entries with one identical high-entropy secret before live records can appear.
+- The CampusPulse Edge Function and five-minute Cron job are deployed. The sync secret has been checked for equality between Vercel and Supabase Vault; a real attendance event still needs an end-to-end verification.
 
 ### Mock-test engine
 
