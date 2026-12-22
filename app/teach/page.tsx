@@ -7,7 +7,7 @@ import { submitTeacherCourse } from "./actions";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createTeacherLesson, createTeacherSection } from "./content-actions";
 
-type Props = { searchParams: Promise<{ submitted?: string; content-saved?: string; error?: string }> };
+type Props = { searchParams: Promise<{ submitted?: string; "content-saved"?: string; error?: string }> };
 
 export const metadata = { title: "Teacher workspace | R-Alpha Education", description: "Submit and track reviewed course listings as an approved teacher." };
 
