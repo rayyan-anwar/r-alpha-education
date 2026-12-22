@@ -32,6 +32,9 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Course catalogue with editor-reviewed drafts, optional approved instructor assignment and public publishing.
 - Approved teachers can create course sections and draft text, recorded-video or external-resource lessons. Lesson drafts remain private until editorial publication.
 - Course assignments support due dates, student submissions, teacher grading and feedback. Database policies enforce course ownership, active enrolment and approved-teacher status.
+- Live classroom scheduling supports course-owned sessions with HTTPS meeting links, IST/UTC scheduling, student visibility and approved-teacher controls.
+- Course doubt threads support student questions, teacher replies and status tracking with course-scoped row-level security.
+- Learning search provides YouTube video discovery and SlideShare deck search links. SlideShare's public API is retired, so the platform uses supported website search and user-supplied embeds rather than an unsupported API.
 - YouTube topic discovery supports searchable video previews when a valid server-side API key is configured.
 
 ### Editorial experience
@@ -46,10 +49,10 @@ R-Alpha Education is a free-first student learning and career information platfo
 - The database starts empty. No vacancies, scholarships or exam dates have been fabricated or preloaded.
 - Practice contains an original 24-question, section-based timed starter mock with configurable negative-marking support and server-recomputed scores. It is not an official exam paper or a complete exam-specific syllabus; reviewed exam question banks are still needed.
 - The universal question catalogue supports reviewed question banks, private answer keys, timed attempts, partner question-pack ingestion and independent publication review. The live catalogue still needs licensed/reviewed question content before it can offer comprehensive exam-specific coverage.
-- The official calendar snapshot uses the published UPSC Annual Calendar 2027. Other authorities remain notice-only until a specific official date is verified.
+- The official calendar snapshot uses the published UPSC Annual Calendar 2027 and individually verified NTA/UPSC notices. A daily GitHub Actions watcher fingerprints official source pages and opens an editorial-review issue when sources change or become unavailable; it does not auto-publish dates.
 - The editorial dashboard supports draft editing, publishing, automatic expiry, admin-only correction of published records, withdrawal/archive and before/after audit inspection. Guarded admin-only permanent deletion is available for withdrawn/expired or archived editorial records. Database triggers prevent deletion when learner Passport, notification, enrolment, saved-course or lesson records depend on the item; deletion is audited. User-account retention and erasure still require the approved legal schedule.
 - Email/password, magic-link and social sign-in require production end-to-end tests. Configure Supabase Auth redirect URLs, production email delivery, and Google/Facebook provider credentials before enabling those providers. The first owner admin role must be granted once through the documented SQL procedure.
-- This remains a controlled beta rather than a fully launch-ready commercial LMS. In-app notifications are active. External OAuth, email/push/WhatsApp delivery, hosted live-class delivery, payment processing, legal approval, backup/restore drills, monitoring and authenticated end-to-end QA require provider setup and real account tests.
+- This remains a controlled beta rather than a fully launch-ready commercial LMS. Course live-session scheduling is implemented, but hosted live-video infrastructure is not. Google/Facebook OAuth, production email/push/WhatsApp delivery, payment processing, advertiser billing, legal approval, backup/restore drills, monitoring and authenticated end-to-end QA require provider setup and real account tests.
 
 ## Stack and performance
 - Next.js App Router, TypeScript and React.
