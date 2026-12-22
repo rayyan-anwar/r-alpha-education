@@ -47,7 +47,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
     : { data: [] };
   const enrolledCourses = (courses ?? []).filter((course) => studentCourseIds.includes(course.id));
   const now = Date.now();
-  const upcoming = (sessions ?? []).filter((session) => session.status !== "cancelled" && new Date(session.ends_at).getTime() >= now);
+  const upcoming = (sessions ?? []).filter((session) => (session.status === "scheduled" || session.status === "live") && new Date(session.ends_at).getTime() >= now);
   const past = (sessions ?? []).filter((session) => session.status === "completed" || new Date(session.ends_at).getTime() < now);
 
   return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
