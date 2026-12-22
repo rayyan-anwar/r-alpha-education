@@ -19,7 +19,7 @@ export function OfficialSourceStatus() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/official-source-status", { signal: controller.signal, cache: "no-store" })
+    fetch("/api/official-source-status", { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("The source status check is temporarily unavailable.");
         return response.json() as Promise<{ sources?: SourceStatus[] }>;
