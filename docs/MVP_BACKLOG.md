@@ -26,7 +26,7 @@ This backlog reflects the current code, database and production boundaries. A fe
 - [x] Exam calendar with a curated UPSC 2027 snapshot and individually verified NTA/UPSC notices; tentative dates are labelled.
 - [x] Official exam-source directories and notice-only tracking where dates are not confirmed.
 - [x] Daily GitHub Actions source watcher for UPSC, NTA and SSC pages. It fingerprints changes and opens an editorial-review issue; it does not publish dates automatically.
-- [x] Advertiser inquiry and campaign management foundation, sponsored inventory and event tracking.
+- [x] Public /partners page for publisher question submissions and advertiser enquiries; admin campaign, partner-key and review controls; sponsored inventory and event tracking.
 - [x] Privacy, terms, data-request and editorial audit foundations.
 
 ## Live data status: empty database
