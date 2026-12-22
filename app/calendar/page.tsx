@@ -38,6 +38,13 @@ const officialCalendarItems = [
   { date: "2027-09-19", exam: "CDS Examination (II), 2027", type: "Examination · 1 day", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
   { date: "2027-11-21", exam: "Indian Forest Service (Main) Examination, 2027", type: "Examination · 7 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
   { date: "2027-12-18", exam: "S.O. / Steno (GD-B/GD-I) LDCE", type: "Examination · 2 days", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-01-05", exam: "CBI (DSP) LDCE · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-02-02", exam: "Civil Services / Indian Forest Service 2027 · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-03-02", exam: "Indian Economic Service / Indian Statistical Service 2027 · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-03-09", exam: "Central Armed Police Forces (ACs) 2027 · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-03-23", exam: "Combined Medical Services 2027 · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-06-01", exam: "NDA & NA / CDS Examination (II), 2027 · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
+  { date: "2027-10-05", exam: "S.O. / Steno (GD-B/GD-I) LDCE · Application closing date", type: "Last date to receive applications", status: "UPSC Annual Calendar 2027", url: "https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf", authority: "UPSC" },
 ].sort((a, b) => a.date.localeCompare(b.date));
 
 const noticeOnlyItems = [
@@ -58,7 +65,7 @@ export default async function CalendarPage() {
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">The UPSC 2027 annual examination programme is shown below. Other authorities remain in the notice-only tracker until a specific official 2027 schedule is verified. Dates may be revised; always check the issuing authority’s latest notice.</p></section>
     <section className="content-section page-wrap">
-      <div className="calendar-summary"><span className="eyebrow">2027 UPSC ANNUAL CALENDAR</span><strong>{officialCalendarItems.length} scheduled entries</strong><small>Source: UPSC Annual Calendar 2027, uploaded 20 May 2026</small></div>
+      <div className="calendar-summary"><span className="eyebrow">2027 UPSC ANNUAL CALENDAR</span><strong>{officialCalendarItems.length} scheduled dates and application deadlines</strong><small>Source: UPSC Annual Calendar 2027, uploaded 20 May 2026</small></div>
       <div className="calendar-events">{officialCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
         <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
         <div><span className="eyebrow">{item.authority} · {item.status}</span><h2>{item.exam}</h2><p>{item.type}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check latest official notice ↗</a></div>
