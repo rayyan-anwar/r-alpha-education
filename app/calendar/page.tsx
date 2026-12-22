@@ -1,5 +1,6 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { OfficialSourceStatus } from "../components/official-source-status";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Official exam calendar 2027", description: "Upcoming examination dates sourced from official UPSC and NTA calendars, with tentative status clearly identified." };
@@ -78,6 +79,7 @@ export default async function CalendarPage() {
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Verified UPSC 2027 annual-calendar dates and individual NTA 2027 public-notice dates, plus current UPSC application deadlines, are shown below. Other authorities remain in the notice-only tracker until a specific official schedule is verified. Tentative dates are labelled; always check the latest notice.</p></section>
     <section className="content-section page-wrap">
+      <OfficialSourceStatus />
       <div className="calendar-summary"><span className="eyebrow">2027 OFFICIAL EXAMINATION CALENDAR</span><strong>{officialCalendarItems.length} scheduled dates and application deadlines</strong><small>Last editorial check: 22 December 2026 · Sources: UPSC Annual Calendar 2027, UPSC examination notifications and NTA public notices</small></div>
       <div className="calendar-events">{officialCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
         <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
