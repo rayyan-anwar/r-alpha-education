@@ -34,12 +34,12 @@ for (const source of sources) {
       continue;
     }
     const normalized = html
-      .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-      .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
-      .replace(/<!--([\\s\\S]*?)-->/g, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<!--([\s\S]*?)-->/g, " ")
       .replace(/Visitor No:.*?(?=<|$)/gi, " ")
       .replace(/Last Updated:.*?(?=<|$)/gi, " ")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim();
     const hash = createHash("sha256").update(normalized).digest("hex");
     const old = previous.sources?.[source.id];
@@ -60,15 +60,15 @@ for (const source of sources) {
 }
 
 if (successful === 0) throw new Error("No official exam source could be checked.");
-writeFileSync(file, JSON.stringify(next, null, 2) + "\\n");
+writeFileSync(file, JSON.stringify(next, null, 2) + "\n");
 
 const needsReview = changed.length > 0 || failures.length > 0;
 const summary = [
   changed.length ? "Changed sources requiring editorial review: " + changed.join(", ") : "No official source content changes detected.",
   failures.length ? "Fetch failures requiring a retry: " + failures.join("; ") : "All source requests succeeded.",
-].join("\\n");
+].join("\n");
 if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(process.env.GITHUB_OUTPUT, "needs_review=" + String(needsReview) + "\\n");
-  appendFileSync(process.env.GITHUB_OUTPUT, "summary<<EOF\\n" + summary + "\\nEOF\\n");
+  appendFileSync(process.env.GITHUB_OUTPUT, "needs_review=" + String(needsReview) + "\n");
+  appendFileSync(process.env.GITHUB_OUTPUT, "summary<<EOF\n" + summary + "\nEOF\n");
 }
 console.log(summary);
