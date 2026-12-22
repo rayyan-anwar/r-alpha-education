@@ -16,6 +16,7 @@ const learningTools = [
   { number: "06", title: "Exam calendar", description: "Track published exam notices and dates with links back to the issuing authority.", href: "/calendar", action: "View exam notices", tag: "EXAM SCHEDULE" },
   { number: "07", title: "Verified teachers", description: "Discover educator profiles that have passed the platform's review process.", href: "/teachers", action: "Meet teachers", tag: "EDUCATORS" },
   { number: "08", title: "Scholarships & opportunities", description: "Find education support, admissions and career opportunities with source and eligibility details.", href: "/scholarships", action: "Find opportunities", tag: "NEXT STEPS" },
+  { number: "09", title: "Assignments & feedback", description: "See coursework from your enrolled courses, submit your work and review teacher feedback and scores.", href: "/assignments", action: "Open assignments", tag: "COURSEWORK" },
 ];
 
 const studyFlow = [
