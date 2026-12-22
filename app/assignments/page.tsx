@@ -40,7 +40,6 @@ export default async function AssignmentsPage({ searchParams }: Props) {
       .eq("student_id", userId).limit(100),
   ]);
   const courseNames = new Map((courses ?? []).map((course) => [course.id, course.title]));
-  const submittedIds = new Set((ownSubmissions ?? []).map((item: { assignment_id: string }) => item.assignment_id));
   const assignmentIds = (assignments ?? []).map((item: { id: string }) => item.id);
   const { data: teacherSubmissions } = isTeacher && assignmentIds.length
     ? await db.from("assignment_submissions").select("id,assignment_id,student_id,answer_text,attachment_url,status,score,feedback,submitted_at")
