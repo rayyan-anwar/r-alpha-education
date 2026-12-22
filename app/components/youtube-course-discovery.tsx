@@ -46,7 +46,9 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
     setSubmitted(query.trim().slice(0, 100));
   }
 
-  const searchTerm = submitted || query;\n  const youtubeSearch = "https://www.youtube.com/results?search_query=" + encodeURIComponent(searchTerm);\n  const slideShareSearch = "https://www.slideshare.net/search/slideshow?searchfrom=header&q=" + encodeURIComponent(searchTerm);
+  const searchTerm = submitted || query;
+  const youtubeSearch = "https://www.youtube.com/results?search_query=" + encodeURIComponent(searchTerm);
+  const slideShareSearch = "https://www.slideshare.net/search/slideshow?searchfrom=header&q=" + encodeURIComponent(searchTerm);
 
   return <section className="youtube-discovery" aria-labelledby="youtube-discovery-title">
     <div className="youtube-discovery-heading">
@@ -57,7 +59,8 @@ export function YouTubeCourseDiscovery({ initialQuery }: { initialQuery: string 
     <form className="youtube-search-form" onSubmit={submit}>
       <label className="sr-only" htmlFor="youtube-topic-search">Search YouTube by topic</label>
       <input id="youtube-topic-search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search a topic, chapter or concept" />
-      <button type="submit" disabled={!query.trim() || loading}>{loading ? "Searching…" : "Find videos"}</button>\n      <a className="underlined-link" href={slideShareSearch} target="_blank" rel="noreferrer">Find slide decks ↗</a>
+      <button type="submit" disabled={!query.trim() || loading}>{loading ? "Searching…" : "Find videos"}</button>
+      <a className="underlined-link" href={slideShareSearch} target="_blank" rel="noreferrer">Find slide decks ↗</a>
     </form>
     {loading && <p className="youtube-status" role="status">Finding related videos…</p>}
     {!loading && message && <div className="youtube-status"><p>{message}</p><a className="underlined-link" href={youtubeSearch} target="_blank" rel="noreferrer">Open YouTube search ↗</a> <a className="underlined-link" href={slideShareSearch} target="_blank" rel="noreferrer">Search SlideShare ↗</a></div>}
