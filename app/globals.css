@@ -788,3 +788,23 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 .education-search-form{display:flex;gap:.65rem;align-items:stretch}.education-search-form input{flex:1;min-width:0;border:1px solid rgba(208,177,119,.28);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;padding:.95rem 1rem;outline-offset:3px}.education-search-form button{border:0;border-radius:12px;padding:.85rem 1.35rem;background:linear-gradient(135deg,#e3c58e,#b88d4b);color:#151a24;font-weight:700;cursor:pointer}.education-search-form button:disabled{opacity:.55;cursor:not-allowed}
 .trusted-source-chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}.trusted-source-chips a{font-size:.82rem;color:#e7d2aa;text-decoration:none;border:1px solid rgba(208,177,119,.22);border-radius:999px;padding:.5rem .75rem}.education-search-message{margin:1rem 0;color:#e7d2aa;line-height:1.6}.education-search-results{display:grid;gap:.7rem;margin-top:1.3rem}.education-search-results article{padding:1rem 1.1rem;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)}.education-search-results article>span{font-size:.72rem;letter-spacing:.08em;color:#d0b177}.education-search-results h3{margin:.45rem 0}.education-search-results a{color:#f0d7a5;text-decoration:none}.education-search-results p,.education-search-note{color:var(--muted,#a9afbd);line-height:1.6}.education-google-fallback{display:inline-block;margin-top:1rem}.education-search-note{font-size:.78rem;margin:1.3rem 0 0}
 @media(max-width:600px){.education-search{padding:1.2rem;border-radius:18px}.education-search-form{flex-direction:column}.education-search-form button{width:100%;min-height:46px}.education-search-tabs button{flex:1;font-size:.78rem;padding:.65rem .55rem}}
+
+/* Search typography contrast correction for the midnight theme */
+.education-search{color:#edf0f5}
+.education-search-heading h2{color:#f4f5f8}
+.education-search-heading h2 em{color:#e0c38c;font-family:var(--serif);font-weight:400}
+.education-search-heading>p{color:#b8c2d2}
+.education-search-tabs button{color:#d8deea}
+.education-search-tabs button.is-active{color:#f4dfb5}
+.education-search-form input{color:#f4f6fa;background:#0d1628;border-color:rgba(214,183,122,.38)}
+.education-search-form input::placeholder{color:#98a5ba;opacity:1}
+.education-search-form button{color:#111827}
+.trusted-source-chips a{color:#f0d7a5}
+.education-search-message{color:#f0d7a5}
+.education-search-results article{color:#e7ebf2}
+.education-search-results article>span{color:#e0c38c}
+.education-search-results h3,.education-search-results h3 a{color:#f4f5f8}
+.education-search-results p{color:#b8c2d2}
+.education-search-note{color:#9eabc0}
+.education-search .education-google-fallback{color:#e5c990}
+
