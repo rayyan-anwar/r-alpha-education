@@ -21,6 +21,8 @@ const directories = [
   { name: "UP Public Service Commission", type: "Uttar Pradesh state recruitment", url: "https://uppsc.up.nic.in/" },
   { name: "UPSSSC", type: "Uttar Pradesh subordinate services", url: "https://upsssc.gov.in/" },
   { name: "National Testing Agency", type: "Entrance and eligibility examinations", url: "https://nta.ac.in/" },
+  { name: "Sarkari Result", type: "Private discovery portal · verify every notice with the issuing authority", url: "https://www.sarkariresult.com/" },
+  { name: "FreeJobAlert", type: "Private discovery portal · secondary cross-check only", url: "https://www.freejobalert.com/" },
 ];
 
 type Props = { searchParams: Promise<{ q?: string; place?: string; status?: string; qualification?: string; category?: string; age?: string; deadlineFrom?: string; deadlineTo?: string }> };
@@ -79,6 +81,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
       }
       <div className="section-intro compact source-section-heading"><div><span className="eyebrow">OFFICIAL SOURCE DIRECTORY</span><h2>Start where the<br /><em>information begins.</em></h2></div><p>This directory helps you reach the responsible authority. It is not a live vacancy feed and does not imply that applications are currently open.</p></div>
       <div className="opportunity-directory">{directories.map((item, i) => <a href={item.url} target="_blank" rel="noreferrer" key={item.name}><span className="directory-number">0{i+1}</span><span><strong>{item.name}</strong><small>{item.type}</small></span><b>↗</b></a>)}</div>
+      <div className="verification-panel"><span className="eyebrow">MORE GOVERNMENT EXAM UPDATES</span><h3>Admit cards, results and answer keys.</h3><p>Browse the dedicated <a href="/exam-updates">exam updates directory</a> for admit cards, application status, exam city slips, answer keys, cut-offs and results. Private portals help discover notices; the issuing authority remains the final source.</p></div>
       <div className="verification-panel"><span className="eyebrow">OUR PUBLISHING STANDARD</span><h3>No source. No listing.</h3><p>Before an opportunity can be published as active, it must have an official notice, eligibility details, application dates, current status and a recorded verification date. Missing details stay marked as unavailable, never guessed.</p></div>
     </section>
   </main><SiteFooter /></>;
