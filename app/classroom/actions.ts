@@ -84,7 +84,8 @@ export async function replyToCourseDoubt(formData: FormData) {
   const { error } = await supabase.from("course_doubt_replies").insert({ doubt_id: doubtId, author_id: userId, body });
   if (error) redirect("/classroom?error=reply");
   if (teacher) {
-    const { error: updateError } = await supabase.from("course_doubts").update({ status: "answered", updated_at: new Date().toISOString() }).eq("id", doubtId);\n    if (updateError) redirect("/classroom?error=reply");
+    const { error: updateError } = await supabase.from("course_doubts").update({ status: "answered", updated_at: new Date().toISOString() }).eq("id", doubtId);
+    if (updateError) redirect("/classroom?error=reply");
   }
   revalidatePath("/classroom");
   redirect("/classroom?replied=1");
