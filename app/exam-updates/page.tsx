@@ -1,5 +1,6 @@
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { OfficialSourceStatus } from "../components/official-source-status";
 
 export const metadata = {
   title: "Admit cards, results and exam updates",
@@ -41,6 +42,7 @@ export default function ExamUpdatesPage() {
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM INFORMATION / LIVE SOURCE DIRECTORY</span><h1>Every exam stage.<br /><em>One starting point.</em></h1><p className="page-lead">Find admit cards, results, answer keys, application status, recruitment notices and exam schedules. Discover updates through trusted information portals, then verify and complete every action on the official authority website.</p></section>
     <section className="content-section page-wrap">
+      <OfficialSourceStatus />
       <div className="section-intro compact"><div><span className="eyebrow">WHAT YOU CAN FIND</span><h2>From application<br /><em>to final result.</em></h2></div><p>Follow the full examination lifecycle. The page links to source websites; it does not pretend to host a live government feed or issue official documents.</p></div>
       <div className="question-source-grid">{categories.map(([number,title,detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">Exam lifecycle</span></div><h4>{title}</h4><p>{detail}</p></article>)}</div>
       <div className="section-intro compact source-section-heading"><div><span className="eyebrow">DISCOVERY PORTALS</span><h2>Find the update.<br /><em>Trace its source.</em></h2></div><p>These independent portals can help surface notices across many departments. They are not government authorities. Use them for discovery, not as the final source for applications, payments or downloads.</p></div>
