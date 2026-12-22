@@ -808,3 +808,25 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 .education-search-note{color:#9eabc0}
 .education-search .education-google-fallback{color:#e5c990}
 
+
+
+/* Live source health panel */
+.official-source-status{margin:0 0 clamp(3rem,7vw,6rem);padding:clamp(1.2rem,3vw,2rem);border:1px solid rgba(214,183,122,.24);border-radius:20px;background:linear-gradient(145deg,rgba(24,35,55,.92),rgba(12,19,33,.98));}
+.official-source-status-heading{display:flex;justify-content:space-between;align-items:end;gap:1.5rem;margin-bottom:1.2rem}
+.official-source-status-heading h2{margin:.55rem 0 0;color:#f1f3f7;font-size:clamp(1.35rem,2.8vw,2rem);letter-spacing:-.035em}
+.official-source-status-heading>p{max-width:440px;margin:0;color:#aeb9ca;font-size:.86rem;line-height:1.6}
+.official-source-status-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:0;padding:0;list-style:none}
+.official-source-status-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.75rem;padding:.85rem 1rem;border:1px solid rgba(185,198,221,.13);border-radius:12px;background:rgba(255,255,255,.025);min-width:0}
+.official-source-status-name{color:#e8ecf3;font-size:.9rem;min-width:0}
+.official-source-status-name small{display:block;margin-top:.25rem;color:#929fb3;font-size:.72rem}
+.source-health{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;font-size:.72rem;color:#bdc7d6}
+.source-health i{width:7px;height:7px;border-radius:50%;background:#8995a7;flex:none}
+.source-health-online{color:#9dd4b4}.source-health-online i{background:#68ba8c}
+.source-health-restricted{color:#e4c78e}.source-health-restricted i{background:#d6b77a}
+.source-health-unavailable{color:#e3a29a}.source-health-unavailable i{background:#c97870}
+.official-source-status-list a{color:#e2c58e;font-size:.76rem;text-decoration:none;white-space:nowrap}
+.official-source-status-list a:hover{text-decoration:underline}
+.official-source-status-empty,.official-source-status-footnote{color:#9eabc0;font-size:.78rem;line-height:1.6}
+.official-source-status-footnote{margin:1rem 0 0}
+@media(max-width:760px){.official-source-status-heading{display:block}.official-source-status-heading>p{margin-top:.75rem}.official-source-status-list{grid-template-columns:1fr}}
+@media(max-width:430px){.official-source-status-list li{grid-template-columns:minmax(0,1fr) auto;gap:.4rem}.official-source-status-list a{grid-column:2;grid-row:1 / span 2}.source-health{font-size:.68rem}}
