@@ -382,7 +382,11 @@ export async function publishTeacherLesson(formData: FormData) {
   const { data: lesson } = await supabase.from("course_lessons")
     .select("id,section_id,published,lesson_type,body_markdown,content_url")
     .eq("id", lessonId).eq("published", false).maybeSingle();
-  if (!lesson || (!lesson.body_markdown && !lesson.content_url) ||
+  let validResource = lesson?.content_url == null;
+  if (lesson?.content_url) {
+    try { validResource = new URL(lesson.content_url).protocol === "https:"; } catch { validResource = false; }
+  }
+  if (!lesson || (!lesson.body_markdown && !lesson.content_url) || !validResource ||
       ((lesson.lesson_type === "video" || lesson.lesson_type === "external") && !lesson.content_url)) {
     redirect("/admin?error=lesson-review");
   }
