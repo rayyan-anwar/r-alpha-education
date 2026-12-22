@@ -53,7 +53,7 @@ Each domain owns its validation and persistence rules. A page must not write dir
 
 - User has one profile and one or more explicitly granted roles.
 - Teacher has an approved teacher profile; teacher owns courses by instructor assignment.
-- Course has sections, lessons, enrolled students, assignments and learning resources.
+- Course has sections, lessons, enrolled students, assignments, live sessions, doubt threads and learning resources.
 - Assignment belongs to one course and one teacher; student submission belongs to one assignment and one student; teacher grading is a separate authorized update.
 - Assessment catalog is hierarchical: board/grade/stream/exam → subject → chapter → topic → skill. Banks and questions are reusable, provenance-aware assets.
 - Attempt belongs to one student and one bank; correct answers remain private and scoring happens server-side.
@@ -107,7 +107,7 @@ Supported question types are governed by the actual scoring implementation. Desc
 3. Complete question authoring/import, provenance review, and publish real licensed/original content.
 4. Connect official-source calendar refresh and notifications.
 5. Complete YouTube/resource provider verification and CampusPulse end-to-end test.
-6. Complete teacher live-class scheduling using a hosted provider; do not build custom video infrastructure prematurely.
+6. Course live-session scheduling and teacher/student doubt support are implemented with external meeting URLs. Select a hosted video provider only when volume and budget justify it; do not build custom video infrastructure prematurely.
 7. Add payment gateway, sponsor invoicing and compliant ad settlement.
 8. Add mastery analytics after sufficient valid attempts exist.
 
