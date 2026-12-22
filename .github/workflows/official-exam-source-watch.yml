@@ -56,7 +56,7 @@ jobs:
               "Review the original official notice and update the calendar only after editorial verification. This automation does not publish dates automatically.",
               "",
               "Sources: UPSC examination calendar, UPSC notifications, NTA exams/notices, SSC calendar."
-            ].join("\\n");
+            ].join("\n");
             if (existing) {
               await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
             } else {
