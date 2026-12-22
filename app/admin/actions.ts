@@ -374,6 +374,34 @@ export async function createCourseLesson(formData: FormData) {
 }
 
 
+export async function publishTeacherLesson(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const lessonId = required(formData, "lessonId");
+  const preview = required(formData, "preview") === "yes";
+  if (!/^[0-9a-f-]{36}$/i.test(lessonId)) redirect("/admin?error=lesson-review");
+  const { data: lesson } = await supabase.from("course_lessons")
+    .select("id,section_id,published,lesson_type,body_markdown,content_url")
+    .eq("id", lessonId).eq("published", false).maybeSingle();
+  if (!lesson || (!lesson.body_markdown && !lesson.content_url) ||
+      ((lesson.lesson_type === "video" || lesson.lesson_type === "external") && !lesson.content_url)) {
+    redirect("/admin?error=lesson-review");
+  }
+  const { data: section } = await supabase.from("course_sections")
+    .select("course_id").eq("id", lesson.section_id).maybeSingle();
+  if (!section) redirect("/admin?error=lesson-review");
+  const { data: course } = await supabase.from("courses")
+    .select("id,status").eq("id", section.course_id).eq("status", "published").maybeSingle();
+  if (!course) redirect("/admin?error=course-not-published");
+  const { error } = await supabase.from("course_lessons")
+    .update({ published: true, is_preview: preview, updated_at: new Date().toISOString() })
+    .eq("id", lessonId).eq("published", false);
+  if (error) redirect("/admin?error=lesson-review");
+  revalidatePath("/admin");
+  revalidatePath("/teach");
+  revalidatePath("/courses/" + course.id);
+  redirect("/admin?lesson-published=1");
+}
+
 export async function updateOpportunityDraft(formData: FormData) {
   const { supabase } = await requireEditor();
   const id = required(formData, "id");
