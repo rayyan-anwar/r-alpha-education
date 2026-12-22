@@ -102,3 +102,16 @@ export async function updateCourseDoubtStatus(formData: FormData) {
   revalidatePath("/classroom");
   redirect("/classroom?status=1");
 }
+
+export async function updateLiveSessionStatus(formData: FormData) {
+  const { supabase, userId } = await requireUser();
+  const sessionId = String(formData.get("sessionId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(sessionId) || !["scheduled", "live", "completed", "cancelled"].includes(status) ||
+      !await approvedTeacher(supabase, userId)) redirect("/classroom?error=session-status");
+  const { error } = await supabase.from("course_live_sessions")
+    .update({ status, updated_at: new Date().toISOString() }).eq("id", sessionId).eq("teacher_id", userId);
+  if (error) redirect("/classroom?error=session-status");
+  revalidatePath("/classroom");
+  redirect("/classroom?session-status=1");
+}
