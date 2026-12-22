@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const groups = [
-  { title: "Workspace", links: [["Overview", "/"], ["My learning", "/learn"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Teach on R-Alpha", "/teach"]] },
+  { title: "Workspace", links: [["Overview", "/"], ["My learning", "/learn"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Live classes & doubts", "/classroom"], ["Teach on R-Alpha", "/teach"]] },
   { title: "Course library", links: [["Academic classes", "/courses?category=academic"], ["Other learning", "/courses?category=other"], ["Approved teachers", "/teachers"]] },
   { title: "Discover", links: [["Opportunities", "/opportunities"], ["Scholarships", "/scholarships"], ["Exam preparation", "/exams"], ["Practice tests", "/practice"], ["Exam calendar", "/calendar"]] },
   { title: "My progress", links: [["Attendance & lectures", "/attendance"], ["Opportunity Passport", "/passport"], ["Study roadmap", "/roadmap"], ["Saved courses", "/saved-courses"]] },
