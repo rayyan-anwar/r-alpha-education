@@ -46,7 +46,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
       .in("doubt_id", doubtIds).order("created_at", { ascending: true }).limit(300)
     : { data: [] };
   const enrolledCourses = (courses ?? []).filter((course) => studentCourseIds.includes(course.id));
-  const now = Date.now();
+  // This page is a dynamically rendered server component; the timestamp is intentionally read at request time.\n  // eslint-disable-next-line react-hooks/purity\n  const now = Date.now();
   const upcoming = (sessions ?? []).filter((session) => (session.status === "scheduled" || session.status === "live") && new Date(session.ends_at).getTime() >= now);
   const past = (sessions ?? []).filter((session) => session.status === "completed" || new Date(session.ends_at).getTime() < now);
 
