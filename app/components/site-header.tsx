@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InfinityMark } from "./infinity-mark";
 
 const groups = [
   { title: "Workspace", links: [["Overview", "/"], ["My learning", "/learn"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Live classes & doubts", "/classroom"], ["Teach on R-Alpha", "/teach"]] },
@@ -13,7 +14,7 @@ export function SiteHeader() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <aside className="student-sidebar" aria-label="Student navigation">
         <Link className="wordmark sidebar-brand" href="/" aria-label="R-Alpha Education home">
-          <span className="wordmark-symbol">R</span>
+          <InfinityMark />
           <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
         </Link>
         <div className="sidebar-caption">YOUR LEARNING SPACE</div>
