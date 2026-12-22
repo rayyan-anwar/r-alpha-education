@@ -1,0 +1,54 @@
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
+
+export const metadata = {
+  title: "Admit cards, results and exam updates",
+  description: "Find Indian government exam admit cards, results, answer keys, recruitment notices and official download portals.",
+};
+
+const discoverySources = [
+  { name: "Sarkari Result", detail: "Independent exam-information portal", coverage: "Latest jobs, online forms, admit cards, results, answer keys, syllabus and admissions.", url: "https://www.sarkariresult.com/" },
+  { name: "FreeJobAlert", detail: "Independent exam-information portal", coverage: "Recruitment notices, application status, hall tickets, answer keys, results and state-wise updates.", url: "https://www.freejobalert.com/" },
+  { name: "Employment News", detail: "Government employment publication", coverage: "Government recruitment advertisements, career notices and application information.", url: "https://employmentnews.gov.in/" },
+  { name: "National Career Service", detail: "Government career service", coverage: "Employment services, career guidance, job fairs and vacancies.", url: "https://www.ncs.gov.in/" },
+];
+
+const authorities = [
+  { name: "UPSC", detail: "Civil services, NDA, CDS, CAPF and recruitment tests", coverage: "Exam notices, e-Admit Cards, results, answer keys and cut-offs", url: "https://upsc.gov.in/" },
+  { name: "SSC", detail: "CGL, CHSL, MTS, GD, CPO and Selection Posts", coverage: "Regional admit cards, application status, answer keys, response sheets and results", url: "https://ssc.gov.in/" },
+  { name: "Railway Recruitment Boards", detail: "NTPC, ALP, Technician, Group D and other railway recruitment", coverage: "City intimation, e-call letters, answer keys and result notices", url: "https://www.rrbcdg.gov.in/" },
+  { name: "IBPS", detail: "Bank PO, Clerk, SO and RRB recruitment", coverage: "Call letters, examination notices, scorecards and results", url: "https://www.ibps.in/" },
+  { name: "National Testing Agency", detail: "JEE, NEET, CUET, CMAT and other examinations", coverage: "Exam city slips, admit cards, answer keys, scorecards and results", url: "https://nta.ac.in/" },
+  { name: "UPPSC", detail: "Uttar Pradesh Public Service Commission examinations", coverage: "Recruitment notices, admit cards, answer keys and results", url: "https://uppsc.up.nic.in/" },
+  { name: "UPSSSC", detail: "Uttar Pradesh subordinate services recruitment", coverage: "Application notices, examination updates, admit cards and results", url: "https://upsssc.gov.in/" },
+  { name: "CBSE", detail: "Class 10 and 12 board examinations", coverage: "Date sheets, admit cards, sample papers, results and circulars", url: "https://www.cbse.gov.in/" },
+  { name: "CISCE", detail: "ICSE and ISC board examinations", coverage: "Timetables, examination notices, results and circulars", url: "https://cisce.org/" },
+  { name: "CTET", detail: "Central Teacher Eligibility Test", coverage: "Information bulletins, city slips, admit cards, answer keys and results", url: "https://ctet.nic.in/" },
+];
+
+const categories = [
+  ["01", "Admit cards & hall tickets", "Download instructions and candidate-login links from the issuing authority."],
+  ["02", "Exam city & application status", "Check city intimation, application acceptance and correction-window notices."],
+  ["03", "Answer keys & objections", "Find provisional and final answer keys, response sheets and objection windows."],
+  ["04", "Results & scorecards", "Check stage-wise results, marks, scorecards and qualifying status."],
+  ["05", "Cut-offs & merit lists", "Review official cut-offs, selection lists, waiting lists and document-verification notices."],
+  ["06", "Recruitment & online forms", "Find vacancies, eligibility, application dates, fees and official advertisements."],
+  ["07", "Exam dates & syllabus", "Track official calendars, revised schedules, syllabus and exam pattern notices."],
+  ["08", "Admissions & scholarships", "Find entrance admissions, counselling schedules and scholarship notices."],
+];
+
+export default function ExamUpdatesPage() {
+  return <><SiteHeader /><main id="main-content">
+    <section className="page-hero page-wrap"><span className="eyebrow">EXAM INFORMATION / LIVE SOURCE DIRECTORY</span><h1>Every exam stage.<br /><em>One starting point.</em></h1><p className="page-lead">Find admit cards, results, answer keys, application status, recruitment notices and exam schedules. Discover updates through trusted information portals, then verify and complete every action on the official authority website.</p></section>
+    <section className="content-section page-wrap">
+      <div className="section-intro compact"><div><span className="eyebrow">WHAT YOU CAN FIND</span><h2>From application<br /><em>to final result.</em></h2></div><p>Follow the full examination lifecycle. The page links to source websites; it does not pretend to host a live government feed or issue official documents.</p></div>
+      <div className="question-source-grid">{categories.map(([number,title,detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">Exam lifecycle</span></div><h4>{title}</h4><p>{detail}</p></article>)}</div>
+      <div className="section-intro compact source-section-heading"><div><span className="eyebrow">DISCOVERY PORTALS</span><h2>Find the update.<br /><em>Trace its source.</em></h2></div><p>These independent portals can help surface notices across many departments. They are not government authorities. Use them for discovery, not as the final source for applications, payments or downloads.</p></div>
+      <div className="question-source-grid">{discoverySources.map((source,index) => <article className="question-source-card" key={source.name}><div><span className="question-source-index">0{index+1}</span><span className="question-source-tag">{source.detail}</span></div><h4>{source.name}</h4><strong>{source.coverage}</strong><a href={source.url} target="_blank" rel="noreferrer">Open source website ↗</a></article>)}</div>
+      <div className="section-intro compact source-section-heading"><div><span className="eyebrow">OFFICIAL DOWNLOAD & RESULT PORTALS</span><h2>Final confirmation<br /><em>belongs to the authority.</em></h2></div><p>Use these issuing bodies to verify the notice number, exam cycle, candidate login, admit card, result PDF and subsequent corrigenda.</p></div>
+      <div className="opportunity-directory">{authorities.map((authority,index) => <a href={authority.url} target="_blank" rel="noreferrer" key={authority.name}><span className="directory-number">0{index+1}</span><span><strong>{authority.name}</strong><small>{authority.detail} · {authority.coverage}</small></span><b>↗</b></a>)}</div>
+      <div className="verification-panel"><span className="eyebrow">CANDIDATE SAFETY</span><h3>Never hand over your login.</h3><p>R-Alpha Education will not ask for your application password, OTP, Aadhaar details or exam login. Do not enter these details on an aggregator or send them to anyone. For an admit card, result scorecard, objection or application payment, move to the official authority portal and check the domain before signing in.</p></div>
+      <p className="roadmap-footnote">R-Alpha Education is an independent education platform and is not affiliated with Sarkari Result, FreeJobAlert, UPSC, SSC, NTA, RRB, IBPS or any examination authority. External websites own and maintain their content. Always follow the latest official notice.</p>
+    </section>
+  </main><SiteFooter /></>;
+}
