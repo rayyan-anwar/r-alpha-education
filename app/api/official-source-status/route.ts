@@ -25,7 +25,7 @@ async function checkSource(source: Source) {
       method: "GET",
       headers: { "user-agent": "R-Alpha-Education-Source-Health/1.0 (+https://r-alpha-education.vercel.app)", accept: "text/html,application/xhtml+xml" },
       redirect: "manual",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
     await response.body?.cancel();
@@ -52,12 +52,8 @@ export async function GET() {
   if (error) return NextResponse.json({ error: "Source directory is temporarily unavailable." }, { status: 503 });
 
   const sources = (data ?? []) as Source[];
-  const results: Awaited<ReturnType<typeof checkSource>>[] = [];
-  for (let index = 0; index < sources.length; index += 4) {
-    const batch = await Promise.all(sources.slice(index, index + 4).map(checkSource));
-    results.push(...batch);
-  }
+  const results = await Promise.all(sources.map(checkSource));
   return NextResponse.json({ sources: results, checkedAt: new Date().toISOString() }, {
-    headers: { "Cache-Control": "private, max-age=300, stale-while-revalidate=600" },
+    headers: { "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600" },
   });
 }
