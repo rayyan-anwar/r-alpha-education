@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { InfinityMark } from "./infinity-mark";
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <Link className="wordmark footer-wordmark" href="/">
-        <span className="wordmark-symbol">R</span>
+        <InfinityMark />
         <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
       </Link>
       <p>Learn. Prepare. Apply. Grow.</p>
