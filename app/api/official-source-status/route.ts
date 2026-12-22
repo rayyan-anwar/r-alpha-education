@@ -9,7 +9,7 @@ const allowedHosts = new Set([
   "cbse.gov.in", "cisce.org", "ctet.nic.in", "uppsc.up.nic.in",
   "upsssc.gov.in", "scholarships.gov.in", "scholarship.up.gov.in",
   "ugc.gov.in", "aicte-india.org", "ncs.gov.in", "employmentnews.gov.in",
-  "sarkariresult.com", "freejobalert.com",
+  "sarkariresult.com", "freejobalert.com", "rbi.org.in", "ipa.org.in", "nhpcindia.com",
 ]);
 
 type Source = { id: string; name: string; authority_type: string; url: string };
