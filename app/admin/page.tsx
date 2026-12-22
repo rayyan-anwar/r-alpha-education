@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { indiaStatesAndTerritories } from "@/lib/india-states";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission, permanentlyDeleteEditorialRecord } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, publishTeacherLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission, permanentlyDeleteEditorialRecord } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -28,9 +28,10 @@ export default async function AdminPage({ searchParams }: Props) {
     isAdmin ? supabase.from("user_data_requests").select("id,user_id,request_type,details,status,created_at").in("status", ["pending", "in_progress"]).order("created_at", { ascending: true }).limit(100) : Promise.resolve({ data: [] }),
   ]);
 
-  const [{ data: contentCourses }, { data: contentSections }, { data: editorialLogs }, { data: liveOpportunities }, { data: liveScholarships }, { data: liveExams }] = await Promise.all([
+  const [{ data: contentCourses }, { data: contentSections }, { data: contentLessons }, { data: editorialLogs }, { data: liveOpportunities }, { data: liveScholarships }, { data: liveExams }] = await Promise.all([
     supabase.from("courses").select("id,title,status,description,subject,level,delivery_mode,access_type,price_inr,enrollment_url").in("status", ["draft", "published"]).order("title").limit(100),
     supabase.from("course_sections").select("id,title,course_id").order("title").limit(200),
+    supabase.from("course_lessons").select("id,section_id,title,lesson_type,body_markdown,content_url,duration_minutes,created_at").eq("published", false).order("created_at", { ascending: true }).limit(200),
     isAdmin ? supabase.from("editorial_audit_log").select("id,table_name,record_id,action,changed_at,actor_id,old_record,new_record").order("changed_at", { ascending: false }).limit(50) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("opportunities").select("id,title,status,deadline,summary,eligibility,location,official_notice_url,publication_date,minimum_qualification,age_minimum,age_maximum,eligible_categories").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("scholarships").select("id,title,status,deadline,summary,eligibility,location,official_notice_url,publication_date,minimum_qualification,age_minimum,age_maximum,eligible_categories").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
@@ -215,6 +216,17 @@ export default async function AdminPage({ searchParams }: Props) {
               <label><input type="checkbox" name="lessonReviewed" value="yes"/> I reviewed the content and have permission to publish it</label>
               <button className="button button-dark" type="submit">Save lesson</button>
             </form>
+            <div className="admin-calendar-section">
+              <div className="section-intro compact"><div><span className="eyebrow">TEACHER CONTENT REVIEW</span><h3>Draft lessons awaiting <em>publication.</em></h3></div><p>Only publish after checking the lesson, the destination URL and the content reuse rights. The parent course must already be published.</p></div>
+              {(contentLessons ?? []).length === 0 ? <div className="admin-empty">No teacher lesson drafts are waiting for review.</div> : (contentLessons ?? []).map((lesson) => {
+                const section = (contentSections ?? []).find((item) => item.id === lesson.section_id);
+                const course = (contentCourses ?? []).find((item) => item.id === section?.course_id);
+                return <article className="admin-record" key={lesson.id}>
+                  <div><span className="eyebrow">{course?.title ?? "Course"} · {section?.title ?? "Section"} · {lesson.lesson_type}</span><h3>{lesson.title}</h3><p>{lesson.duration_minutes} minutes · Submitted {new Date(lesson.created_at).toLocaleDateString("en-IN")}</p>{lesson.body_markdown && <p>{lesson.body_markdown.slice(0, 500)}{lesson.body_markdown.length > 500 ? "…" : ""}</p>}{lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">Review resource ↗</a>}</div>
+                  <form action={publishTeacherLesson} className="admin-form"><input type="hidden" name="lessonId" value={lesson.id}/><label><input type="checkbox" name="preview" value="yes"/> Make this a free preview lesson</label><button className="button button-dark" type="submit" disabled={course?.status !== "published"}>Approve and publish lesson</button>{course?.status !== "published" && <p className="roadmap-footnote">Publish the parent course before releasing its lessons.</p>}</form>
+                </article>;
+              })}
+            </div>
           </section>
           <section className="admin-calendar-section">
             <div className="section-intro compact">
