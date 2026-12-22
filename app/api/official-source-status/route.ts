@@ -24,7 +24,7 @@ async function checkSource(source: Source) {
     const response = await fetch(url, {
       method: "GET",
       headers: { "user-agent": "R-Alpha-Education-Source-Health/1.0 (+https://r-alpha-education.vercel.app)", accept: "text/html,application/xhtml+xml" },
-      redirect: "follow",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
