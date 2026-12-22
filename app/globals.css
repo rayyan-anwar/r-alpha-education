@@ -561,3 +561,221 @@
 @media(prefers-reduced-motion:reduce){
   .infinity-mark,.infinity-mark:before,.infinity-mark:after{animation:none!important}
 }
+
+
+/* R-Alpha Education · premium midnight edition */
+:root{
+ color-scheme:dark;
+ --ink:#edf0f5;
+ --muted:#a5adbc;
+ --paper:#0b1020;
+ --white:#121a2c;
+ --line:rgba(191,202,224,.15);
+ --forest:#16223a;
+ --moss:#d6b77a;
+ --pale:#172238;
+ --green:#d6b77a;
+ --wash:#172238;
+ --surface:#121b2e;
+ --serif:Georgia,"Times New Roman",serif;
+ --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+html{background:#0b1020}
+body{
+ background:
+  radial-gradient(ellipse at 82% 0%,rgba(74,91,133,.18),transparent 34rem),
+  radial-gradient(ellipse at 4% 28%,rgba(44,76,83,.14),transparent 32rem),
+  #0b1020;
+ color:var(--ink);
+ font-family:var(--sans);
+}
+::selection{background:rgba(214,183,122,.28);color:#fff}
+a:focus-visible,:where(button,input,select,textarea,[role="button"],summary):focus-visible{outline-color:#e4c98f}
+.site-header{
+ background:rgba(10,15,29,.88);
+ border-bottom:1px solid var(--line);
+ backdrop-filter:blur(18px) saturate(140%);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+ box-shadow:0 8px 32px rgba(0,0,0,.14);
+}
+.wordmark-symbol,.footer-wordmark .wordmark-symbol{
+ background:linear-gradient(145deg,#e6cf9d,#a98246);
+ color:#101727;
+ box-shadow:0 0 22px rgba(214,183,122,.18);
+ border-radius:11px;
+}
+.wordmark-type{color:#f4f1e9;letter-spacing:.15em}
+.wordmark-type small{color:#aeb7c8}
+.main-nav a,.header-action{color:#c0c8d6}
+.main-nav a:hover,.underlined-link:hover{color:#f0d49b}
+.header-action{border:1px solid rgba(214,183,122,.4);border-radius:999px}
+.header-action:hover{background:rgba(214,183,122,.1);border-color:#d6b77a}
+.home-hero{padding-top:92px}
+.hero-kicker,.eyebrow,.aside-label{color:#d2b77f}
+.kicker-rule{background:#d6b77a}
+.home-hero h1,.page-hero h1,.section-intro h2,.source-copy h2{
+ color:#f2f3f6;
+}
+.home-hero h1 em,.page-hero h1 em,.section-intro h2 em,.principle-inner h2 em,.source-copy h2 em,
+.form-heading h2 em,.passport-list-head h2 em,.calendar-empty h2 em,
+.practice-heading h2 em,.practice-sidebar h2 em,.question-bank-heading h2 em,
+.partner-revenue-intro h2 em,.question-source-heading h3 em{color:#e0c38c}
+.hero-intro,.page-lead,.section-intro>p,.source-copy>p{color:#aeb7c7}
+.hero-aside{border-color:var(--line)}
+.hero-aside p{color:#e4e7ed}
+.aside-bottom,.hero-foot{color:#8793a8}
+.hero-foot,.page-hero{border-color:var(--line)}
+.button-dark,.opportunity-filters button,.question-bank-actions .button,.auth-form button{
+ background:linear-gradient(135deg,#e6cf9d,#b58c52);
+ color:#111827;
+ border:1px solid rgba(255,235,190,.55);
+ border-radius:999px;
+ box-shadow:0 8px 24px rgba(181,140,82,.14);
+}
+.button-dark span{color:#273044}
+.button-dark:hover,.opportunity-filters button:hover{background:linear-gradient(135deg,#f2dfb5,#c49b5d)}
+.underlined-link{color:#e2c58e;border-color:rgba(214,183,122,.5)}
+.pathway-section,.source-preview,.content-section{color:var(--ink)}
+.pathway-list,.source-directory,.exam-directory,.opportunity-directory,
+.live-listings,.calendar-events,.passport-entries,.roadmap-list,
+.practice-question,.question-bank,.question-source-directory{border-color:var(--line)}
+.pathway-row,.source-directory>a,.opportunity-directory>a,.calendar-event,
+.live-listing,.passport-entry,.roadmap-task{border-color:var(--line)}
+.pathway-row:hover,.source-directory>a:hover,.opportunity-directory>a:hover{background:rgba(255,255,255,.025)}
+.pathway-title,.pathway-description,.pathway-number,.pathway-arrow{color:inherit}
+.pathway-description,.page-lead,.roadmap-footnote,.calendar-empty p{color:var(--muted)}
+.principle-band,.verification-panel{
+ background:
+  radial-gradient(ellipse at 88% 10%,rgba(214,183,122,.13),transparent 34rem),
+  linear-gradient(135deg,#17243b,#10182a 70%,#142b31);
+ border-top:1px solid rgba(214,183,122,.17);
+ border-bottom:1px solid rgba(214,183,122,.17);
+}
+.principle-inner>p,.verification-panel p{color:#c0c8d5}
+.principle-inner .eyebrow,.verification-panel .eyebrow{color:#e1c58f}
+.site-footer{
+ background:#080d19;
+ border-top:1px solid rgba(214,183,122,.2);
+ color:#f0f1f4;
+}
+.footer-wordmark .wordmark-type small{color:#aab4c5}
+.site-footer>p,.site-footer>small{color:#9ba6b8}
+.detail-grid,.teacher-directory,.course-directory,.account-grid{border-color:var(--line);background:var(--line)}
+.detail-grid article,.teacher-card,.course-card,.account-grid>a,.account-grid>.notification-item{background:#111a2d}
+.detail-grid article+article{border-color:var(--line)}
+.detail-grid h3,.teacher-card h2,.course-card h2,.account-grid>a strong{color:#f0f1f5}
+.detail-grid p,.teacher-card p,.course-card>p,.course-card-top span,.course-card-meta span{color:#aeb7c7}
+.status-note,.workspace-notice,.calendar-empty,.auth-message,.policy-review-note,
+.question-source-note,.partner-status,.practice-explanation,.bank-explanation{
+ background:#17243a;
+ border-color:rgba(214,183,122,.5);
+ color:#d2d8e2;
+}
+.status-note p,.workspace-notice span,.auth-message p,.auth-footnote{color:#aeb8c8}
+.question-source-card,.partner-form-card,.partner-ad-card,.question-bank,
+.partner-revenue-workspace,.auth-card,.admin-form,.passport-form{
+ background:linear-gradient(155deg,rgba(25,37,59,.94),rgba(15,24,41,.96));
+ border:1px solid rgba(185,198,221,.16);
+ border-radius:16px;
+ box-shadow:0 14px 40px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.035);
+}
+.question-source-card:hover,.partner-ad-card:hover,.youtube-video-card:hover,
+.detail-grid article:hover,.learning-tool-card:hover{
+ border-color:rgba(214,183,122,.48);
+ box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 1px rgba(214,183,122,.06);
+}
+.question-source-index,.directory-number,.pathway-number,.roadmap-day,
+.entry-org,.live-listing-top strong,.live-listing-top .status-tentative{color:#dfc28a}
+.question-source-tag,.question-source-tag.is-official{
+ background:rgba(214,183,122,.12);
+ color:#e6d2a9;
+ border:1px solid rgba(214,183,122,.16);
+}
+.question-source-card h4,.question-source-card strong,.question-source-card p{color:#e3e7ef}
+.question-source-card a,.footer-links a,.policy-page a,.auth-footnote a,
+.course-card-actions button,.partner-ad-card a{color:#e1c58e}
+.question-source-card a{border-color:rgba(214,183,122,.4)}
+.opportunity-filters input,.opportunity-filters select,
+.form-fields input,.filter-label select,.stage-control select,
+.auth-form input,.auth-form textarea,.auth-form select,
+.admin-form input,.admin-form textarea,.question-bank-controls select,
+.question-bank-author input,.question-bank-author textarea,.question-bank-author select,
+.partner-form-card input,.partner-form-card select,.partner-form-card textarea,
+.partner-admin-fields input,.partner-admin-fields select,
+.youtube-search-form input{
+ background:#0d1628;
+ color:#f1f3f7;
+ border:1px solid rgba(185,198,221,.2);
+ border-radius:9px;
+}
+input::placeholder,textarea::placeholder{color:#7e8ba1}
+.form-fields label,.filter-label,.stage-control,.auth-form label,
+.admin-form label,.partner-form-card label,.partner-admin-fields label,
+.opportunity-filters label{color:#c1cad8}
+.auth-card h1,.account-page>h1,.admin-form h2,.form-heading h2,
+.passport-list-head h2,.practice-heading h2,.practice-sidebar h2,
+.question-bank-heading h2,.partner-revenue-intro h2,.question-source-heading h3,
+.calendar-event h2,.live-listing h3,.entry-main h3,.policy-section h2{color:#f0f2f6}
+.auth-card h1 em,.account-page>h1 em,.admin-layout .page-hero-title em{color:#e0c38c}
+.auth-provider-light{background:#f4f2ed!important;color:#1a2638!important;border-color:#d7dce4!important}
+.auth-divider{color:#98a4b8}
+.auth-divider:before,.auth-divider:after{background:var(--line)}
+.auth-form input:focus,.auth-form textarea:focus,.form-fields input:focus,
+.question-bank-controls select:focus{outline-color:#d6b77a}
+.account-grid>a:hover{background:#1b2941}
+.account-grid>a span,.account-grid>a small,.notification-item>span,.notification-item>small{color:#aeb7c7}
+.account-profile,.account-profile small,.admin-record p,.admin-empty{color:#aeb7c7}
+.admin-record,.admin-edit,.policy-section,.data-rights-section,.data-request-history{border-color:var(--line)}
+.admin-record button,.admin-edit .admin-form{background:#121d31;color:#e7ebf2;border-color:var(--line)}
+.admin-form input,.admin-form textarea,.auth-form textarea{background:#0d1628;color:#f1f3f7}
+.live-listing-top span,.live-listing>p,.live-listing-meta,.calendar-event p,
+.entry-meta,.roadmap-copy small,.policy-section p,.policy-footnote{color:#aeb7c7}
+.calendar-event-date{border-color:var(--line)}
+.calendar-empty h2 em{color:#e0c38c}
+.opportunity-filters{border-color:var(--line)}
+.opportunity-filters input,.opportunity-filters select{background:#0d1628;color:#f0f2f6;border-color:var(--line)}
+.opportunity-filters>a{color:#d8c18f}
+.progress-track{background:#27344b}
+.progress-track span{background:linear-gradient(90deg,#9b7847,#e5cd99)}
+.roadmap-progress,.roadmap-task,.roadmap-list{border-color:var(--line)}
+.roadmap-copy strong,.roadmap-progress strong,.empty-state strong{color:#eef0f4}
+.practice-section-tab{background:#111a2c;color:#c3cada;border-color:var(--line);border-radius:999px}
+.practice-section-tab.is-active{background:#dfc38e;color:#172033;border-color:#dfc38e}
+.practice-options label,.bank-options label{
+ background:#101a2d;color:#dce2ec;border-color:var(--line);border-radius:10px;
+}
+.practice-options label:has(input:checked),.bank-options label.is-correct{
+ background:rgba(67,130,100,.17);border-color:#6da78b;
+}
+.practice-options label.is-wrong,.bank-options label.is-wrong{background:rgba(165,76,68,.14);border-color:#b77c74}
+.practice-sidebar{background:linear-gradient(160deg,#17243a,#111b2e);border:1px solid var(--line);border-radius:16px}
+.practice-count{border-color:var(--line);color:#b9c3d3}
+.youtube-mark{color:#e1c58e}
+.youtube-search-form button,.youtube-thumbnail span{
+ background:linear-gradient(135deg,#e6cf9d,#b58c52);color:#121a2b;border-radius:999px
+}
+.youtube-video-card{background:#121c30;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.youtube-video-copy h3{color:#eef1f6}
+.youtube-video-copy p,.youtube-disclaimer,.youtube-status{color:#aeb7c7}
+.youtube-results-meta{color:#d6deeb}
+.teacher-section{background:#111b2e;border-color:var(--line);border-radius:12px}
+.teacher-section>div>p,.teacher-lesson{color:#aeb7c7}
+.teacher-lesson{background:#17243a}
+.infinity-mark{
+ background:linear-gradient(145deg,#e6cf9d,#a98246);
+ color:#101727;border-color:rgba(255,231,181,.5);
+ text-shadow:0 0 12px rgba(255,244,210,.55);
+ box-shadow:0 0 26px rgba(214,183,122,.2);
+}
+.infinity-mark:before,.infinity-mark:after{border-color:rgba(214,183,122,.55)}
+.infinity-mark--hero{background:transparent;color:#e2c58e;border-color:rgba(214,183,122,.4)}
+@media(max-width:600px){
+ .site-header{background:rgba(10,15,29,.96)}
+ .main-nav{scrollbar-width:thin;scrollbar-color:#8c754f transparent}
+ .hero-grid{gap:32px}
+ .home-hero{padding-top:58px}
+ .question-source-card,.partner-form-card{border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
