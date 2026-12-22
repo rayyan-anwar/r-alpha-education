@@ -50,7 +50,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const upcoming = (sessions ?? []).filter((session) => (session.status === "scheduled" || session.status === "live") && new Date(session.ends_at).getTime() >= now);
-  const past = (sessions ?? []).filter((session) => session.status === "completed" || new Date(session.ends_at).getTime() < now);
+  const past = (sessions ?? []).filter((session) => session.status === "completed" || session.status === "cancelled" || new Date(session.ends_at).getTime() < now);
 
   return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
     <section className="page-hero">
