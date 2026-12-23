@@ -842,3 +842,17 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 .notice-filter-reset:hover{background:var(--ink);color:#fff}
 @media(max-width:760px){.notice-filter-panel{grid-template-columns:1fr 1fr}.notice-search-label{grid-column:1/-1}.notice-filter-reset{width:100%}}
 @media(max-width:420px){.notice-filter-panel{grid-template-columns:1fr}.notice-search-label{grid-column:auto}}
+
+
+/* Personalised exam update alerts */
+.notice-alerts{margin:0 0 30px;padding:20px;border:1px solid var(--line);background:#f8faf6}
+.notice-alerts-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+.notice-alerts-heading h3{font:25px var(--serif);font-weight:400;margin:7px 0 0}
+.notice-alerts-heading>span,.notice-alert-item>div>span{font-size:9px;color:var(--muted)}
+.notice-alert-item{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.notice-alert-item>div{display:grid;gap:6px;min-width:0}
+.notice-alert-item>div>a{font:17px var(--serif);color:var(--ink);text-decoration:none}
+.notice-alert-item>div>a:hover{text-decoration:underline;text-underline-offset:3px}
+.notice-alert-item button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 12px;font:700 9px Arial,sans-serif;cursor:pointer}
+.notice-alert-item button:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.notice-alerts{padding:15px}.notice-alert-item{align-items:flex-start}.notice-alert-item>div>a{font-size:15px}.notice-alert-item button{padding:8px}}
