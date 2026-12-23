@@ -21,7 +21,7 @@ export default function Home() {
       <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward <InfinityMark className="infinity-mark--hero" /></div>
       <div className="hero-grid"><div>
         <h1>Make your next<br /><em>move count.</em></h1>
-        <p className="hero-intro">A practical place to learn, prepare for exams, discover trusted learning resources and find education and career opportunities. Built around students, not subscriptions.</p>
+        <p className="hero-intro">A student-first place to explore learning resources, prepare for exams and follow education and career opportunities back to their original sources.</p>
         <div className="hero-actions"><a className="button button-dark" href="/learn">Start exploring <span>↗</span></a><a className="underlined-link" href="/library">Explore the student library ↗</a></div>
       </div><aside className="hero-aside"><span className="aside-label">OUR PROMISE</span><p>Useful information should be easy to find. The original source should always be one click away.</p><div className="aside-bottom"><span>01</span><span>LEARN WITH PURPOSE</span></div></aside></div>
       <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div><div className="overview-motion-note" aria-hidden="true"><span>LEARN</span><i /><span>PRACTISE</span><i /><span>PROGRESS</span></div>
