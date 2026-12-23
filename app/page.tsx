@@ -18,7 +18,8 @@ const sources = [
 export default function Home() {
   return <><SiteHeader /><main id="main-content">
     <section className="home-hero page-wrap overview-motion">
-      <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward <InfinityMark className="infinity-mark--hero" /></div>
+      <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward</div>
+      <div className="hero-infinity-stage" aria-label="R-Alpha infinity symbol"><InfinityMark className="infinity-mark--hero infinity-mark--animated" /></div>
       <div className="hero-grid"><div>
         <h1>Make your next<br /><em>move count.</em></h1>
         <p className="hero-intro">A practical place to learn, prepare for exams, discover trusted learning resources and find education and career opportunities. Built around students, not subscriptions.</p>
