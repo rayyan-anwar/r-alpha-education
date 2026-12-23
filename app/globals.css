@@ -954,3 +954,55 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 @media(prefers-reduced-motion:reduce){
   .infinity-mark .infinity-mark-art path{animation:none!important;stroke-dasharray:none}
 }
+
+
+/* Mobile workspace fit: keep the fixed navigation rail from pushing content off-screen */
+@media(max-width:760px){
+  .workspace-header{
+    width:calc(100% - 248px);
+    min-width:0;
+    margin-left:248px;
+    padding:0 14px;
+    gap:8px;
+  }
+  .workspace-header .header-context{font-size:7px;letter-spacing:.12em}
+  #main-content.page-wrap{
+    width:calc(100vw - 280px);
+    max-width:none;
+    margin-left:264px;
+    margin-right:16px;
+    padding-top:38px;
+    padding-bottom:64px;
+  }
+  .page-hero{padding-top:38px;padding-bottom:34px}
+  .page-hero h1{font-size:clamp(36px,8vw,54px);line-height:.98;overflow-wrap:normal}
+  .page-lead{font-size:13px;line-height:1.65}
+  .attendance-topline{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .attendance-topline p{font-size:10px}
+  .attendance-source-link{justify-self:start}
+  .attendance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .attendance-metrics article{padding:14px 12px;min-width:0}
+  .attendance-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .attendance-table-wrap table{min-width:680px}
+  .site-footer{
+    width:calc(100% - 248px);
+    margin-left:248px;
+    padding:18px 14px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .site-footer>p{font-size:12px}
+}
+@media(max-width:430px){
+  #main-content.page-wrap{width:calc(100vw - 264px);margin-left:256px;margin-right:8px}
+  .workspace-header{width:calc(100% - 240px);margin-left:240px;padding-inline:10px}
+  .student-sidebar{width:240px;padding-inline:13px}
+  .site-footer{width:calc(100% - 240px);margin-left:240px;padding-inline:10px}
+}
+
+/* Keep the signature infinity visibly moving, with a gentler reduced-motion pace */
+@media(prefers-reduced-motion:reduce){
+  .infinity-mark{animation:ra-education-breathe 12s ease-in-out infinite!important}
+  .infinity-mark:before,.infinity-mark:after{animation:ra-education-ripple 12s ease-out infinite!important}
+  .infinity-mark .infinity-mark-art path{animation:ra-infinity-travel 12s linear infinite!important}
+}
