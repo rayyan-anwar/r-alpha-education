@@ -8,7 +8,7 @@ export const metadata = { title: "Practice and question banks", description: "Pr
 
 export default function PracticePage() {
   return <><SiteHeader /><main id="main-content">
-    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / PRACTICE</span><h1>Learn by doing.<br /><em>Improve with review.</em></h1><p className="page-lead">A short practice set with explanations, alongside a simple topic checklist. Use official syllabi to plan exam-specific preparation.</p></section>
-    <section className="content-section page-wrap"><PartnerRevenueWorkspace /><QuestionBankWorkspace /><PracticeWorkspace /></section>
+    <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / PRACTICE</span><h1>Learn by doing.<br /><em>Improve with review.</em></h1><p className="page-lead">Start with the sample test to understand how questions, answers and explanations work. For exam-specific practice, open a published question bank below. The sample test is general aptitude practice, not an official UPSC, NDA or board paper.</p></section>
+    <section className="content-section page-wrap"><PracticeWorkspace /><QuestionBankWorkspace /><PartnerRevenueWorkspace /></section>
   </main><SiteFooter /></>;
 }
