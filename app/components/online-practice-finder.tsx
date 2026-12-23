@@ -92,6 +92,6 @@ export function OnlinePracticeFinder() {
       <div><strong>{source.name}</strong><small>{source.note}</small></div>
       <a href={searchUrl(source.domain)} target="_blank" rel="noopener noreferrer">Search source <span aria-hidden="true">↗</span></a>
     </article>)}</div>
-    <p className="online-practice-disclaimer">Search results are live links to third-party publishers, not questions imported into R-Alpha. Check the paper year, syllabus and answer key before using a resource. Reuse or redistribution requires the publisher's licence or permission.</p></>}
+    <p className="online-practice-disclaimer">Search results are live links to third-party publishers, not questions imported into R-Alpha. Check the paper year, syllabus and answer key before using a resource. Reuse or redistribution requires the publisher&apos;s licence or permission.</p></>}
   </section>;
 }
