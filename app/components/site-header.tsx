@@ -16,12 +16,12 @@ export function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <aside className="student-sidebar" aria-label="Student navigation">
+      <aside className="student-sidebar" aria-label="Workspace navigation">
         <Link className="wordmark sidebar-brand" href="/" aria-label="R-Alpha Education home">
           <InfinityMark />
           <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
         </Link>
-        <div className="sidebar-caption">YOUR LEARNING SPACE</div>
+        <div className="sidebar-caption">YOUR R-ALPHA WORKSPACE</div>
         <nav className="sidebar-nav" aria-label="Main navigation">
           {groups.map((group) => (
             <section className="sidebar-group" key={group.title}>
