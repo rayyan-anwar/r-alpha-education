@@ -1,0 +1,166 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createBrowserClient } from "@supabase/ssr";
+
+type Course = { id: string; title: string; subject: string; status?: string; enrolled_at?: string; enrollment_status?: string };
+type Student = { id: string; display_name: string | null; state: string | null; education_level: string | null; course_title: string };
+type Assignment = { id: string; title: string; course_title: string; due_at: string | null; status: string };
+type Submission = { id: string; assignment_title: string; student_name: string; status: string; score: number | null; submitted_at: string };
+type Attempt = { id: string; score: number; max_score: number; correct_answers: number; wrong_answers: number; completed_at: string };
+type Props = {
+  role: "student" | "teacher";
+  userId: string;
+  courses: Course[];
+  students: Student[];
+  assignments: Assignment[];
+  submissions: Submission[];
+  attempts: Attempt[];
+  lessonsCompleted: number;
+  totalSubmissions: number;
+};
+
+const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Not set";
+const scoreLabel = (score: number | null) => score === null ? "Awaiting review" : String(score);
+
+export function LiveLearningDashboard(props: Props) {
+  const router = useRouter();
+  const [connection, setConnection] = useState<"connecting" | "live" | "offline">("connecting");
+  const [lastSync, setLastSync] = useState("Loading live connection…");
+
+  useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) {
+      setConnection("offline");
+      setLastSync("Live connection is not configured");
+      return;
+    }
+
+    const supabase = createBrowserClient(url, key);
+    const channel = supabase.channel("learning-dashboard-" + props.userId);
+    let refreshTimer: number | undefined;
+    const onChange = () => {
+      setLastSync("Updated " + new Date().toLocaleTimeString("en-IN"));
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => router.refresh(), 300);
+    };
+
+    const tables = props.role === "teacher"
+      ? [
+          ["courses", "instructor_id"],
+          ["course_enrollments", null],
+          ["course_assignments", "teacher_id"],
+          ["assignment_submissions", null],
+          ["profiles", null],
+        ] as const
+      : [
+          ["course_enrollments", "user_id"],
+          ["quiz_attempts", "user_id"],
+          ["lesson_progress", "user_id"],
+        ] as const;
+
+    for (const [table, filterColumn] of tables) {
+      const config: { event: "*"; schema: "public"; table: string; filter?: string } = {
+        event: "*",
+        schema: "public",
+        table,
+      };
+      if (filterColumn) config.filter = filterColumn + "=eq." + props.userId;
+      channel.on("postgres_changes", config, onChange);
+    }
+
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        setConnection("live");
+        setLastSync("Connected · " + new Date().toLocaleTimeString("en-IN"));
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        setConnection("offline");
+        setLastSync("Live feed disconnected. Refresh to retry.");
+      }
+    });
+
+    return () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      void supabase.removeChannel(channel);
+    };
+  }, [props.role, props.userId, router]);
+
+  const activeStudents = props.students.length;
+  const pending = props.submissions.filter((item) => item.status === "submitted").length;
+  const graded = props.submissions.filter((item) => item.status === "graded" || item.status === "returned").length;
+  const accuracy = props.attempts.length
+    ? Math.round(props.attempts.reduce((sum, item) => sum + (item.max_score ? item.score / item.max_score : 0), 0) / props.attempts.length * 100)
+    : 0;
+
+  return (
+    <section className="live-command-centre" aria-label="Live learning dashboard">
+      <div className="command-grid-overlay" aria-hidden="true" />
+      <header className="command-centre-header">
+        <div>
+          <span className="command-kicker">R-ALPHA · LEARNING INTELLIGENCE</span>
+          <h2>{props.role === "teacher" ? "Educator command" : "Student command"} <em>centre.</em></h2>
+          <p>Real records. Secure access. Live database updates.</p>
+        </div>
+        <div className="live-connection">
+          <span className={"live-indicator " + (connection === "live" ? "is-live" : connection === "offline" ? "is-offline" : "")} />
+          <div><strong>{connection === "live" ? "LIVE SYNC" : connection === "offline" ? "SYNC PAUSED" : "CONNECTING"}</strong><small>{lastSync}</small></div>
+        </div>
+      </header>
+
+      {props.role === "teacher" ? (
+        <>
+          <div className="command-metrics">
+            <article><span>ENROLLED STUDENTS</span><strong>{activeStudents.toLocaleString("en-IN")}</strong><small>Across your courses</small></article>
+            <article><span>YOUR COURSES</span><strong>{props.courses.length.toLocaleString("en-IN")}</strong><small>Course records in your account</small></article>
+            <article><span>ASSIGNMENTS</span><strong>{props.assignments.length.toLocaleString("en-IN")}</strong><small>Published and draft work</small></article>
+            <article><span>TO REVIEW</span><strong>{pending.toLocaleString("en-IN")}</strong><small>{graded} already reviewed</small></article>
+          </div>
+
+          <div className="command-section-heading"><div><span>01 / LEARNER NETWORK</span><h3>Student records</h3></div><small>{activeStudents} visible enrolment records</small></div>
+          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>STUDENT</th><th>COURSE</th><th>EDUCATION</th><th>STATE</th><th>RECORD</th></tr></thead><tbody>
+            {props.students.map((student) => <tr key={student.id}><td><strong>{student.display_name || "Student account"}</strong><small className="record-id">{student.id.slice(0, 8).toUpperCase()}</small></td><td>{student.course_title}</td><td>{student.education_level || "Not provided"}</td><td>{student.state || "Not provided"}</td><td><span className="record-status status-active">ENROLLED</span></td></tr>)}
+            {!props.students.length && <tr><td colSpan={5} className="command-empty">No students are enrolled in your courses yet. New enrolments will appear here automatically.</td></tr>}
+          </tbody></table></div>
+
+          <div className="command-two-columns">
+            <section><div className="command-section-heading"><div><span>02 / TASK CONTROL</span><h3>Assignments</h3></div></div>
+              <div className="command-table-wrap"><table className="command-table"><thead><tr><th>ASSIGNMENT</th><th>COURSE</th><th>DUE</th><th>STATUS</th></tr></thead><tbody>
+                {props.assignments.map((item) => <tr key={item.id}><td>{item.title}</td><td>{item.course_title}</td><td>{dateLabel(item.due_at)}</td><td><span className="record-status">{item.status.toUpperCase()}</span></td></tr>)}
+                {!props.assignments.length && <tr><td colSpan={4} className="command-empty">No assignments have been created yet.</td></tr>}
+              </tbody></table></div>
+            </section>
+            <section><div className="command-section-heading"><div><span>03 / REVIEW QUEUE</span><h3>Recent submissions</h3></div></div>
+              <div className="command-table-wrap"><table className="command-table"><thead><tr><th>STUDENT</th><th>ASSIGNMENT</th><th>SCORE</th><th>STATUS</th></tr></thead><tbody>
+                {props.submissions.slice(0, 12).map((item) => <tr key={item.id}><td>{item.student_name}</td><td>{item.assignment_title}</td><td>{scoreLabel(item.score)}</td><td><span className={"record-status " + (item.status === "submitted" ? "status-pending" : "status-active")}>{item.status.toUpperCase()}</span></td></tr>)}
+                {!props.submissions.length && <tr><td colSpan={4} className="command-empty">Student submissions will appear here as soon as they are received.</td></tr>}
+              </tbody></table></div>
+            </section>
+          </div>
+          <p className="command-footnote">Student details are visible only for learners enrolled in courses you teach. Live sync reports database changes, not fabricated online-presence or attendance data.</p>
+        </>
+      ) : (
+        <>
+          <div className="command-metrics">
+            <article><span>MY COURSES</span><strong>{props.courses.length.toLocaleString("en-IN")}</strong><small>Current enrolments</small></article>
+            <article><span>TEST ATTEMPTS</span><strong>{props.attempts.length.toLocaleString("en-IN")}</strong><small>Saved practice records</small></article>
+            <article><span>AVERAGE SCORE</span><strong>{accuracy}%</strong><small>Across saved attempts</small></article>
+            <article><span>LESSONS COMPLETED</span><strong>{props.lessonsCompleted.toLocaleString("en-IN")}</strong><small>Recorded lesson progress</small></article>
+          </div>
+          <div className="command-section-heading"><div><span>01 / MY LEARNING</span><h3>Enrolled courses</h3></div><small>Live course records</small></div>
+          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>COURSE</th><th>SUBJECT</th><th>ENROLLED</th><th>STATUS</th></tr></thead><tbody>
+            {props.courses.map((course) => <tr key={course.id}><td><strong>{course.title}</strong></td><td>{course.subject}</td><td>{dateLabel(course.enrolled_at)}</td><td><span className="record-status status-active">{(course.enrollment_status || "active").toUpperCase()}</span></td></tr>)}
+            {!props.courses.length && <tr><td colSpan={4} className="command-empty">Your course enrolments will appear here when you join a course.</td></tr>}
+          </tbody></table></div>
+          <div className="command-section-heading"><div><span>02 / PERFORMANCE LOG</span><h3>Recent practice attempts</h3></div><small>Private to your account</small></div>
+          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>COMPLETED</th><th>SCORE</th><th>CORRECT</th><th>INCORRECT</th></tr></thead><tbody>
+            {props.attempts.map((item) => <tr key={item.id}><td>{dateLabel(item.completed_at)}</td><td><strong>{item.score} / {item.max_score}</strong></td><td>{item.correct_answers}</td><td>{item.wrong_answers}</td></tr>)}
+            {!props.attempts.length && <tr><td colSpan={4} className="command-empty">Your saved test attempts will appear here after your first signed-in test.</td></tr>}
+          </tbody></table></div>
+          <p className="command-footnote">Your academic records are private. Live sync refreshes this dashboard when your enrolments, lesson progress or practice results change.</p>
+        </>
+      )}
+    </section>
+  );
+}
