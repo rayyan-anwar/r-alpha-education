@@ -1,0 +1,120 @@
+"use client";
+
+import { FormEvent, useMemo, useState } from "react";
+
+type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
+type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
+type Video = { id: string; title: string; description: string; channel: string; publishedAt: string; thumbnail: string };
+type SearchPayload = { papers?: Paper[]; books?: Book[]; availability?: { papers?: boolean; books?: boolean }; note?: string };
+type VideoPayload = { configured?: boolean; videos?: Video[]; error?: string };
+type Tab = "all" | "videos" | "books" | "papers" | "pdf";
+
+const tabs: Array<{ id: Tab; label: string }> = [
+  { id: "all", label: "All resources" }, { id: "videos", label: "Videos" },
+  { id: "books", label: "Books" }, { id: "papers", label: "Research papers" }, { id: "pdf", label: "Open PDFs" },
+];
+
+export function DigitalLibrarySearch() {
+  const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const [tab, setTab] = useState<Tab>("all");
+  const [papers, setPapers] = useState<Paper[]>([]);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [videoConfigured, setVideoConfigured] = useState<boolean | null>(null);
+  const [message, setMessage] = useState("");
+  const [activePdf, setActivePdf] = useState<Paper | null>(null);
+
+  async function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const q = query.trim().slice(0, 120);
+    if (q.length < 2) return;
+    setSubmitted(q); setBusy(true); setMessage(""); setActivePdf(null);
+    setPapers([]); setBooks([]); setVideos([]);
+    try {
+      const [catalogueResponse, videoResponse] = await Promise.all([
+        fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store" }),
+        fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store" }),
+      ]);
+      const [catalogue, videoData] = await Promise.all([
+        catalogueResponse.json() as Promise<SearchPayload>,
+        videoResponse.json() as Promise<VideoPayload>,
+      ]);
+      if (!catalogueResponse.ok) throw new Error("Book and research search is temporarily unavailable.");
+      if (!videoResponse.ok && videoData.error) setMessage(videoData.error);
+      setPapers(catalogue.papers ?? []);
+      setBooks(catalogue.books ?? []);
+      setVideos(videoData.videos ?? []);
+      setVideoConfigured(videoData.configured ?? false);
+      if (!(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length)) {
+        setMessage("No matching resources were returned. Try a broader topic or use the official source searches below.");
+      } else if (videoData.configured === false) {
+        setMessage("Video search needs the administrator's YouTube API key. Books and research discovery are available without it.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Search could not be completed.");
+    } finally { setBusy(false); }
+  }
+
+  const filtered = useMemo(() => ({
+    videos: videos,
+    books: books,
+    papers: papers,
+    pdfs: papers.filter((paper) => paper.pdf),
+  }), [videos, books, papers]);
+
+  const show = (kind: Tab) => tab === "all" || tab === kind || (tab === "pdf" && kind === "papers");
+  const externalSearch = (site: string) => "https://www.google.com/search?q=" + encodeURIComponent(submitted + " " + site);
+
+  return <section className="digital-library-search" aria-labelledby="digital-library-search-title">
+    <div className="digital-library-heading">
+      <span className="eyebrow">R-ALPHA SMART LEARNING SEARCH</span>
+      <h2 id="digital-library-search-title">One topic. <em>Many ways to learn.</em></h2>
+      <p>Search videos, books and open-access research together. Results link to their original publishers and repositories.</p>
+    </div>
+    <form className="digital-library-form" onSubmit={search}>
+      <label className="sr-only" htmlFor="digital-library-query">Search a subject or topic</label>
+      <input id="digital-library-query" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
+      <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
+    </form>
+    <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>OpenAlex · Open Library · YouTube API (when configured)</span></div>
+    {submitted && <div className="digital-library-results" aria-live="polite">
+      <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
+      <div className="digital-library-tabs" role="group" aria-label="Filter resource type">
+        {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} onClick={() => setTab(item.id)}>{item.label}</button>)}
+      </div>
+      {message && <p className="digital-library-message" role="status">{message}</p>}
+      {show("videos") && filtered.videos.length > 0 && <section className="digital-library-group"><h3>Video lessons <span>{filtered.videos.length}</span></h3><div className="digital-library-video-grid">
+        {filtered.videos.map((video) => <article className="digital-library-video" key={video.id}>
+          <div className="digital-library-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(video.id)} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /><a href={"https://www.youtube.com/watch?v=" + encodeURIComponent(video.id)} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
+          <h4>{video.title}</h4><p>{video.channel}</p>
+        </article>)}
+      </div></section>}
+      {show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span>{filtered.books.length}</span></h3><div className="digital-library-list">
+        {filtered.books.map((book) => <article className="digital-library-item" key={book.key}>
+          {book.cover ? <img src={book.cover} alt="" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
+          <div><h4>{book.title}</h4><p>{book.authors}{book.year ? " · " + book.year : ""}</p><a href={book.url} target="_blank" rel="noopener noreferrer">View catalogue record ↗</a></div>
+        </article>)}
+      </div></section>}
+      {show("papers") && filtered.papers.length > 0 && <section className="digital-library-group"><h3>Research papers <span>{filtered.papers.length}</span></h3><div className="digital-library-list">
+        {filtered.papers.map((paper) => <article className="digital-library-paper" key={paper.id}>
+          <div><span className="digital-library-access">{paper.openAccess ? "OPEN ACCESS" : "PUBLISHER ACCESS"}</span><h4>{paper.title}</h4><p>{paper.authors}{paper.year ? " · " + paper.year : ""}</p>
+            <div className="digital-library-item-actions"><a href={paper.url} target="_blank" rel="noopener noreferrer">Publisher / repository ↗</a>{paper.pdf && <button type="button" onClick={() => setActivePdf(paper)}>Read available PDF</button>}</div>
+          </div>
+        </article>)}
+      </div></section>}
+      {show("pdf") && filtered.pdfs.length > 0 && <section className="digital-library-group"><h3>Open-access PDFs <span>{filtered.pdfs.length}</span></h3><p className="digital-library-small-note">Only PDF links explicitly identified by OpenAlex as open access are offered for preview. The original rights and reuse terms still apply.</p>
+        {activePdf && <div className="digital-library-pdf-viewer"><div><strong>{activePdf.title}</strong><button type="button" onClick={() => setActivePdf(null)}>Close reader</button></div><iframe src={activePdf.pdf} title={"PDF preview: " + activePdf.title} loading="lazy" /><a href={activePdf.pdf} target="_blank" rel="noopener noreferrer">Open original PDF ↗</a></div>}
+        <div className="digital-library-pdf-links">{filtered.pdfs.map((paper) => <button type="button" key={paper.id} onClick={() => setActivePdf(paper)}>{paper.title} <span>Read PDF</span></button>)}</div>
+      </section>}
+      {!filtered.videos.length && !filtered.books.length && !filtered.papers.length && !busy && <p className="digital-library-empty">No results in connected catalogues for this search.</p>}
+    </div>}
+    <div className="digital-library-official">
+      <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
+      <div>{[["DIKSHA","site:diksha.gov.in"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
+      <p>These are searches on the publishers' public websites, not a claim of an official API or NDLI integration. Open each result at its original source and follow its access terms.</p>
+    </div>
+    <p className="digital-library-disclaimer">R-Alpha does not copy or redistribute third-party material. PDF previews are shown only for records identified as open access; verify the individual licence before reuse. NDLI results are not harvested or mirrored while permission is pending.</p>
+  </section>;
+}
