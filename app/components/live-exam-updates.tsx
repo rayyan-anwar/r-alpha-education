@@ -41,7 +41,7 @@ export async function LiveExamUpdates() {
           <span className="eyebrow">AUTOMATIC COLLECTION · EVERY 15 MINUTES</span>
           <h2 id="live-exam-feed-title">Latest updates.<br /><em>One place to scan.</em></h2>
         </div>
-        <p>New notices are collected into a searchable, persistent archive. Official feeds and independent discovery sources are labelled separately. Always verify dates and actions with the issuing authority.</p>
+        <p>New notices are collected into a persistent archive. Official feeds and independent discovery sources are labelled separately. Always verify dates and actions with the issuing authority.</p>
       </div>
 
       {error ? (
@@ -53,7 +53,7 @@ export async function LiveExamUpdates() {
       ) : updates.length ? (
         <>
           <p className="roadmap-footnote">
-            {updates.length} saved updates across {sourceCount} feeds. New and changed notices are retained; items not seen for 90 days are archived.
+            Showing the {updates.length} latest saved updates across {sourceCount} feeds. New and changed notices are retained; items not seen for 90 days are archived.
           </p>
           <div className="live-listings">
             {updates.map((item) => (
@@ -69,7 +69,7 @@ export async function LiveExamUpdates() {
                   <span>Last collected: {formatDate(item.last_seen_at)}</span>
                   {item.revision_count > 1 && <span>Updated {item.revision_count} times</span>}
                 </div>
-                <a className="underlined-link" href={item.original_url} target="_blank" rel="noopener noreferrer">Open original notice ↗</a>
+                <a className="underlined-link" href={item.original_url} target="_blank" rel="noopener noreferrer">Open source link ↗</a>
               </article>
             ))}
           </div>
