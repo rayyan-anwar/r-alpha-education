@@ -933,3 +933,24 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 .ra-activity-empty p{margin:7px 0 0;color:#8e9aaa;font-size:9px;line-height:1.6}
 @media(max-width:700px){.ra-telemetry-strip{grid-template-columns:88px minmax(0,1fr);gap:13px;padding:15px}.ra-orbit-panel{width:82px;height:82px}.ra-orbit-core{width:35px;height:35px;font-size:14px}.ra-orbit{inset:5px}.ra-orbit-two{inset:-2px}.ra-telemetry-side{grid-column:1/-1;padding:12px 0 0;border-left:0;border-top:1px solid rgba(197,166,108,.18)}.ra-activity-item{grid-template-columns:8px minmax(0,1fr)}.ra-activity-item>small{grid-column:2;text-align:left}.ra-activity-item strong{white-space:normal}.ra-clock{font-size:29px}}
 @media(prefers-reduced-motion:reduce){.ra-orbit-two,.ra-orbit-one,.ra-signal-bars i,.ra-stream-line i{animation:none!important}}
+
+
+/* R-Alpha infinity mark: restore visible continuous motion */
+.infinity-mark{transform-origin:center;will-change:transform,filter}
+.infinity-mark .infinity-mark-art{display:block;width:82%;height:82%;overflow:visible;position:relative;z-index:1}
+.infinity-mark .infinity-mark-art path{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:18 7 34 7 18 92;
+  animation:ra-infinity-travel 5.2s linear infinite;
+  filter:drop-shadow(0 0 3px currentColor);
+}
+.infinity-mark--hero .infinity-mark-art{width:90%;height:90%}
+.infinity-mark--hero .infinity-mark-art path{stroke-width:2.5}
+@keyframes ra-infinity-travel{to{stroke-dashoffset:-176}}
+@media(prefers-reduced-motion:reduce){
+  .infinity-mark .infinity-mark-art path{animation:none!important;stroke-dasharray:none}
+}
