@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
 type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
@@ -24,17 +24,6 @@ export function DigitalLibrarySearch() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [activePdf, setActivePdf] = useState<Paper | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem("r-alpha-library-theme");
-    if (saved === "dark" || saved === "light") setTheme(saved);
-  }, []);
-
-  function changeTheme(next: "light" | "dark") {
-    setTheme(next);
-    window.localStorage.setItem("r-alpha-library-theme", next);
-  }
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
