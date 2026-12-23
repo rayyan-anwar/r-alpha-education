@@ -204,6 +204,8 @@
 .sidebar-group h2{margin:0 10px 7px;color:#aebcae;font-size:8px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
 .sidebar-group a{min-height:39px;display:flex;align-items:center;gap:11px;padding:8px 10px;color:#d6ded4;font-size:11px;border-left:2px solid transparent;transition:background .15s,color .15s}
 .sidebar-group a:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-group a[aria-current="page"]{color:#fff;background:rgba(255,255,255,.09);border-left-color:#d6bd83}
+.sidebar-group a[aria-current="page"] .sidebar-link-mark{background:#d6bd83;border-color:#d6bd83}
 .sidebar-link-mark{width:5px;height:5px;border:1px solid #9caf91;border-radius:50%;flex:none}
 .sidebar-bottom{border-top:1px solid rgba(255,255,255,.13);padding:15px 10px 0;display:grid;gap:7px}
 .sidebar-bottom span{font-size:7px;letter-spacing:.12em;color:#c6d1c4}
