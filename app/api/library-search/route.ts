@@ -11,6 +11,13 @@ type OpenAlexWork = {
   best_oa_location?: { landing_page_url?: string; pdf_url?: string };
   open_access?: { is_oa?: boolean; oa_status?: string };
 };
+type CrossrefWork = {
+  DOI?: string;
+  title?: string[];
+  author?: Array<{ given?: string; family?: string }>;
+  published?: { "date-parts"?: number[][] };
+  URL?: string;
+};
 type OpenLibraryBook = {
   key?: string;
   title?: string;
@@ -59,6 +66,29 @@ export async function GET(request: NextRequest) {
     });
   }
 
+  if (paperResult.status !== "fulfilled" || !paperResult.value.ok || papers.length === 0) {
+    try {
+      const crossrefResponse = await fetch("https://api.crossref.org/works?" + new URLSearchParams({ query: q, rows: "10", select: "DOI,title,author,published,URL" }), {
+        headers: { "User-Agent": "R-Alpha-Education/1.0 (mailto:hello@r-alpha.education)" },
+        next: { revalidate: 1800 }, signal: AbortSignal.timeout(10000),
+      });
+      if (crossrefResponse.ok) {
+        const crossref = await crossrefResponse.json() as { message?: { items?: CrossrefWork[] } };
+        papers = (crossref.message?.items ?? []).flatMap((work) => {
+          const title = work.title?.[0]?.trim();
+          const doi = work.DOI?.trim();
+          if (!title || !doi) return [];
+          const dateParts = work.published?.["date-parts"]?.[0];
+          return [{
+            id: doi, title,
+            authors: (work.author ?? []).slice(0, 3).map((a) => [a.given, a.family].filter(Boolean).join(" ")).filter(Boolean).join(", ") || "Author details not supplied",
+            year: dateParts?.[0], url: "https://doi.org/" + encodeURIComponent(doi), openAccess: false,
+          }];
+        });
+      }
+    } catch { /* OpenAlex remains the primary source; Crossref is a metadata fallback. */ }
+  }
+
   if (bookResult.status === "fulfilled" && bookResult.value.ok) {
     const data = await bookResult.value.json() as { docs?: OpenLibraryBook[] };
     books = (data.docs ?? []).flatMap((book) => {
@@ -76,9 +106,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     papers, books,
     availability: {
-      papers: paperResult.status === "fulfilled" && paperResult.value.ok,
+      papers: papers.length > 0,
       books: bookResult.status === "fulfilled" && bookResult.value.ok,
     },
-    note: "Metadata is supplied by OpenAlex and Open Library. Access and reuse rights remain with each publisher or rights holder.",
+    note: "Research metadata is supplied by OpenAlex or Crossref; book metadata is supplied by Open Library. Access and reuse rights remain with each publisher or rights holder.",
   }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
 }
