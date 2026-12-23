@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { NoticeArchiveFilters } from "./notice-archive-filters";
+import { NoticeAlerts, type NoticeAlertItem } from "./notice-alerts";
 
 type Update = {
   id: string;
@@ -26,9 +27,22 @@ export async function LiveExamUpdates() {
 
   const updates = (data ?? []) as Update[];
   const sourceCount = new Set(updates.map((item) => item.source_name)).size;
+  const { data: { user } } = await supabase.auth.getUser();
+  let alerts: NoticeAlertItem[] = [];
+  if (user) {
+    const { data: alertRows } = await supabase
+      .from("notice_alerts")
+      .select("id,created_at,notice:collected_notices(title,category,source_name,original_url)")
+      .eq("user_id", user.id)
+      .is("read_at", null)
+      .order("created_at", { ascending: false })
+      .limit(5);
+    alerts = (alertRows ?? []) as unknown as NoticeAlertItem[];
+  }
 
   return (
     <section className="content-section live-exam-feed" aria-labelledby="live-exam-feed-title">
+      <NoticeAlerts alerts={alerts} />
       <div className="section-intro compact">
         <div>
           <span className="eyebrow">AUTOMATIC COLLECTION · EVERY 15 MINUTES</span>
