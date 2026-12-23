@@ -47,7 +47,7 @@ export function OnlinePracticeFinder() {
     </div>
     <div className="online-practice-form">
       <label>Board / curriculum<select value={board} onChange={(event) => setBoard(event.target.value)}>{boards.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-      <label>Class<select value={grade} onChange={(event) => setGrade(event.target.value)}>{Array.from({ length: 12 }, (_, index) => String(index + 1)).map((item) => <option key={item} value={item}>Class {item}</option>)}<option value="11">Class 11</option><option value="12">Class 12</option></select></label>
+      <label>Class<select value={grade} onChange={(event) => setGrade(event.target.value)}>{Array.from({ length: 12 }, (_, index) => String(index + 1)).map((item) => <option key={item} value={item}>Class {item}</option>)}</select></label>
       <label>Subject<select value={subject} onChange={(event) => setSubject(event.target.value)}>{subjects.map((item) => <option key={item}>{item}</option>)}</select></label>
       <label>Material type<select value={resourceType} onChange={(event) => setResourceType(event.target.value)}>{resourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
       <label>Chapter / topic (optional)<input value={chapter} onChange={(event) => setChapter(event.target.value)} placeholder="e.g. Real Numbers" maxLength={100} /></label>
