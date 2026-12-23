@@ -27,7 +27,7 @@ export function SiteHeader() {
             <section className="sidebar-group" key={group.title}>
               <h2>{group.title}</h2>
               {group.links.map(([label, href]) => (
-                <Link key={href} href={href} aria-current={(href === "/courses" ? pathname === "/courses" : !href.includes("?") && (pathname === href || (href !== "/" && pathname.startsWith(href + "/")))) ? "page" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>
+                <Link key={href} href={href} aria-current={(href === "/courses" ? pathname === "/courses" : !href.includes("?") && (pathname === href || pathname.startsWith(href + "/"))) ? "page" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>
               ))}
             </section>
           ))}
