@@ -38,6 +38,18 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
 
   return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
     <section className="page-hero"><span className="eyebrow">APPROVED EDUCATOR</span><h1>Your teaching<br /><em>workspace.</em></h1><p className="page-lead">Welcome, {profile.display_name}. Submit a course for editorial review and track its publication status here.</p></section>
+    <section className="teacher-control-overview">
+      <div className="teacher-control-grid">
+        <article><span>YOUR COURSES</span><strong>{(courses ?? []).length}</strong><small>Courses you have submitted</small></article>
+        <article><span>IN REVIEW</span><strong>{(courses ?? []).filter((course) => course.status === "in_review" || course.status === "pending").length}</strong><small>Waiting for editorial review</small></article>
+        <article><span>PUBLISHED</span><strong>{(courses ?? []).filter((course) => course.status === "published").length}</strong><small>Visible in the course directory</small></article>
+      </div>
+      <div className="teacher-control-actions">
+        <Link className="button button-dark" href="/practice#question-banks">Manage question banks and tests ↗</Link>
+        <Link className="underlined-link" href="/courses">View public course directory ↗</Link>
+      </div>
+      <p className="roadmap-footnote">Teacher controls are grouped below: submit courses, organise sections, add lessons, and prepare question banks. New material remains a draft until the editorial review process publishes it.</p>
+    </section>
     {params.submitted === "1" && <p className="auth-message" role="status">Course draft submitted. An editor will review it before it appears publicly.</p>}
     {params["content-saved"] === "1" && <p className="auth-message" role="status">Curriculum draft saved. An editor must review and publish lessons before students can access them.</p>}
     {params.error && <p className="auth-error" role="alert">The course draft could not be saved. Check the details and try again.</p>}
