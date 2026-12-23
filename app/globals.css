@@ -1026,3 +1026,26 @@ button,input,select,textarea{font-family:var(--sans)}
 .practice-intro{max-width:720px;}
 @media(max-width:600px){.practice-howto{grid-template-columns:1fr;gap:12px}.practice-howto>div{align-items:flex-start}.overview-motion:before{width:250px;height:190px;right:-125px;top:155px}.overview-motion:after{right:30px;top:180px}}
 @media(prefers-reduced-motion:reduce){.infinity-mark,.infinity-mark-art path,.overview-motion:before,.overview-motion:after{animation:none!important}}
+
+/* Class-wise online practice source discovery */
+.online-practice-finder{margin:34px 0;padding:clamp(20px,4vw,38px);border:1px solid var(--line);background:var(--surface,rgba(255,255,255,.035));}
+.online-practice-heading{max-width:720px;margin-bottom:24px}
+.online-practice-heading h3{margin:10px 0;font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.04em;color:var(--ink)}
+.online-practice-heading h3 em{font-family:Georgia,serif;font-weight:400;color:var(--moss)}
+.online-practice-heading p,.online-practice-disclaimer{color:var(--muted);font-size:13px;line-height:1.7}
+.online-practice-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.online-practice-form label{display:grid;gap:7px;font-size:11px;font-weight:650;color:var(--ink)}
+.online-practice-form input,.online-practice-form select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+.online-practice-query{padding:14px 16px;border:1px solid var(--line);background:rgba(214,183,122,.07);margin-bottom:14px}
+.online-practice-query span{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.online-practice-query p{margin:6px 0 0;color:var(--ink);font-size:13px;overflow-wrap:anywhere}
+.online-practice-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.online-practice-source{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);min-width:0}
+.online-practice-source strong,.online-practice-source small{display:block}
+.online-practice-source strong{font-size:13px;color:var(--ink)}
+.online-practice-source small{margin-top:4px;font-size:10px;line-height:1.45;color:var(--muted)}
+.online-practice-source a{flex:none;font-size:11px;font-weight:700;color:var(--moss);text-decoration:none}
+.online-practice-source a:hover{text-decoration:underline}
+.online-practice-disclaimer{margin:16px 0 0;font-size:11px}
+@media(max-width:700px){.online-practice-form{grid-template-columns:repeat(2,minmax(0,1fr))}.online-practice-sources{grid-template-columns:1fr}}
+@media(max-width:420px){.online-practice-form{grid-template-columns:1fr}.online-practice-source{align-items:flex-start;flex-direction:column}}
