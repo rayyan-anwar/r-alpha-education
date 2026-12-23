@@ -7,7 +7,7 @@ const pathways = [
   { n: "02", title: "Prepare", desc: "Build an exam routine with syllabus-led practice, revision and mock assessments.", href: "/exams", action: "Explore exams" },
   { n: "03", title: "Apply", desc: "Understand opportunities, eligibility and application steps from the original source.", href: "/opportunities", action: "Find opportunities" },
   { n: "04", title: "Grow", desc: "Explore scholarships, admissions and the next step in your education or career.", href: "/scholarships", action: "Explore support" },
-  { n: "05", title: "Explore", desc: "Discover books, research, lecture notes and question papers through the National Digital Library of India.", href: "/library", action: "Open student library" },
+  { n: "05", title: "Explore", desc: "Search learning videos, books and open research together, with links to their original sources.", href: "/library", action: "Open student library" },
 ];
 const sources = [
   ["UPSC", "https://www.upsc.gov.in/"], ["Staff Selection Commission", "https://ssc.gov.in/"],
