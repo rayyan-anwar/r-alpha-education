@@ -34,9 +34,8 @@ export async function GET(request: NextRequest) {
 
   const [paperResult, bookResult] = await Promise.allSettled([
     fetch("https://api.openalex.org/works?" + new URLSearchParams({
-      search: q, per_page: "10", sort: "relevance_score:desc",
-      select: "id,title,publication_year,authorships,primary_location,best_oa_location,open_access",
-    }), { next: { revalidate: 1800 }, signal: AbortSignal.timeout(9000) }),
+      search: q, per_page: "10", mailto: "support@r-alpha.education",
+    }), { headers: { "User-Agent": "R-Alpha-Education/1.0 (student resource discovery)" }, next: { revalidate: 1800 }, signal: AbortSignal.timeout(12000) }),
     fetch("https://openlibrary.org/search.json?" + new URLSearchParams({
       q, limit: "10", fields: "key,title,author_name,first_publish_year,edition_key,cover_i",
     }), { next: { revalidate: 1800 }, signal: AbortSignal.timeout(9000) }),
