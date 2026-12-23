@@ -53,7 +53,7 @@ export default function LibraryPage() {
         <Link href="/roadmap"><span className="directory-number">03</span><span><strong>Study roadmap</strong><small>Organise your weekly learning routine.</small></span><b>↗</b></Link>
         <Link href="/analytics"><span className="directory-number">04</span><span><strong>Learning analytics</strong><small>Review your practice and progress.</small></span><b>↗</b></Link>
       </div>
-      <p className="roadmap-footnote">Search metadata comes from OpenAlex and Open Library; video discovery uses the existing YouTube API route when configured. Third-party materials remain under their original owners' licences. R-Alpha does not claim ownership or redistribute content.</p>
+      <p className="roadmap-footnote">Search metadata comes from OpenAlex and Open Library; video discovery uses the existing YouTube API route when configured. Third-party materials remain under their original owners&apos; licences. R-Alpha does not claim ownership or redistribute content.</p>
     </section>
   </main><SiteFooter /></>;
 }
