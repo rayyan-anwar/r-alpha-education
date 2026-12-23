@@ -7,6 +7,7 @@ const pathways = [
   { n: "02", title: "Prepare", desc: "Build an exam routine with syllabus-led practice, revision and mock assessments.", href: "/exams", action: "Explore exams" },
   { n: "03", title: "Apply", desc: "Understand opportunities, eligibility and application steps from the original source.", href: "/opportunities", action: "Find opportunities" },
   { n: "04", title: "Grow", desc: "Explore scholarships, admissions and the next step in your education or career.", href: "/scholarships", action: "Explore support" },
+  { n: "05", title: "Explore", desc: "Discover books, research, lecture notes and question papers through the National Digital Library of India.", href: "/library", action: "Open student library" },
 ];
 const sources = [
   ["UPSC", "https://www.upsc.gov.in/"], ["Staff Selection Commission", "https://ssc.gov.in/"],
@@ -20,8 +21,8 @@ export default function Home() {
       <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward <InfinityMark className="infinity-mark--hero" /></div>
       <div className="hero-grid"><div>
         <h1>Make your next<br /><em>move count.</em></h1>
-        <p className="hero-intro">A practical place to learn, prepare for exams and find education and career opportunities. Built around students, not subscriptions.</p>
-        <div className="hero-actions"><a className="button button-dark" href="/learn">Start exploring <span>↗</span></a><a className="underlined-link" href="/opportunities">Browse opportunities</a></div>
+        <p className="hero-intro">A practical place to learn, prepare for exams, discover trusted learning resources and find education and career opportunities. Built around students, not subscriptions.</p>
+        <div className="hero-actions"><a className="button button-dark" href="/learn">Start exploring <span>↗</span></a><a className="underlined-link" href="/library">Explore the student library ↗</a></div>
       </div><aside className="hero-aside"><span className="aside-label">OUR PROMISE</span><p>Useful information should be easy to find. The original source should always be one click away.</p><div className="aside-bottom"><span>01</span><span>LEARN WITH PURPOSE</span></div></aside></div>
       <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div><div className="overview-motion-note" aria-hidden="true"><span>LEARN</span><i /><span>PRACTISE</span><i /><span>PROGRESS</span></div>
     </section>
