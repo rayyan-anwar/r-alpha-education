@@ -26,8 +26,9 @@ const scoreLabel = (score: number | null) => score === null ? "Awaiting review" 
 
 export function LiveLearningDashboard(props: Props) {
   const router = useRouter();
-  const [connection, setConnection] = useState<"connecting" | "live" | "offline">("connecting");
-  const [lastSync, setLastSync] = useState("Loading live connection…");
+  const hasSupabaseConfig = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+  const [connection, setConnection] = useState<"connecting" | "live" | "offline">(hasSupabaseConfig ? "connecting" : "offline");
+  const [lastSync, setLastSync] = useState(hasSupabaseConfig ? "Loading live connection…" : "Live connection is not configured");
   const [clock, setClock] = useState("--:--:--");
 
   useEffect(() => {
@@ -40,11 +41,7 @@ export function LiveLearningDashboard(props: Props) {
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key) {
-      setConnection("offline");
-      setLastSync("Live connection is not configured");
-      return;
-    }
+    if (!url || !key) return;
 
     const supabase = createBrowserClient(url, key);
     const channel = supabase.channel("learning-dashboard-" + props.userId);
