@@ -1015,8 +1015,8 @@ button,input,select,textarea{font-family:var(--sans)}
 @keyframes ra-logo-glow{0%,100%{box-shadow:0 0 0 0 rgba(214,183,122,.08)}50%{box-shadow:0 0 17px 2px rgba(214,183,122,.25)}}
 @keyframes ra-logo-draw{0%,12%{stroke-dashoffset:124;opacity:.65}48%,82%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-124;opacity:.7}}
 .overview-motion:before{width:360px;height:250px;right:-70px;top:110px;border-radius:50%;transform-origin:50% 50%;animation:overview-orbit 18s linear infinite;}
-.overview-motion:after{right:90px;top:145px;animation:overview-pulse 3.2s ease-in-out infinite,overview-orbit-dot 18s linear infinite;transform-origin:-105px 95px;}
-@keyframes overview-orbit-dot{to{transform:rotate(360deg)}}
+.overview-motion:after{right:90px;top:145px;animation:overview-orbit-dot 18s ease-in-out infinite;transform-origin:-105px 95px;}
+@keyframes overview-orbit-dot{0%,100%{transform:rotate(0deg) scale(.9);opacity:.7}50%{transform:rotate(180deg) scale(1.25);opacity:1}}
 .practice-howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 25px;padding:15px;border:1px solid var(--line);background:var(--surface,rgba(255,255,255,.04));}
 .practice-howto>div{display:flex;gap:10px;align-items:center;min-width:0;}
 .practice-howto>div>b{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:rgba(214,183,122,.15);color:var(--moss);font-size:11px;}
