@@ -1073,3 +1073,22 @@ button,input,select,textarea{font-family:var(--sans)}
 @keyframes practice-timer-pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(214,183,122,0))}50%{filter:drop-shadow(0 0 8px rgba(214,183,122,.22))}}
 @media(max-width:600px){.online-practice-confirm{align-items:stretch;flex-direction:column}.practice-live-controls{align-items:flex-start;gap:14px;padding:13px}.practice-timer-ring{width:82px;height:82px}.practice-timer-ring>div{width:70px;height:70px}.practice-timer-ring strong{font-size:18px}.practice-live-info>small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.practice-timer-ring{animation:none!important;transition:none!important}}
+
+
+/* Student and teacher practice dashboards */
+.student-practice-overview{display:flex;justify-content:space-between;align-items:center;gap:28px;margin:28px 0;padding:clamp(20px,4vw,32px);border:1px solid var(--line);background:linear-gradient(135deg,rgba(214,183,122,.10),rgba(128,128,128,.035))}
+.student-practice-overview>div:first-child{max-width:620px}
+.student-practice-overview h2{margin:8px 0;font-size:clamp(25px,3vw,36px);line-height:1.08;color:var(--ink)}
+.student-practice-overview h2 em{font-family:Georgia,serif;font-weight:400;color:var(--moss)}
+.student-practice-overview p{max-width:580px;color:var(--muted);font-size:13px;line-height:1.7}
+.student-practice-actions{display:grid;gap:12px;justify-items:start;flex:none}
+.teacher-control-overview{margin:28px 0;padding:22px;border:1px solid var(--line);background:var(--surface,rgba(255,255,255,.035))}
+.teacher-control-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.teacher-control-grid article{padding:16px;border:1px solid var(--line)}
+.teacher-control-grid article span,.teacher-control-grid article strong,.teacher-control-grid article small{display:block}
+.teacher-control-grid article span{font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.teacher-control-grid article strong{margin:8px 0;font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}
+.teacher-control-grid article small{font-size:10px;color:var(--muted);line-height:1.5}
+.teacher-control-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px}
+.teacher-control-overview>.roadmap-footnote{margin-top:16px}
+@media(max-width:650px){.student-practice-overview{align-items:stretch;flex-direction:column}.student-practice-actions{width:100%}.teacher-control-grid{grid-template-columns:1fr}.teacher-control-actions{align-items:flex-start;flex-direction:column}}
