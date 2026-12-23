@@ -14,6 +14,13 @@ This is an original R-Alpha system. It takes cues from restrained editorial hier
 5. **Low data:** CSS and system fonts; avoid large images, remote fonts, animation libraries and unnecessary client JavaScript.
 6. **Accessible by default:** semantic landmarks, visible focus, descriptive links, form labels, reduced-motion support and non-colour status cues.
 
+## Theme boundaries
+
+- The public homepage uses the forest-green and warm-ivory editorial theme.
+- Signed-in learning workspace pages use the midnight, slate and muted-gold theme.
+- Workspace theme tokens must be scoped to pages containing the workspace navigation. Never apply workspace background, typography or header overrides globally to the public homepage.
+- Typography follows the system stack declared in this document. Do not download remote Google Fonts for the core interface.
+
 ## Foundations
 
 ### Colour tokens
