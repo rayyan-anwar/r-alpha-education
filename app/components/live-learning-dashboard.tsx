@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
 
 type Course = { id: string; title: string; subject: string; status?: string; enrolled_at?: string; enrollment_status?: string };
-type Student = { id: string; display_name: string | null; state: string | null; education_level: string | null; course_title: string };
+type Student = { id: string; user_id: string; display_name: string | null; state: string | null; education_level: string | null; course_title: string };
 type Assignment = { id: string; title: string; course_title: string; due_at: string | null; status: string };
 type Submission = { id: string; assignment_id: string; assignment_title: string; student_name: string; status: string; score: number | null; submitted_at: string };
 type Attempt = { id: string; score: number; max_score: number; correct_answers: number; wrong_answers: number; completed_at: string };
@@ -89,7 +89,7 @@ export function LiveLearningDashboard(props: Props) {
     };
   }, [props.role, props.userId, router]);
 
-  const activeStudents = props.students.length;
+  const activeStudents = new Set(props.students.map((student) => student.user_id)).size;
   const pending = props.submissions.filter((item) => item.status === "submitted").length;
   const graded = props.submissions.filter((item) => item.status === "graded" || item.status === "returned").length;
   const accuracy = props.attempts.length
@@ -113,6 +113,7 @@ export function LiveLearningDashboard(props: Props) {
 
       {props.role === "teacher" ? (
         <>
+          <div className="command-shortcuts"><a href="/assignments">Manage assignments and grading ↗</a><a href="/teach">Manage courses and lessons ↗</a><a href="/practice#question-banks">Question banks ↗</a></div>
           <div className="command-metrics">
             <article><span>ENROLLED STUDENTS</span><strong>{activeStudents.toLocaleString("en-IN")}</strong><small>Across your courses</small></article>
             <article><span>YOUR COURSES</span><strong>{props.courses.length.toLocaleString("en-IN")}</strong><small>Course records in your account</small></article>
