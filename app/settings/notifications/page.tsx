@@ -23,6 +23,7 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
     deadline_reminders: preferences?.deadline_reminders ?? true,
     course_updates: preferences?.course_updates ?? true,
     weekly_learning_summary: preferences?.weekly_learning_summary ?? false,
+    exam_updates: preferences?.exam_updates ?? true,
   };
 
   return <><SiteHeader /><main id="main-content" className="page-wrap account-page">
