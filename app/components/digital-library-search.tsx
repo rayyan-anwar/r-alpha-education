@@ -22,7 +22,6 @@ export function DigitalLibrarySearch() {
   const [books, setBooks] = useState<Book[]>([]);
   const [videos, setVideos] = useState<Video[]>([]);
   const [busy, setBusy] = useState(false);
-  const [videoConfigured, setVideoConfigured] = useState<boolean | null>(null);
   const [message, setMessage] = useState("");
   const [activePdf, setActivePdf] = useState<Paper | null>(null);
 
@@ -46,7 +45,6 @@ export function DigitalLibrarySearch() {
       setPapers(catalogue.papers ?? []);
       setBooks(catalogue.books ?? []);
       setVideos(videoData.videos ?? []);
-      setVideoConfigured(videoData.configured ?? false);
       if (!(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length)) {
         setMessage("No matching resources were returned. Try a broader topic or use the official source searches below.");
       } else if (videoData.configured === false) {
@@ -64,7 +62,7 @@ export function DigitalLibrarySearch() {
     pdfs: papers.filter((paper) => paper.pdf),
   }), [videos, books, papers]);
 
-  const show = (kind: Tab) => tab === "all" || tab === kind || (tab === "pdf" && kind === "papers");
+  const show = (kind: Tab) => tab === "all" || tab === kind;
   const externalSearch = (site: string) => "https://www.google.com/search?q=" + encodeURIComponent(submitted + " " + site);
 
   return <section className="digital-library-search" aria-labelledby="digital-library-search-title">
