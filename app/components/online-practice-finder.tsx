@@ -63,6 +63,7 @@ export function OnlinePracticeFinder() {
   const [chapter, setChapter] = useState("");
   const [resourceType, setResourceType] = useState(resourceTypes[0].value);
   const [language, setLanguage] = useState("English");
+  const [confirmed, setConfirmed] = useState(false);
 
   const query = useMemo(() => [
     board, `Class ${grade}`, subject, chapter.trim(), resourceType, language,
@@ -78,18 +79,19 @@ export function OnlinePracticeFinder() {
       <p>Choose CBSE, ICSE/ISC, NIOS, international curricula or your state board, then select class and subject. Open targeted searches across trusted education websites. Results stay with their original publishers; R-Alpha does not copy restricted papers.</p>
     </div>
     <div className="online-practice-form">
-      <label>Board / curriculum<select value={board} onChange={(event) => setBoard(event.target.value)}>{boards.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-      <label>Class<select value={grade} onChange={(event) => setGrade(event.target.value)}>{Array.from({ length: 12 }, (_, index) => String(index + 1)).map((item) => <option key={item} value={item}>Class {item}</option>)}</select></label>
-      <label>Subject<select value={subject} onChange={(event) => setSubject(event.target.value)}>{subjects.map((item) => <option key={item}>{item}</option>)}</select></label>
-      <label>Material type<select value={resourceType} onChange={(event) => setResourceType(event.target.value)}>{resourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-      <label>Chapter / topic (optional)<input value={chapter} onChange={(event) => setChapter(event.target.value)} placeholder="e.g. Real Numbers" maxLength={100} /></label>
-      <label>Language<select value={language} onChange={(event) => setLanguage(event.target.value)}><option>English</option><option>Hindi</option><option>Urdu</option></select></label>
+      <label>Board / curriculum<select value={board} onChange={(event) => { setBoard(event.target.value); setConfirmed(false); }}>{boards.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <label>Class<select value={grade} onChange={(event) => { setGrade(event.target.value); setConfirmed(false); }}>{Array.from({ length: 12 }, (_, index) => String(index + 1)).map((item) => <option key={item} value={item}>Class {item}</option>)}</select></label>
+      <label>Subject<select value={subject} onChange={(event) => { setSubject(event.target.value); setConfirmed(false); }}>{subjects.map((item) => <option key={item}>{item}</option>)}</select></label>
+      <label>Material type<select value={resourceType} onChange={(event) => { setResourceType(event.target.value); setConfirmed(false); }}>{resourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <label>Chapter / topic (optional)<input value={chapter} onChange={(event) => { setChapter(event.target.value); setConfirmed(false); }} placeholder="e.g. Real Numbers" maxLength={100} /></label>
+      <label>Language<select value={language} onChange={(event) => { setLanguage(event.target.value); setConfirmed(false); }}><option>English</option><option>Hindi</option><option>Urdu</option></select></label>
     </div>
-    <div className="online-practice-query"><span>SEARCH QUERY</span><p>{query}</p></div>
+    <div className="online-practice-confirm"><div><span className="eyebrow">YOUR SELECTION</span><strong>{board} · Class {grade} · {subject}</strong><small>{resourceTypes.find((item) => item.value === resourceType)?.label} · {language}{chapter.trim() ? " · " + chapter.trim() : ""}</small></div><button className="button button-dark" type="button" onClick={() => setConfirmed(true)}>{confirmed ? "Selection confirmed" : "Done · Find my material"}</button></div>
+    {confirmed && <><div className="online-practice-query"><span>SEARCH QUERY</span><p>{query}</p></div>
     <div className="online-practice-sources">{sources.map((source) => <article className="online-practice-source" key={source.domain}>
       <div><strong>{source.name}</strong><small>{source.note}</small></div>
       <a href={searchUrl(source.domain)} target="_blank" rel="noopener noreferrer">Search source <span aria-hidden="true">↗</span></a>
     </article>)}</div>
-    <p className="online-practice-disclaimer">Search results are live links to third-party publishers, not questions imported into R-Alpha. Check the paper year, syllabus and answer key before using a resource. Reuse or redistribution requires the publisher's licence or permission.</p>
+    <p className="online-practice-disclaimer">Search results are live links to third-party publishers, not questions imported into R-Alpha. Check the paper year, syllabus and answer key before using a resource. Reuse or redistribution requires the publisher's licence or permission.</p></>}
   </section>;
 }
