@@ -956,26 +956,26 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 }
 
 
-/* Mobile workspace fit: keep the fixed navigation rail from pushing content off-screen */
-@media(max-width:760px){
-  .workspace-header{
-    width:calc(100% - 248px);
-    min-width:0;
-    margin-left:248px;
-    padding:0 14px;
-    gap:8px;
-  }
-  .workspace-header .header-context{font-size:7px;letter-spacing:.12em}
-  #main-content.page-wrap{
-    width:calc(100vw - 280px);
-    max-width:none;
-    margin-left:264px;
-    margin-right:16px;
-    padding-top:38px;
-    padding-bottom:64px;
-  }
+/* Responsive workspace: switch the sidebar to a horizontal navigation before the content becomes cramped */
+@media(max-width:1024px){
+  .student-sidebar{position:relative;inset:auto;width:100%;height:auto;max-height:none;padding:12px 20px;background:#172d24;overflow:visible}
+  .sidebar-brand,.sidebar-caption,.sidebar-bottom{display:none}
+  .sidebar-nav{display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin}
+  .sidebar-group{display:contents}
+  .sidebar-group h2{display:none}
+  .sidebar-group a{min-height:42px;flex:none;padding:7px 2px;border-left:0;border-bottom:2px solid transparent}
+  .sidebar-group a:hover{background:transparent}
+  .sidebar-link-mark{display:none}
+  .workspace-header{width:100%;margin-left:0;padding:0 20px}
+  #main-content{width:100%;margin-left:0}
+  #main-content.page-wrap{width:calc(100% - 48px);max-width:1120px;margin:0 auto;padding-top:38px;padding-bottom:64px}
+  .site-footer{width:100%;margin-left:0;padding:22px 24px}
+}
+@media(max-width:600px){
+  #main-content.page-wrap{width:calc(100% - 40px);padding-top:30px}
+  .workspace-header{padding-inline:20px}
   .page-hero{padding-top:38px;padding-bottom:34px}
-  .page-hero h1{font-size:clamp(36px,8vw,54px);line-height:.98;overflow-wrap:normal}
+  .page-hero h1{font-size:clamp(38px,10vw,54px);line-height:1;overflow-wrap:anywhere;text-wrap:balance}
   .page-lead{font-size:13px;line-height:1.65}
   .attendance-topline{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .attendance-topline p{font-size:10px}
@@ -984,23 +984,15 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
   .attendance-metrics article{padding:14px 12px;min-width:0}
   .attendance-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .attendance-table-wrap table{min-width:680px}
-  .site-footer{
-    width:calc(100% - 248px);
-    margin-left:248px;
-    padding:18px 14px;
-    gap:12px;
-    flex-wrap:wrap;
-  }
+  .site-footer{padding:18px 20px;gap:12px;flex-wrap:wrap}
   .site-footer>p{font-size:12px}
 }
-@media(max-width:430px){
-  #main-content.page-wrap{width:calc(100vw - 264px);margin-left:256px;margin-right:8px}
-  .workspace-header{width:calc(100% - 240px);margin-left:240px;padding-inline:10px}
-  .student-sidebar{width:240px;padding-inline:13px}
-  .site-footer{width:calc(100% - 240px);margin-left:240px;padding-inline:10px}
+@media(max-width:380px){
+  .page-hero h1{font-size:36px}
+  .attendance-metrics{grid-template-columns:1fr}
 }
 
-/* Keep the signature infinity visibly moving, with a gentler reduced-motion pace */
+/* Preserve the signature infinity motion, including users who prefer reduced motion */
 @media(prefers-reduced-motion:reduce){
   .infinity-mark{animation:ra-education-breathe 12s ease-in-out infinite!important}
   .infinity-mark:before,.infinity-mark:after{animation:ra-education-ripple 12s ease-out infinite!important}
