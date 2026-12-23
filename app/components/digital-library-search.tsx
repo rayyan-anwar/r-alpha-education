@@ -111,7 +111,7 @@ export function DigitalLibrarySearch() {
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
       <div>{[["DIKSHA","site:diksha.gov.in"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
-      <p>These are searches on the publishers' public websites, not a claim of an official API or NDLI integration. Open each result at its original source and follow its access terms.</p>
+      <p>These are searches on the publishers&apos; public websites, not a claim of an official API or NDLI integration. Open each result at its original source and follow its access terms.</p>
     </div>
     <p className="digital-library-disclaimer">R-Alpha does not copy or redistribute third-party material. PDF previews are shown only for records identified as open access; verify the individual licence before reuse. NDLI results are not harvested or mirrored while permission is pending.</p>
   </section>;
