@@ -28,6 +28,14 @@ export function LiveLearningDashboard(props: Props) {
   const router = useRouter();
   const [connection, setConnection] = useState<"connecting" | "live" | "offline">("connecting");
   const [lastSync, setLastSync] = useState("Loading live connection…");
+  const [clock, setClock] = useState("--:--:--");
+
+  useEffect(() => {
+    const updateClock = () => setClock(new Date().toLocaleTimeString("en-IN", { hour12: false }));
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -92,6 +100,17 @@ export function LiveLearningDashboard(props: Props) {
   const activeStudents = new Set(props.students.map((student) => student.user_id)).size;
   const pending = props.submissions.filter((item) => item.status === "submitted").length;
   const graded = props.submissions.filter((item) => item.status === "graded" || item.status === "returned").length;
+  const activityItems = (props.role === "teacher"
+    ? [
+        ...props.submissions.map((item) => ({ id: "submission-" + item.id, title: item.student_name + " submitted " + item.assignment_title, time: item.submitted_at, kind: "SUBMISSION" })),
+        ...props.assignments.map((item) => ({ id: "assignment-" + item.id, title: "Assignment: " + item.title, time: item.due_at, kind: "COURSEWORK" })),
+        ...props.courses.map((item) => ({ id: "course-" + item.id, title: "Course active: " + item.title, time: null, kind: "COURSE" })),
+      ]
+    : [
+        ...props.attempts.map((item) => ({ id: "attempt-" + item.id, title: "Practice test completed · " + item.score + "/" + item.max_score, time: item.completed_at, kind: "ASSESSMENT" })),
+        ...props.submissions.map((item) => ({ id: "submission-" + item.id, title: "Assignment status: " + item.assignment_title, time: item.submitted_at, kind: "COURSEWORK" })),
+        ...props.courses.map((item) => ({ id: "course-" + item.id, title: "Enrolled in " + item.title, time: item.enrolled_at, kind: "ENROLMENT" })),
+      ]).sort((a, b) => (b.time ? new Date(b.time).getTime() : 0) - (a.time ? new Date(a.time).getTime() : 0)).slice(0, 6);
   const accuracy = props.attempts.length
     ? Math.round(props.attempts.reduce((sum, item) => sum + (item.max_score ? item.score / item.max_score : 0), 0) / props.attempts.length * 100)
     : 0;
@@ -110,6 +129,13 @@ export function LiveLearningDashboard(props: Props) {
           <div><strong>{connection === "live" ? "LIVE SYNC" : connection === "offline" ? "SYNC PAUSED" : "CONNECTING"}</strong><small>{lastSync}</small></div>
         </div>
       </header>
+
+      <div className="ra-telemetry-strip">
+        <div className="ra-orbit-panel" aria-hidden="true"><div className="ra-orbit-core"><span>Rα</span></div><i className="ra-orbit ra-orbit-one" /><i className="ra-orbit ra-orbit-two" /><i className="ra-orbit-dot" /><i className="ra-orbit-satellite" /></div>
+        <div className="ra-telemetry-main"><span className="ra-telemetry-label">SYSTEM TIME / IST</span><strong className="ra-clock">{clock}</strong><span className="ra-telemetry-caption">LEARNING NETWORK · {props.role === "teacher" ? "EDUCATOR NODE" : "STUDENT NODE"}</span><div className="ra-signal-bars" aria-label={connection === "live" ? "Realtime database connection active" : "Realtime database connection status"}><i /><i /><i /><i /><i /><i /><i /><span>{connection === "live" ? "SIGNAL STABLE" : connection === "offline" ? "SIGNAL LOST" : "ESTABLISHING LINK"}</span></div></div>
+        <div className="ra-telemetry-side"><span>DATA STREAM</span><strong>{connection === "live" ? "CONNECTED" : connection === "offline" ? "OFFLINE" : "SYNCING"}</strong><small>{lastSync}</small><div className="ra-stream-line"><i /></div><small>Database events only. No fabricated online status.</small></div>
+      </div>
+      <div className="ra-activity-console"><div className="ra-console-heading"><div><span>LIVE EVENT MONITOR</span><h3>Activity stream</h3></div><span className="ra-console-tag">LATEST RECORDS</span></div><div className="ra-activity-list">{activityItems.length ? activityItems.map((item) => <div className="ra-activity-item" key={item.id}><i /><div><span>{item.kind}</span><strong>{item.title}</strong></div><small>{item.time ? dateLabel(item.time) : "Record available"}</small></div>) : <div className="ra-activity-empty"><span>NO EVENTS DETECTED</span><p>New course, assessment and submission events will appear here when records are created.</p></div>}</div></div>
 
       {props.role === "teacher" ? (
         <>
