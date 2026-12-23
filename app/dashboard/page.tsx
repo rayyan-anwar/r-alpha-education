@@ -45,7 +45,7 @@ export default async function DashboardPage() {
         const assignmentMap = new Map(assignmentList.map((item) => [item.id, item]));
         const students = enrollmentRows.map((enrollment) => {
           const student = profileMap.get(enrollment.user_id);
-          return { id: enrollment.id, display_name: student?.display_name ?? null, state: student?.state ?? null, education_level: student?.education_level ?? null, course_title: courseMap.get(enrollment.course_id)?.title ?? "Course" };
+          return { id: enrollment.id, user_id: enrollment.user_id, display_name: student?.display_name ?? null, state: student?.state ?? null, education_level: student?.education_level ?? null, course_title: courseMap.get(enrollment.course_id)?.title ?? "Course" };
         });
         const submissions = (submissionRows ?? []).map((item) => ({
           id: item.id,
