@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { InfinityMark } from "./infinity-mark";
 
 const groups = [
@@ -9,6 +12,9 @@ const groups = [
 ] as const;
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeCategory = searchParams.get("category");
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -23,7 +29,7 @@ export function SiteHeader() {
             <section className="sidebar-group" key={group.title}>
               <h2>{group.title}</h2>
               {group.links.map(([label, href]) => (
-                <Link key={href} href={href}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>
+                <Link key={href} href={href} aria-current={(href === "/courses" ? pathname === "/courses" && !activeCategory : href.startsWith("/courses?") ? pathname === "/courses" && activeCategory === new URLSearchParams(href.split("?")[1]).get("category") : pathname === href || (href !== "/" && pathname.startsWith(href + "/"))) ? "page" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>
               ))}
             </section>
           ))}
