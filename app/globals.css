@@ -830,3 +830,15 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 .official-source-status-footnote{margin:1rem 0 0}
 @media(max-width:760px){.official-source-status-heading{display:block}.official-source-status-heading>p{margin-top:.75rem}.official-source-status-list{grid-template-columns:1fr}}
 @media(max-width:430px){.official-source-status-list li{grid-template-columns:minmax(0,1fr) auto;gap:.4rem}.official-source-status-list a{grid-column:2;grid-row:1 / span 2}.source-health{font-size:.68rem}}
+
+
+/* Exam notice archive filters */
+.notice-filter-panel{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,1fr) minmax(170px,1fr) auto;gap:12px;align-items:end;padding:18px 0 8px;border-bottom:1px solid var(--line)}
+.notice-search-label{display:flex;flex-direction:column;gap:8px;font-size:10px;font-weight:700;color:#526052}
+.notice-search-label input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:#fbfcf9;color:var(--ink);font:11px Arial,sans-serif}
+.notice-search-label input:focus,.notice-filter-panel select:focus{outline:2px solid #82966b;outline-offset:2px}
+.notice-filter-panel .filter-label{min-width:0}
+.notice-filter-reset{min-height:42px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 10px Arial,sans-serif;cursor:pointer}
+.notice-filter-reset:hover{background:var(--ink);color:#fff}
+@media(max-width:760px){.notice-filter-panel{grid-template-columns:1fr 1fr}.notice-search-label{grid-column:1/-1}.notice-filter-reset{width:100%}}
+@media(max-width:420px){.notice-filter-panel{grid-template-columns:1fr}.notice-search-label{grid-column:auto}}
