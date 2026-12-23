@@ -74,9 +74,9 @@ export function OnlinePracticeFinder() {
 
   return <section className="online-practice-finder" aria-labelledby="online-practice-title">
     <div className="online-practice-heading">
-      <span className="eyebrow">LIVE WEB DISCOVERY</span>
+      <span className="eyebrow">TARGETED SOURCE SEARCH</span>
       <h3 id="online-practice-title">Find practice material<br /><em>for the right class.</em></h3>
-      <p>Choose CBSE, ICSE/ISC, NIOS, international curricula or your state board, then select class and subject. Open targeted searches across trusted education websites. Results stay with their original publishers; R-Alpha does not copy restricted papers.</p>
+      <p>Choose CBSE, ICSE/ISC, NIOS, international curricula or your state board, then select class and subject. Open targeted searches on selected education websites. Results are provided by the search engine and remain on their original publisher sites. Results stay with their original publishers; R-Alpha does not copy restricted papers.</p>
     </div>
     <div className="online-practice-form">
       <label>Board / curriculum<select value={board} onChange={(event) => { setBoard(event.target.value); setConfirmed(false); }}>{boards.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
