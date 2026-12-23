@@ -162,10 +162,11 @@ export function PracticeWorkspace() {
   return <div className="practice-workspace">
     <section className="practice-panel">
       <div className="practice-heading">
-        <div><span className="eyebrow">TIMED STARTER MOCK</span><h2>Build the habit<br /><em>of practice.</em></h2></div>
+        <div><span className="eyebrow">QUICK START · SAMPLE TEST</span><h2>Try a short<br /><em>practice test.</em></h2></div>
         <span className="practice-count">{String(starterQuestions.length).padStart(2, "0")} QUESTIONS</span>
       </div>
-      <p className="practice-intro">An original mixed aptitude familiarisation set. This is not an official exam paper or a substitute for an exam-specific syllabus. You have 15 minutes once you answer the first question. This starter set has no negative marking; exam-specific configurations can apply their published marking scheme.</p>
+      <p className="practice-intro">This is a general sample test, not a test for one specific exam. It contains 24 questions from Maths, Reasoning, English and General Awareness. Choose one option for each question. Your 15-minute timer starts when you answer the first question. Submit when you finish to see your score and a simple explanation for every answer. There is no negative marking in this sample.</p>
+      <div className="practice-howto" aria-label="How this practice test works"><div><b>1</b><span><strong>Read</strong><small>Read the question carefully.</small></span></div><div><b>2</b><span><strong>Choose</strong><small>Select one answer option.</small></span></div><div><b>3</b><span><strong>Review</strong><small>Submit to see explanations.</small></span></div></div>
       <div className="practice-heading" aria-live="polite">
         <span className="practice-topic">{answeredCount} of {starterQuestions.length} answered</span>
         <strong className="practice-count">TIME {minutes}:{seconds}</strong>
@@ -179,7 +180,7 @@ export function PracticeWorkspace() {
       </nav>
       {visibleQuestions.map(({ question, index }) => <fieldset className="practice-question" key={question.prompt} disabled={submitted}>
         <legend><span>{String(index + 1).padStart(2, "0")}</span>{question.prompt}</legend>
-        <small className="practice-topic">{question.topic}</small>
+        <small className="practice-topic">{question.topic} · Choose one answer</small>
         <div className="practice-options">{question.options.map((option, optionIndex) => <label className={submitted && optionIndex === question.answer ? "is-correct" : submitted && answers[index] === optionIndex ? "is-wrong" : ""} key={option}>
           <input type="radio" name={"question-" + index} checked={answers[index] === optionIndex} onChange={() => choose(index, optionIndex)} />
           <span>{option}</span>
