@@ -30,6 +30,7 @@ export function PracticeWorkspace() {
   const [submitted, setSubmitted] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
   const [hasStarted, setHasStarted] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [timeLeft, setTimeLeft] = useState(starterQuizDurationSeconds);
   const [finalResult, setFinalResult] = useState<MockTestResult | null>(null);
   const [saveMessage, setSaveMessage] = useState("");
@@ -115,18 +116,18 @@ export function PracticeWorkspace() {
   }, [answerList, hasStarted, submitted, timeLeft]);
 
   useEffect(() => {
-    if (!hasStarted || submitted) return;
+    if (!hasStarted || submitted || isPaused) return;
     const timer = window.setInterval(() => {
       setTimeLeft((current) => Math.max(0, current - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [hasStarted, submitted]);
+  }, [hasStarted, isPaused, submitted]);
 
   useEffect(() => {
-    if (!hasStarted || timeLeft !== 0 || submitted) return;
+    if (!hasStarted || isPaused || timeLeft !== 0 || submitted) return;
     const timeout = window.setTimeout(() => void finish(), 0);
     return () => window.clearTimeout(timeout);
-  }, [finish, hasStarted, submitted, timeLeft]);
+  }, [finish, hasStarted, isPaused, submitted, timeLeft]);
 
   const choose = (index: number, option: number) => {
     if (submitted) return;
@@ -138,6 +139,7 @@ export function PracticeWorkspace() {
     setAnswers({});
     setSubmitted(false);
     setHasStarted(false);
+    setIsPaused(false);
     setTimeLeft(starterQuizDurationSeconds);
     setFinalResult(null);
     setSaveMessage("");
@@ -167,9 +169,9 @@ export function PracticeWorkspace() {
       </div>
       <p className="practice-intro">This is a general sample test, not a test for one specific exam. It contains 24 questions from Maths, Reasoning, English and General Awareness. Choose one option for each question. Your 15-minute timer starts when you answer the first question. Submit when you finish to see your score and a simple explanation for every answer. There is no negative marking in this sample.</p>
       <div className="practice-howto" aria-label="How this practice test works"><div><b>1</b><span><strong>Read</strong><small>Read the question carefully.</small></span></div><div><b>2</b><span><strong>Choose</strong><small>Select one answer option.</small></span></div><div><b>3</b><span><strong>Review</strong><small>Submit to see explanations.</small></span></div></div>
-      <div className="practice-heading" aria-live="polite">
-        <span className="practice-topic">{answeredCount} of {starterQuestions.length} answered</span>
-        <strong className="practice-count">TIME {minutes}:{seconds}</strong>
+      <div className="practice-live-controls" aria-live="polite">
+        <div className="practice-timer-ring" style={{ "--timer-progress": ((timeLeft / starterQuizDurationSeconds) * 100) + "%" } as React.CSSProperties}><div><strong>{minutes}:{seconds}</strong><small>{submitted ? "FINISHED" : isPaused ? "PAUSED" : hasStarted ? "TIME LEFT" : "READY"}</small></div></div>
+        <div className="practice-live-info"><span className="eyebrow">YOUR TEST CONTROL</span><strong>{answeredCount} / {starterQuestions.length} answered</strong><div className="practice-progress-track"><span style={{ width: ((answeredCount / starterQuestions.length) * 100) + "%" }} /></div><small>{!hasStarted ? "Start when you are ready. The clock will not run before you begin." : isPaused ? "Your timer is paused. Resume whenever you are ready." : "Your timer is running. You can pause and resume at any time."}</small><div className="practice-timer-actions">{!hasStarted && !submitted ? <button type="button" className="button button-dark" onClick={() => setHasStarted(true)}>Start test</button> : hasStarted && !submitted ? <button type="button" className="button button-outline" onClick={() => setIsPaused((value) => !value)}>{isPaused ? "Resume timer" : "Pause timer"}</button> : null}</div></div>
       </div>
       <nav className="practice-section-tabs" aria-label="Mock test sections">
         <button type="button" className={activeSection === "all" ? "practice-section-tab is-active" : "practice-section-tab"} aria-pressed={activeSection === "all"} onClick={() => setActiveSection("all")}>All sections · {starterQuestions.length}</button>
