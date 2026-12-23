@@ -7,7 +7,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 
 export const metadata: Metadata = {
   title: { default: "R-Alpha Education | Learn. Prepare. Apply. Grow.", template: "%s | R-Alpha Education" },
-  description: "A student-first place for learning, exam preparation, scholarships and career opportunities. Essential discovery stays free.",
+  description: "A student-first workspace for learning discovery, exam preparation, scholarships and career opportunities. Find original sources, plan next steps and track progress.",
   applicationName: "R-Alpha Education",
   robots: { index: true, follow: true },
 };
