@@ -97,7 +97,14 @@ export default async function DashboardPage() {
         };
       })();
 
-  const tools = [
+  const tools = isTeacher ? [
+    { href: "/teach", number: "01", eyebrow: "COURSE BUILDER", title: "Teaching workspace", description: "Manage your course submissions, curriculum sections and lesson drafts." },
+    { href: "/assignments", number: "02", eyebrow: "COURSEWORK", title: "Assignments & grading", description: "Publish coursework, review student submissions and record feedback." },
+    { href: "/practice#question-banks", number: "03", eyebrow: "ASSESSMENTS", title: "Question bank studio", description: "Create question banks and prepare structured practice tests." },
+    { href: "/courses", number: "04", eyebrow: "COURSE DIRECTORY", title: "Explore published courses", description: "See the courses available to learners." },
+    { href: "/analytics", number: "05", eyebrow: "PERFORMANCE", title: "Learning analytics", description: "Review your own saved practice history." },
+    { href: "/library", number: "06", eyebrow: "DIGITAL LIBRARY", title: "Teaching resources", description: "Discover books, videos and open research." },
+  ] : [
     { href: "/library", number: "01", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
     { href: "/passport", number: "02", eyebrow: "APPLICATION TRACKER", title: "Opportunity Passport", description: "Keep your applications and next steps in one place." },
     { href: "/attendance", number: "03", eyebrow: "CAMPUSPULSE", title: "Attendance & lecture history", description: "Review attendance percentage, subject records and every lecture you attended." },
@@ -118,7 +125,7 @@ export default async function DashboardPage() {
       <main id="main-content" className="page-wrap account-page">
         <span className="eyebrow">YOUR LEARNING SPACE</span>
         <h1>Good to have you <em>here.</em></h1>
-        <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your learning, preparation and opportunities are gathered below.</p>
+        <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : isTeacher ? "Your educator account is ready." : "Your student account is ready."} {isTeacher ? "Your courses, learners and coursework are gathered below." : "Your learning, preparation and opportunities are gathered below."}</p>
 
         <LiveLearningDashboard
           role={isTeacher ? "teacher" : "student"}
@@ -142,14 +149,14 @@ export default async function DashboardPage() {
           <p className="roadmap-footnote"><Link href="/exam-updates">View all exam updates ↗</Link> · <Link href="/opportunities">Browse opportunities ↗</Link> · <Link href="/scholarships">Browse scholarships ↗</Link></p>
         </section>
 
-        <section className="student-practice-overview">
+        {!isTeacher && (        <section className="student-practice-overview">
           <div><span className="eyebrow">STUDENT PRACTICE CENTRE</span><h2>Prepare. Practise.<br /><em>Track your progress.</em></h2><p>Start a practice session, review every answer, then use your private analytics dashboard to see accuracy and topics that need more work.</p></div>
           <div className="student-practice-actions"><Link className="button button-dark" href="/practice">Start practising ↗</Link><Link className="underlined-link" href="/analytics">View my learning dashboard ↗</Link></div>
         </section>
-        <div className="section-intro compact"><div><span className="eyebrow">YOUR STUDENT TOOLS</span><h2>Everything for<br /><em>the next step.</em></h2></div><p>Choose a workspace to continue learning, preparing, tracking progress or finding opportunities.</p></div>
+        )}
+        <div className="section-intro compact"><div><span className="eyebrow">{isTeacher ? "YOUR TEACHING TOOLS" : "YOUR STUDENT TOOLS"}</span><h2>{isTeacher ? <>Run your<br /><em>classroom.</em></> : <>Everything for<br /><em>the next step.</em></>}</h2></div><p>Choose a workspace to continue learning, preparing, tracking progress or finding opportunities.</p></div>
         <div className="account-grid">
           {tools.map((tool) => <Link href={tool.href} key={tool.href}><span>{tool.number} · {tool.eyebrow}</span><strong>{tool.title}</strong><small>{tool.description}</small></Link>)}
-          {isTeacher && <Link href="/teach"><span>13 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link>}
           {isEditor && <Link href="/admin"><span>14 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
         </div>
         <section className="account-profile">
