@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 import { DigitalLibrarySearch } from "@/app/components/digital-library-search";
@@ -31,7 +32,7 @@ export default function LibraryPage() {
       <DigitalLibrarySearch />
       <div className="section-intro compact library-resource-intro">
         <div><span className="eyebrow">WHAT YOU CAN DISCOVER</span><h2>One search.<br /><em>Different formats.</em></h2></div>
-        <p>Search availability depends on each catalogue and the original publisher's access conditions.</p>
+        <p>Search availability depends on each catalogue and the original publisher&apos;s access conditions.</p>
       </div>
       <div className="question-source-grid">
         {resourceTypes.map(([number, title, detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">LEARNING RESOURCE</span></div><h4>{title}</h4><p>{detail}</p></article>)}
@@ -47,10 +48,10 @@ export default function LibraryPage() {
         <p>Use the R-Alpha tools alongside your reading and research.</p>
       </div>
       <div className="opportunity-directory">
-        <a href="/courses"><span className="directory-number">01</span><span><strong>Courses & recorded learning</strong><small>Browse academic and skill-based courses.</small></span><b>↗</b></a>
-        <a href="/practice"><span className="directory-number">02</span><span><strong>Practice tests</strong><small>Attempt questions and review explanations.</small></span><b>↗</b></a>
-        <a href="/roadmap"><span className="directory-number">03</span><span><strong>Study roadmap</strong><small>Organise your weekly learning routine.</small></span><b>↗</b></a>
-        <a href="/analytics"><span className="directory-number">04</span><span><strong>Learning analytics</strong><small>Review your practice and progress.</small></span><b>↗</b></a>
+        <Link href="/courses"><span className="directory-number">01</span><span><strong>Courses & recorded learning</strong><small>Browse academic and skill-based courses.</small></span><b>↗</b></Link>
+        <Link href="/practice"><span className="directory-number">02</span><span><strong>Practice tests</strong><small>Attempt questions and review explanations.</small></span><b>↗</b></Link>
+        <Link href="/roadmap"><span className="directory-number">03</span><span><strong>Study roadmap</strong><small>Organise your weekly learning routine.</small></span><b>↗</b></Link>
+        <Link href="/analytics"><span className="directory-number">04</span><span><strong>Learning analytics</strong><small>Review your practice and progress.</small></span><b>↗</b></Link>
       </div>
       <p className="roadmap-footnote">Search metadata comes from OpenAlex and Open Library; video discovery uses the existing YouTube API route when configured. Third-party materials remain under their original owners' licences. R-Alpha does not claim ownership or redistribute content.</p>
     </section>
