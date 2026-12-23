@@ -594,7 +594,7 @@ body:has(.student-sidebar){
  font-family:var(--sans);
 }
 body:has(.student-sidebar) ::selection{background:rgba(214,183,122,.28);color:#fff}
-body:has(.student-sidebar) a:focus-visible, body:has(.student-sidebar) :where(button, body:has(.student-sidebar) input, body:has(.student-sidebar) select, body:has(.student-sidebar) textarea, body:has(.student-sidebar) [role="button"], body:has(.student-sidebar) summary):focus-visible{outline-color:#e4c98f}
+body:has(.student-sidebar) a:focus-visible, body:has(.student-sidebar) :where(button,input,select,textarea,[role="button"],summary):focus-visible{outline-color:#e4c98f}
 body:has(.student-sidebar) .site-header{
  background:rgba(10,15,29,.88);
  border-bottom:1px solid var(--line);
@@ -980,7 +980,6 @@ body:has(.student-sidebar) .ra-activity-empty p{margin:7px 0 0;color:#8e9aaa;fon
 
 /* Keep the infinity mark animated while respecting reduced-motion preferences */
 @media(prefers-reduced-motion:reduce){
-  .infinity-mark{animation:ra-education-breathe 12s ease-in-out infinite!important}
-  .infinity-mark:before,.infinity-mark:after{animation:ra-education-ripple 12s ease-out infinite!important}
-  .infinity-mark .infinity-mark-art path{animation:ra-infinity-travel 12s linear infinite!important}
+  .infinity-mark,.infinity-mark:before,.infinity-mark:after,.infinity-mark .infinity-mark-art path{animation:none!important;transition:none!important}
+  .infinity-mark .infinity-mark-art path{stroke-dasharray:none}
 }
