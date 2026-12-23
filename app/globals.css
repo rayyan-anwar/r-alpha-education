@@ -953,3 +953,54 @@ button,input,select,textarea{font-family:var(--sans)}
 @media(max-width:600px){
   .digital-library-search{background:linear-gradient(160deg,#f0f7f1,#e8f2ea)}
 }
+
+
+/* Smart Learning Search theme controls */
+.digital-library-topline{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.digital-library-theme-switch{display:flex;flex:none;padding:4px;border:1px solid #cbded0;border-radius:999px;background:rgba(255,255,255,.62)}
+.digital-library-theme-switch button{border:0;border-radius:999px;padding:8px 14px;background:transparent;color:#405448;font-size:10px;font-weight:700;cursor:pointer}
+.digital-library-theme-switch button.is-active{background:#14532d;color:#fff}
+.digital-library-search.is-light{background:linear-gradient(145deg,#f5faf6 0%,#e8f2ea 100%);color:#17251c}
+.digital-library-search.is-dark{background:linear-gradient(145deg,#111c17 0%,#182820 100%);color:#e7f0e9;border-color:#30483a;box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.digital-library-search.is-dark .eyebrow,
+.digital-library-search.is-dark .digital-library-source-line span:first-child,
+.digital-library-search.is-dark .digital-library-access,
+.digital-library-search.is-dark .digital-library-group>h3 span{color:#9bd4ac}
+.digital-library-search.is-dark .digital-library-heading h2,
+.digital-library-search.is-dark .digital-library-result-head strong,
+.digital-library-search.is-dark .digital-library-group>h3,
+.digital-library-search.is-dark .digital-library-video h4,
+.digital-library-search.is-dark .digital-library-item h4,
+.digital-library-search.is-dark .digital-library-paper h4{color:#f0f6f1}
+.digital-library-search.is-dark .digital-library-heading h2 em{color:#9bd4ac}
+.digital-library-search.is-dark .digital-library-heading>p,
+.digital-library-search.is-dark .digital-library-official>p,
+.digital-library-search.is-dark .digital-library-disclaimer,
+.digital-library-search.is-dark .digital-library-video>p,
+.digital-library-search.is-dark .digital-library-item p,
+.digital-library-search.is-dark .digital-library-paper p,
+.digital-library-search.is-dark .digital-library-small-note,
+.digital-library-search.is-dark .digital-library-source-line{color:#b5c7ba}
+.digital-library-search.is-dark .digital-library-source-line,
+.digital-library-search.is-dark .digital-library-tabs,
+.digital-library-search.is-dark .digital-library-list,
+.digital-library-search.is-dark .digital-library-paper,
+.digital-library-search.is-dark .digital-library-official,
+.digital-library-search.is-dark .digital-library-pdf-links{border-color:#344b3d}
+.digital-library-search.is-dark .digital-library-form input{background:#0c1510;color:#f0f6f1;border-color:#405b49}
+.digital-library-search.is-dark .digital-library-form input::placeholder{color:#9aafa0}
+.digital-library-search.is-dark .digital-library-tabs button{color:#c6d6ca;border-color:#405b49;background:#1b2b21}
+.digital-library-search.is-dark .digital-library-tabs button.is-active{background:#34764b;border-color:#34764b;color:#fff}
+.digital-library-search.is-dark .digital-library-message,
+.digital-library-search.is-dark .digital-library-empty{background:#243b2c;color:#dcebe0;border-color:#83bd94}
+.digital-library-search.is-dark .digital-library-official>div a{background:#1b2b21;color:#c8e5d0;border-color:#405b49}
+.digital-library-search.is-dark .digital-library-item-actions button,
+.digital-library-search.is-dark .digital-library-pdf-viewer button{background:#203329;color:#e7f0e9;border-color:#405b49}
+.digital-library-search.is-dark .digital-library-pdf-links button{color:#e7f0e9;border-color:#344b3d}
+.digital-library-search.is-dark .digital-library-pdf-viewer{background:#1b2b21;border-color:#405b49}
+.digital-library-search.is-dark .digital-library-pdf-viewer>div{color:#e7f0e9}
+.digital-library-search.is-dark .digital-library-book-placeholder{background:#263a2d;color:#b6dfc1}
+.digital-library-search.is-dark .digital-library-theme-switch{background:#0c1510;border-color:#405b49}
+.digital-library-search.is-dark .digital-library-theme-switch button{color:#c6d6ca}
+.digital-library-search.is-dark .digital-library-theme-switch button.is-active{background:#34764b;color:#fff}
+@media(max-width:600px){.digital-library-topline{flex-direction:column}.digital-library-theme-switch{align-self:flex-end;margin-top:-8px}}
