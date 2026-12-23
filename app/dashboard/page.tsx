@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
+import { LiveLearningDashboard } from "@/app/components/live-learning-dashboard";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -10,16 +11,83 @@ export default async function DashboardPage() {
   if (error || !data?.claims) redirect("/login");
 
   const userId = String(data.claims.sub);
-  const [{ data: profile }, { data: roles }, { data: notices }, { data: opportunities }, { data: scholarships }] = await Promise.all([
+  const [{ data: profile }, { data: roles }, { data: notices }, { data: opportunities }, { data: scholarships }, { data: teacherProfile }] = await Promise.all([
     supabase.from("profiles").select("display_name,state,education_level").eq("id", userId).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", userId),
     supabase.from("collected_notices").select("id,title,category,source_name,original_url,published_at").eq("status", "active").order("published_at", { ascending: false, nullsFirst: false }).limit(4),
     supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,status").in("status", ["published", "tentative"]).order("deadline", { ascending: true, nullsFirst: false }).limit(3),
     supabase.from("scholarships").select("id,title,summary,deadline,official_notice_url,status").in("status", ["published", "tentative"]).order("deadline", { ascending: true, nullsFirst: false }).limit(3),
+    supabase.from("teacher_profiles").select("approved").eq("user_id", userId).maybeSingle(),
   ]);
   const roleNames = (roles ?? []).map((item) => item.role);
   const isEditor = roleNames.includes("editor") || roleNames.includes("admin");
-  const isTeacher = roleNames.includes("teacher");
+  const isTeacher = roleNames.includes("teacher") && teacherProfile?.approved === true;
+  const liveData = isTeacher
+    ? await (async () => {
+        const { data: teacherCourses } = await supabase.from("courses").select("id,title,subject,status").eq("instructor_id", userId).order("created_at", { ascending: false }).limit(100);
+        const courseRows = teacherCourses ?? [];
+        const courseIds = courseRows.map((course) => course.id);
+        if (!courseIds.length) return { courses: [], students: [], assignments: [], submissions: [], attempts: [], lessonsCompleted: 0, totalSubmissions: 0 };
+        const [{ data: enrollments }, { data: assignmentRows }] = await Promise.all([
+          supabase.from("course_enrollments").select("id,user_id,course_id,enrolled_at,status").in("course_id", courseIds).in("status", ["active", "completed"]).order("enrolled_at", { ascending: false }).limit(500),
+          supabase.from("course_assignments").select("id,title,course_id,due_at,status").eq("teacher_id", userId).order("created_at", { ascending: false }).limit(200),
+        ]);
+        const enrollmentRows = enrollments ?? [];
+        const assignmentList = assignmentRows ?? [];
+        const studentIds = [...new Set(enrollmentRows.map((item) => item.user_id))];
+        const assignmentIds = assignmentList.map((item) => item.id);
+        const [{ data: studentProfiles }, { data: submissionRows }] = await Promise.all([
+          studentIds.length ? supabase.from("profiles").select("id,display_name,state,education_level").in("id", studentIds) : Promise.resolve({ data: [] }),
+          assignmentIds.length ? supabase.from("assignment_submissions").select("id,assignment_id,student_id,status,score,submitted_at").in("assignment_id", assignmentIds).order("submitted_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
+        ]);
+        const profileMap = new Map((studentProfiles ?? []).map((item) => [item.id, item]));
+        const courseMap = new Map(courseRows.map((item) => [item.id, item]));
+        const assignmentMap = new Map(assignmentList.map((item) => [item.id, item]));
+        const students = enrollmentRows.map((enrollment) => {
+          const student = profileMap.get(enrollment.user_id);
+          return { id: enrollment.id, display_name: student?.display_name ?? null, state: student?.state ?? null, education_level: student?.education_level ?? null, course_title: courseMap.get(enrollment.course_id)?.title ?? "Course" };
+        });
+        const submissions = (submissionRows ?? []).map((item) => ({
+          id: item.id,
+          assignment_title: assignmentMap.get(item.assignment_id)?.title ?? "Assignment",
+          student_name: profileMap.get(item.student_id)?.display_name ?? "Student",
+          status: item.status,
+          score: item.score,
+          submitted_at: item.submitted_at,
+        }));
+        return {
+          courses: courseRows,
+          students,
+          assignments: assignmentList.map((item) => ({ id: item.id, title: item.title, course_title: courseMap.get(item.course_id)?.title ?? "Course", due_at: item.due_at, status: item.status })),
+          submissions,
+          attempts: [],
+          lessonsCompleted: 0,
+          totalSubmissions: submissions.length,
+        };
+      })()
+    : await (async () => {
+        const [{ data: enrollmentRows }, { data: attemptRows }, { data: progressRows }] = await Promise.all([
+          supabase.from("course_enrollments").select("id,course_id,enrolled_at,status").eq("user_id", userId).order("enrolled_at", { ascending: false }).limit(100),
+          supabase.from("quiz_attempts").select("id,score,max_score,correct_answers,wrong_answers,completed_at").eq("user_id", userId).order("completed_at", { ascending: false }).limit(20),
+          supabase.from("lesson_progress").select("lesson_id,completed_at").eq("user_id", userId).order("completed_at", { ascending: false }).limit(500),
+        ]);
+        const enrollments = enrollmentRows ?? [];
+        const courseIds = [...new Set(enrollments.map((item) => item.course_id))];
+        const { data: courseRows } = courseIds.length
+          ? await supabase.from("courses").select("id,title,subject").in("id", courseIds)
+          : { data: [] };
+        const courseMap = new Map((courseRows ?? []).map((item) => [item.id, item]));
+        return {
+          courses: enrollments.map((item) => ({ id: item.id, title: courseMap.get(item.course_id)?.title ?? "Course", subject: courseMap.get(item.course_id)?.subject ?? "Subject", enrolled_at: item.enrolled_at, enrollment_status: item.status })),
+          students: [],
+          assignments: [],
+          submissions: [],
+          attempts: attemptRows ?? [],
+          lessonsCompleted: (progressRows ?? []).length,
+          totalSubmissions: 0,
+        };
+      })();
+
   const tools = [
     { href: "/library", number: "01", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
     { href: "/passport", number: "02", eyebrow: "APPLICATION TRACKER", title: "Opportunity Passport", description: "Keep your applications and next steps in one place." },
@@ -43,6 +111,17 @@ export default async function DashboardPage() {
         <h1>Good to have you <em>here.</em></h1>
         <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your learning, preparation and opportunities are gathered below.</p>
 
+        <LiveLearningDashboard
+          role={isTeacher ? "teacher" : "student"}
+          userId={userId}
+          courses={liveData.courses}
+          students={liveData.students}
+          assignments={liveData.assignments}
+          submissions={liveData.submissions}
+          attempts={liveData.attempts}
+          lessonsCompleted={liveData.lessonsCompleted}
+          totalSubmissions={liveData.totalSubmissions}
+        />
         <section className="content-section">
           <div className="section-intro compact"><div><span className="eyebrow">YOUR DAILY BRIEFING</span><h2>What needs<br /><em>your attention.</em></h2></div><p>Recent notices and reviewed opportunities, with the original source kept one click away.</p></div>
           <div className="account-grid">
