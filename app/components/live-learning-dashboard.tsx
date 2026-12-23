@@ -7,7 +7,7 @@ import { createBrowserClient } from "@supabase/ssr";
 type Course = { id: string; title: string; subject: string; status?: string; enrolled_at?: string; enrollment_status?: string };
 type Student = { id: string; display_name: string | null; state: string | null; education_level: string | null; course_title: string };
 type Assignment = { id: string; title: string; course_title: string; due_at: string | null; status: string };
-type Submission = { id: string; assignment_title: string; student_name: string; status: string; score: number | null; submitted_at: string };
+type Submission = { id: string; assignment_id: string; assignment_title: string; student_name: string; status: string; score: number | null; submitted_at: string };
 type Attempt = { id: string; score: number; max_score: number; correct_answers: number; wrong_answers: number; completed_at: string };
 type Props = {
   role: "student" | "teacher";
@@ -153,7 +153,12 @@ export function LiveLearningDashboard(props: Props) {
             {props.courses.map((course) => <tr key={course.id}><td><strong>{course.title}</strong></td><td>{course.subject}</td><td>{dateLabel(course.enrolled_at)}</td><td><span className="record-status status-active">{(course.enrollment_status || "active").toUpperCase()}</span></td></tr>)}
             {!props.courses.length && <tr><td colSpan={4} className="command-empty">Your course enrolments will appear here when you join a course.</td></tr>}
           </tbody></table></div>
-          <div className="command-section-heading"><div><span>02 / PERFORMANCE LOG</span><h3>Recent practice attempts</h3></div><small>Private to your account</small></div>
+          <div className="command-section-heading"><div><span>02 / COURSEWORK TRACKER</span><h3>My assignments</h3></div><small>Deadlines and submission status</small></div>
+          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>ASSIGNMENT</th><th>COURSE</th><th>DUE</th><th>MY SUBMISSION</th></tr></thead><tbody>
+            {props.assignments.map((item) => { const submission = props.submissions.find((entry) => entry.assignment_id === item.id); return <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.course_title}</td><td>{dateLabel(item.due_at)}</td><td>{submission ? <span className={"record-status " + (submission.status === "submitted" ? "status-pending" : "status-active")}>{submission.status.toUpperCase()}{submission.score !== null ? " · " + submission.score : ""}</span> : <span className="record-status">NOT SUBMITTED</span>}</td></tr>; })}
+            {!props.assignments.length && <tr><td colSpan={4} className="command-empty">No published assignments are linked to your current course enrolments.</td></tr>}
+          </tbody></table></div>
+          <div className="command-section-heading"><div><span>03 / PERFORMANCE LOG</span><h3>Recent practice attempts</h3></div><small>Private to your account</small></div>
           <div className="command-table-wrap"><table className="command-table"><thead><tr><th>COMPLETED</th><th>SCORE</th><th>CORRECT</th><th>INCORRECT</th></tr></thead><tbody>
             {props.attempts.map((item) => <tr key={item.id}><td>{dateLabel(item.completed_at)}</td><td><strong>{item.score} / {item.max_score}</strong></td><td>{item.correct_answers}</td><td>{item.wrong_answers}</td></tr>)}
             {!props.attempts.length && <tr><td colSpan={4} className="command-empty">Your saved test attempts will appear here after your first signed-in test.</td></tr>}
