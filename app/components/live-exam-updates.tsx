@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 type Update = {
   title: string;
   url: string;
@@ -10,13 +8,13 @@ type Update = {
 };
 
 const feeds = [
-  { name: "FreeJobAlert", url: "https://www.freejobalert.com/feed/", host: "www.freejobalert.com" },
-  { name: "Abhyaasi", url: "https://abhyaasi.com/notices/feed.xml", host: "abhyaasi.com" },
+  { name: "FreeJobAlert", url: "https://www.freejobalert.com/feed/" },
+  { name: "Abhyaasi", url: "https://abhyaasi.com/notices/feed.xml" },
 ] as const;
 
 function decodeXml(value: string) {
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -24,19 +22,19 @@ function decodeXml(value: string) {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/&#(\\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/\\s+/g, " ")
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/\s+/g, " ")
     .trim();
 }
 
 function field(xml: string, name: string) {
-  const match = xml.match(new RegExp("<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + name + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
   return match ? decodeXml(match[1]) : "";
 }
 
 function linkFor(entry: string) {
-  const atom = entry.match(/<link\\b[^>]*href=["']([^"']+)["'][^>]*\\/?\\s*>/i);
+  const atom = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   return atom?.[1] ? decodeXml(atom[1]) : field(entry, "link") || field(entry, "guid");
 }
 
@@ -52,8 +50,8 @@ function categoryFor(title: string) {
 
 function parseFeed(xml: string, source: string): Update[] {
   const entries = [
-    ...[...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)].map((match) => match[1]),
-    ...[...xml.matchAll(/<entry(?:\\s[^>]*)?>([\\s\\S]*?)<\\/entry>/gi)].map((match) => match[1]),
+    ...[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].map((match) => match[1]),
+    ...[...xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/gi)].map((match) => match[1]),
   ];
   return entries.map((entry) => {
     const title = field(entry, "title");
