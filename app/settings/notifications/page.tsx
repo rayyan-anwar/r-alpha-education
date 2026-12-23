@@ -39,9 +39,10 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
       <label><input type="checkbox" name="deadlineReminders" defaultChecked={settings.deadline_reminders}/> Application and exam deadline reminders</label>
       <label><input type="checkbox" name="courseUpdates" defaultChecked={settings.course_updates}/> Course and lesson updates</label>
       <label><input type="checkbox" name="weeklySummary" defaultChecked={settings.weekly_learning_summary}/> Weekly learning summary</label>
+      <label><input type="checkbox" name="examUpdates" defaultChecked={settings.exam_updates}/> New admit cards, results, answer keys and recruitment notices</label>
       <button className="button button-dark" type="submit">Save preferences</button>
     </form>
-    <p className="roadmap-footnote">In-app reminders are generated for saved opportunities 7, 3 and 1 day before their deadlines. Email, push and WhatsApp delivery are not active.</p>
+    <p className="roadmap-footnote">Exam notice alerts appear in your R-Alpha inbox when a new collected notice is added. In-app deadline reminders are generated for saved opportunities 7, 3 and 1 day before their deadlines. Email, push and WhatsApp delivery are not active.</p>
     <Link className="underlined-link" href="/notifications">Open notification inbox</Link><p><Link className="underlined-link" href="/dashboard">Return to dashboard</Link></p>
   </main><SiteFooter /></>;
 }
