@@ -18,27 +18,32 @@ export default async function DashboardPage() {
   const isEditor = roleNames.includes("editor") || roleNames.includes("admin");
   const isTeacher = roleNames.includes("teacher");
 
+  const tools = [
+    { href: "/library", number: "01", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
+    { href: "/passport", number: "02", eyebrow: "APPLICATION TRACKER", title: "Opportunity Passport", description: "Keep your applications and next steps in one place." },
+    { href: "/attendance", number: "03", eyebrow: "CAMPUSPULSE", title: "Attendance & lecture history", description: "Review attendance percentage, subject records and every lecture you attended." },
+    { href: "/roadmap", number: "04", eyebrow: "STUDY PLANNER", title: "Study Roadmap", description: "Build a steady weekly preparation habit." },
+    { href: "/practice", number: "05", eyebrow: "PRACTICE", title: "Practice workspace", description: "Try questions and review explanations." },
+    { href: "/analytics", number: "06", eyebrow: "PERFORMANCE", title: "Learning analytics", description: "Review attempts, accuracy and topic performance." },
+    { href: "/calendar", number: "07", eyebrow: "EXAM NOTICES", title: "Official calendar", description: "Find issuing authorities and published notices." },
+    { href: "/saved-courses", number: "08", eyebrow: "LEARNING LIST", title: "Saved courses", description: "Return to courses you want to explore." },
+    { href: "/notifications", number: "09", eyebrow: "INBOX", title: "Notifications", description: "Review saved-opportunity and exam-notice alerts." },
+    { href: "/settings/notifications", number: "10", eyebrow: "PREFERENCES", title: "Notification settings", description: "Choose the updates you want to receive." },
+    { href: "/account", number: "11", eyebrow: "YOUR PROFILE", title: "Student profile", description: "Update your name, state and education level." },
+    { href: "/teach/apply", number: "12", eyebrow: "TEACHER ONBOARDING", title: "Teach with R-Alpha", description: "Apply for a reviewed teacher profile." },
+  ];
+
   return (
     <>
       <SiteHeader />
       <main id="main-content" className="page-wrap account-page">
         <span className="eyebrow">YOUR LEARNING SPACE</span>
         <h1>Good to have you <em>here.</em></h1>
-        <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your personal tools are gathered below.</p>
+        <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your learning, preparation and opportunities are gathered below.</p>
         <div className="account-grid">
-          <Link href="/passport"><span>01 · APPLICATION TRACKER</span><strong>Opportunity Passport</strong><small>Keep your applications and next steps in one place.</small></Link>
-          <Link href="/attendance"><span>02 · CAMPUSPULSE</span><strong>Attendance & lecture history</strong><small>Review attendance percentage, subject records and every lecture you attended.</small></Link>
-          <Link href="/roadmap"><span>02 · STUDY PLANNER</span><strong>Study Roadmap</strong><small>Build a steady weekly preparation habit.</small></Link>
-          <Link href="/practice"><span>03 · PRACTICE</span><strong>Practice workspace</strong><small>Try questions and review explanations.</small></Link>
-          <Link href="/analytics"><span>04 · PERFORMANCE</span><strong>Learning analytics</strong><small>Review attempts, accuracy and topic performance.</small></Link>
-          <Link href="/calendar"><span>05 · EXAM NOTICES</span><strong>Official calendar</strong><small>Find issuing authorities and published notices.</small></Link>
-          <Link href="/saved-courses"><span>06 · LEARNING LIST</span><strong>Saved courses</strong><small>Return to courses you want to explore.</small></Link>
-          <Link href="/notifications"><span>07 · INBOX</span><strong>Notifications</strong><small>Review saved-opportunity deadline reminders.</small></Link>
-          <Link href="/settings/notifications"><span>08 · PREFERENCES</span><strong>Notification settings</strong><small>Choose the updates you want to receive.</small></Link>
-          {isTeacher && <Link href="/teach"><span>07 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link> }
-          <Link href="/account"><span>08 · YOUR PROFILE</span><strong>Student profile</strong><small>Update your name, state and education level.</small></Link>
-          <Link href="/teach/apply"><span>09 · TEACHER ONBOARDING</span><strong>Teach with R-Alpha</strong><small>Apply for a reviewed teacher profile.</small></Link>
-          {isEditor && <Link href="/admin"><span>10 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
+          {tools.map((tool) => <Link href={tool.href} key={tool.href}><span>{tool.number} · {tool.eyebrow}</span><strong>{tool.title}</strong><small>{tool.description}</small></Link>)}
+          {isTeacher && <Link href="/teach"><span>13 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link>}
+          {isEditor && <Link href="/admin"><span>14 · CONTENT MANAGEMENT</span><strong>Editorial dashboard</strong><small>Review and publish sourced records.</small></Link>}
         </div>
         <section className="account-profile">
           <div><span className="eyebrow">ACCOUNT DETAILS</span><p>{String(data.claims.email ?? "")}</p><small>Role: {roleNames.join(", ") || "student"}</small></div>
