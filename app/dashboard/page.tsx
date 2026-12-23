@@ -54,6 +54,10 @@ export default async function DashboardPage() {
           <p className="roadmap-footnote"><Link href="/exam-updates">View all exam updates ↗</Link> · <Link href="/opportunities">Browse opportunities ↗</Link> · <Link href="/scholarships">Browse scholarships ↗</Link></p>
         </section>
 
+        <section className="student-practice-overview">
+          <div><span className="eyebrow">STUDENT PRACTICE CENTRE</span><h2>Prepare. Practise.<br /><em>Track your progress.</em></h2><p>Start a practice session, review every answer, then use your private analytics dashboard to see accuracy and topics that need more work.</p></div>
+          <div className="student-practice-actions"><Link className="button button-dark" href="/practice">Start practising ↗</Link><Link className="underlined-link" href="/analytics">View my learning dashboard ↗</Link></div>
+        </section>
         <div className="section-intro compact"><div><span className="eyebrow">YOUR STUDENT TOOLS</span><h2>Everything for<br /><em>the next step.</em></h2></div><p>Choose a workspace to continue learning, preparing, tracking progress or finding opportunities.</p></div>
         <div className="account-grid">
           {tools.map((tool) => <Link href={tool.href} key={tool.href}><span>{tool.number} · {tool.eyebrow}</span><strong>{tool.title}</strong><small>{tool.description}</small></Link>)}
