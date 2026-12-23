@@ -916,3 +916,40 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 body{font-family:var(--sans);background:var(--paper);color:var(--ink)}
 button,input,select,textarea{font-family:var(--sans)}
 ::selection{background:#ccebd5;color:#123b22}
+
+
+/* Digital library: soften the pure-white panel and enforce readable green-theme contrast */
+.digital-library-search{
+  background:linear-gradient(145deg,#f0f7f1 0%,#e8f2ea 100%);
+  color:#17251c;
+  border:1px solid #cbded0;
+  box-shadow:0 16px 42px rgba(20,83,45,.07);
+}
+.digital-library-search .eyebrow{color:#356b49}
+.digital-library-heading h2{color:#17251c}
+.digital-library-heading h2 em{color:#23834d}
+.digital-library-heading>p,
+.digital-library-official>p,
+.digital-library-disclaimer,
+.digital-library-video>p,
+.digital-library-item p,
+.digital-library-paper p,
+.digital-library-small-note{color:#53645a}
+.digital-library-source-line{color:#53645a}
+.digital-library-result-head strong,
+.digital-library-group>h3,
+.digital-library-video h4,
+.digital-library-item h4,
+.digital-library-paper h4{color:#17251c}
+.digital-library-tabs button{color:#405448;background:rgba(255,255,255,.58)}
+.digital-library-tabs button.is-active{color:#fff;background:#14532d;border-color:#14532d}
+.digital-library-form input{background:#fff;color:#17251c;border-color:#cbded0}
+.digital-library-form input::placeholder{color:#6b7b70;opacity:1}
+.digital-library-official>div a{color:#14532d;background:rgba(255,255,255,.55);border-color:#cbded0}
+.digital-library-item-actions button,
+.digital-library-pdf-viewer button{color:#17251c;background:#f8fbf8;border-color:#cbded0}
+.digital-library-pdf-links button{color:#17251c}
+.digital-library-message,.digital-library-empty{background:#e1efe4;color:#304d38}
+@media(max-width:600px){
+  .digital-library-search{background:linear-gradient(160deg,#f0f7f1,#e8f2ea)}
+}
