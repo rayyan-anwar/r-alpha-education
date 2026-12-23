@@ -2,10 +2,10 @@ import Link from "next/link";
 import { InfinityMark } from "./infinity-mark";
 
 const groups = [
-  { title: "Workspace", links: [["Overview", "/"], ["My learning", "/learn"], ["Student digital library", "/library"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Live classes & doubts", "/classroom"], ["Teach on R-Alpha", "/teach"]] },
+  { title: "Workspace", links: [["Overview", "/dashboard"], ["My learning", "/learn"], ["Student digital library", "/library"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Live classes & doubts", "/classroom"], ["Teach on R-Alpha", "/teach"]] },
   { title: "Course library", links: [["Academic classes", "/courses?category=academic"], ["Other learning", "/courses?category=other"], ["Approved teachers", "/teachers"]] },
   { title: "Discover", links: [["Opportunities", "/opportunities"], ["Scholarships", "/scholarships"], ["Partners & advertise", "/partners"], ["Exam preparation", "/exams"], ["Practice tests", "/practice"], ["Exam calendar", "/calendar"], ["Admit cards & results", "/exam-updates"]] },
-  { title: "My progress", links: [["Attendance & lectures", "/attendance"], ["Opportunity Passport", "/passport"], ["Study roadmap", "/roadmap"], ["Saved courses", "/saved-courses"]] },
+  { title: "My progress", links: [["Attendance & lectures", "/attendance"], ["Learning analytics", "/analytics"], ["Notifications", "/notifications"], ["Opportunity Passport", "/passport"], ["Study roadmap", "/roadmap"], ["Saved courses", "/saved-courses"]] },
 ] as const;
 
 export function SiteHeader() {
