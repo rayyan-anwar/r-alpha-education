@@ -933,3 +933,81 @@ input::placeholder,textarea::placeholder{color:#7e8ba1}
 .ra-activity-empty p{margin:7px 0 0;color:#8e9aaa;font-size:9px;line-height:1.6}
 @media(max-width:700px){.ra-telemetry-strip{grid-template-columns:88px minmax(0,1fr);gap:13px;padding:15px}.ra-orbit-panel{width:82px;height:82px}.ra-orbit-core{width:35px;height:35px;font-size:14px}.ra-orbit{inset:5px}.ra-orbit-two{inset:-2px}.ra-telemetry-side{grid-column:1/-1;padding:12px 0 0;border-left:0;border-top:1px solid rgba(197,166,108,.18)}.ra-activity-item{grid-template-columns:8px minmax(0,1fr)}.ra-activity-item>small{grid-column:2;text-align:left}.ra-activity-item strong{white-space:normal}.ra-clock{font-size:29px}}
 @media(prefers-reduced-motion:reduce){.ra-orbit-two,.ra-orbit-one,.ra-signal-bars i,.ra-stream-line i{animation:none!important}}
+
+
+/* R-Alpha hero infinity: visible draw-on animation */
+.hero-infinity-stage{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:clamp(170px,25vw,260px);
+  margin:18px auto 8px;
+  overflow:hidden;
+  isolation:isolate;
+}
+.hero-infinity-stage:before,.hero-infinity-stage:after{
+  content:"";
+  position:absolute;
+  width:min(68vw,430px);
+  height:min(18vw,112px);
+  border:1px solid rgba(116,135,93,.24);
+  border-radius:50%;
+  transform:rotate(-12deg);
+  animation:ra-hero-orbit 18s linear infinite;
+  pointer-events:none;
+}
+.hero-infinity-stage:after{
+  width:min(58vw,360px);
+  height:min(25vw,150px);
+  border-color:rgba(116,135,93,.15);
+  transform:rotate(18deg);
+  animation-duration:24s;
+  animation-direction:reverse;
+}
+.hero-infinity-stage .infinity-mark--animated{
+  position:relative;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:min(62vw,390px);
+  height:clamp(120px,19vw,190px);
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--forest);
+  box-shadow:none;
+  text-shadow:none;
+  animation:ra-hero-float 5.5s ease-in-out infinite;
+}
+.infinity-mark--animated:before,.infinity-mark--animated:after{display:none}
+.infinity-mark--animated .infinity-mark-art{display:block;width:100%;height:100%;overflow:visible}
+.infinity-mark--animated .infinity-mark-art path{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.25;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:260;
+  stroke-dashoffset:260;
+  filter:drop-shadow(0 0 5px rgba(116,135,93,.18));
+  animation:ra-infinity-draw 3.4s cubic-bezier(.65,0,.25,1) .25s forwards,ra-infinity-glow 4.5s ease-in-out 3.65s infinite;
+}
+@keyframes ra-infinity-draw{to{stroke-dashoffset:0}}
+@keyframes ra-infinity-glow{0%,100%{filter:drop-shadow(0 0 3px rgba(116,135,93,.18))}50%{filter:drop-shadow(0 0 13px rgba(116,135,93,.55))}}
+@keyframes ra-hero-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.015)}}
+@keyframes ra-hero-orbit{to{transform:rotate(348deg)}}
+@media(max-width:600px){
+ .hero-infinity-stage{min-height:155px;margin:10px auto 2px}
+ .hero-infinity-stage .infinity-mark--animated{width:min(76vw,320px);height:125px}
+ .hero-infinity-stage:before{width:78vw;height:86px}
+ .hero-infinity-stage:after{width:68vw;height:108px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-infinity-stage:before,.hero-infinity-stage:after,
+ .hero-infinity-stage .infinity-mark--animated,
+ .infinity-mark--animated .infinity-mark-art path{animation:none!important}
+ .infinity-mark--animated .infinity-mark-art path{stroke-dashoffset:0}
+}
