@@ -16,6 +16,7 @@ export async function saveNotificationPreferences(formData: FormData) {
     deadline_reminders: formData.get("deadlineReminders") === "on",
     course_updates: formData.get("courseUpdates") === "on",
     weekly_learning_summary: formData.get("weeklySummary") === "on",
+    exam_updates: formData.get("examUpdates") === "on",
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
   if (saveError) redirect("/settings/notifications?error=save");
