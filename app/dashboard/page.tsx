@@ -49,6 +49,7 @@ export default async function DashboardPage() {
         });
         const submissions = (submissionRows ?? []).map((item) => ({
           id: item.id,
+          assignment_id: item.assignment_id,
           assignment_title: assignmentMap.get(item.assignment_id)?.title ?? "Assignment",
           student_name: profileMap.get(item.student_id)?.display_name ?? "Student",
           status: item.status,
@@ -77,14 +78,22 @@ export default async function DashboardPage() {
           ? await supabase.from("courses").select("id,title,subject").in("id", courseIds)
           : { data: [] };
         const courseMap = new Map((courseRows ?? []).map((item) => [item.id, item]));
+        const { data: assignmentRows } = courseIds.length
+          ? await supabase.from("course_assignments").select("id,title,course_id,due_at,status").in("course_id", courseIds).eq("status", "published").order("due_at", { ascending: true, nullsFirst: false }).limit(100)
+          : { data: [] };
+        const assignmentList = assignmentRows ?? [];
+        const assignmentIds = assignmentList.map((item) => item.id);
+        const { data: ownSubmissions } = assignmentIds.length
+          ? await supabase.from("assignment_submissions").select("id,assignment_id,status,score,submitted_at").eq("student_id", userId).in("assignment_id", assignmentIds).order("submitted_at", { ascending: false }).limit(100)
+          : { data: [] };
         return {
           courses: enrollments.map((item) => ({ id: item.id, title: courseMap.get(item.course_id)?.title ?? "Course", subject: courseMap.get(item.course_id)?.subject ?? "Subject", enrolled_at: item.enrolled_at, enrollment_status: item.status })),
           students: [],
-          assignments: [],
-          submissions: [],
+          assignments: assignmentList.map((item) => ({ id: item.id, title: item.title, course_title: courseMap.get(item.course_id)?.title ?? "Course", due_at: item.due_at, status: item.status })),
+          submissions: (ownSubmissions ?? []).map((item) => ({ id: item.id, assignment_id: item.assignment_id, assignment_title: "", student_name: "You", status: item.status, score: item.score, submitted_at: item.submitted_at })),
           attempts: attemptRows ?? [],
           lessonsCompleted: (progressRows ?? []).length,
-          totalSubmissions: 0,
+          totalSubmissions: (ownSubmissions ?? []).length,
         };
       })();
 
