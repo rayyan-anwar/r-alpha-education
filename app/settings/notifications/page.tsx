@@ -15,7 +15,7 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
   const { data: claims, error } = await supabase.auth.getClaims();
   if (error || !claims?.claims) redirect("/login");
   const { data: preferences } = await supabase.from("notification_preferences")
-    .select("email_enabled,in_app_enabled,deadline_reminders,course_updates,weekly_learning_summary")
+    .select("email_enabled,in_app_enabled,deadline_reminders,course_updates,weekly_learning_summary,exam_updates")
     .eq("user_id", String(claims.claims.sub)).maybeSingle();
   const settings = {
     email_enabled: preferences?.email_enabled ?? true,
