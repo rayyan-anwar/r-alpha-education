@@ -10,14 +10,16 @@ export default async function DashboardPage() {
   if (error || !data?.claims) redirect("/login");
 
   const userId = String(data.claims.sub);
-  const [{ data: profile }, { data: roles }] = await Promise.all([
+  const [{ data: profile }, { data: roles }, { data: notices }, { data: opportunities }, { data: scholarships }] = await Promise.all([
     supabase.from("profiles").select("display_name,state,education_level").eq("id", userId).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", userId),
+    supabase.from("collected_notices").select("id,title,category,source_name,original_url,published_at").eq("status", "active").order("published_at", { ascending: false, nullsFirst: false }).limit(4),
+    supabase.from("opportunities").select("id,title,summary,deadline,official_notice_url,status").in("status", ["published", "tentative"]).order("deadline", { ascending: true, nullsFirst: false }).limit(3),
+    supabase.from("scholarships").select("id,title,summary,deadline,official_notice_url,status").in("status", ["published", "tentative"]).order("deadline", { ascending: true, nullsFirst: false }).limit(3),
   ]);
   const roleNames = (roles ?? []).map((item) => item.role);
   const isEditor = roleNames.includes("editor") || roleNames.includes("admin");
   const isTeacher = roleNames.includes("teacher");
-
   const tools = [
     { href: "/library", number: "01", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
     { href: "/passport", number: "02", eyebrow: "APPLICATION TRACKER", title: "Opportunity Passport", description: "Keep your applications and next steps in one place." },
@@ -40,6 +42,19 @@ export default async function DashboardPage() {
         <span className="eyebrow">YOUR LEARNING SPACE</span>
         <h1>Good to have you <em>here.</em></h1>
         <p className="auth-lead">{profile?.display_name ? `Welcome, ${profile.display_name}.` : "Your student account is ready."} Your learning, preparation and opportunities are gathered below.</p>
+
+        <section className="content-section">
+          <div className="section-intro compact"><div><span className="eyebrow">YOUR DAILY BRIEFING</span><h2>What needs<br /><em>your attention.</em></h2></div><p>Recent notices and reviewed opportunities, with the original source kept one click away.</p></div>
+          <div className="account-grid">
+            {(notices ?? []).map((notice) => <a href={notice.original_url} target="_blank" rel="noreferrer" key={notice.id}><span>EXAM UPDATE · {notice.source_name}</span><strong>{notice.title}</strong><small>{notice.category} · {notice.published_at ? new Date(notice.published_at).toLocaleDateString("en-IN") : "Publication date not stated"} · Open original notice ↗</small></a>)}
+            {(opportunities ?? []).map((item) => <a href={item.official_notice_url} target="_blank" rel="noreferrer" key={item.id}><span>OPPORTUNITY · {item.status}</span><strong>{item.title}</strong><small>Deadline: {item.deadline ?? "Not stated"} · Read official notice ↗</small></a>)}
+            {(scholarships ?? []).map((item) => <a href={item.official_notice_url} target="_blank" rel="noreferrer" key={item.id}><span>SCHOLARSHIP · {item.status}</span><strong>{item.title}</strong><small>Deadline: {item.deadline ?? "Not stated"} · Read official notice ↗</small></a>)}
+          </div>
+          {!(notices?.length || opportunities?.length || scholarships?.length) && <p className="roadmap-footnote">Your briefing will show updates here when notices and reviewed opportunities are available.</p>}
+          <p className="roadmap-footnote"><Link href="/exam-updates">View all exam updates ↗</Link> · <Link href="/opportunities">Browse opportunities ↗</Link> · <Link href="/scholarships">Browse scholarships ↗</Link></p>
+        </section>
+
+        <div className="section-intro compact"><div><span className="eyebrow">YOUR STUDENT TOOLS</span><h2>Everything for<br /><em>the next step.</em></h2></div><p>Choose a workspace to continue learning, preparing, tracking progress or finding opportunities.</p></div>
         <div className="account-grid">
           {tools.map((tool) => <Link href={tool.href} key={tool.href}><span>{tool.number} · {tool.eyebrow}</span><strong>{tool.title}</strong><small>{tool.description}</small></Link>)}
           {isTeacher && <Link href="/teach"><span>13 · TEACHER WORKSPACE</span><strong>Teaching workspace</strong><small>Submit and track your reviewed course listings.</small></Link>}
