@@ -4,10 +4,42 @@ import { useMemo, useState } from "react";
 
 const boards = [
   { value: "CBSE", label: "CBSE" },
-  { value: "ICSE ISC", label: "ICSE / ISC" },
-  { value: "UP Board UPMSP", label: "UP Board" },
-  { value: "NCERT", label: "NCERT / General" },
-  { value: "State Board", label: "Other State Board" },
+  { value: "CISCE ICSE ISC", label: "CISCE (ICSE / ISC)" },
+  { value: "NIOS", label: "NIOS" },
+  { value: "IB International Baccalaureate", label: "International Baccalaureate (IB)" },
+  { value: "Cambridge IGCSE A Level", label: "Cambridge (IGCSE / A Level)" },
+  { value: "NCERT", label: "NCERT / National curriculum" },
+  { value: "Andhra Pradesh Board BSEAP AP", label: "Andhra Pradesh" },
+  { value: "Arunachal Pradesh State Board", label: "Arunachal Pradesh" },
+  { value: "Assam SEBA AHSEC", label: "Assam" },
+  { value: "Bihar BSEB", label: "Bihar" },
+  { value: "Chhattisgarh CGBSE", label: "Chhattisgarh" },
+  { value: "Goa GBSHSE", label: "Goa" },
+  { value: "Gujarat GSEB", label: "Gujarat" },
+  { value: "Haryana HBSE BSEH", label: "Haryana" },
+  { value: "Himachal Pradesh HPBOSE", label: "Himachal Pradesh" },
+  { value: "Jharkhand JAC", label: "Jharkhand" },
+  { value: "Karnataka KSEAB", label: "Karnataka" },
+  { value: "Kerala DHSE Kerala Pareeksha Bhavan", label: "Kerala" },
+  { value: "Madhya Pradesh MPBSE", label: "Madhya Pradesh" },
+  { value: "Maharashtra MSBSHSE", label: "Maharashtra" },
+  { value: "Manipur COHSEM BSEM", label: "Manipur" },
+  { value: "Meghalaya MBOSE", label: "Meghalaya" },
+  { value: "Mizoram MBSE", label: "Mizoram" },
+  { value: "Nagaland NBSE", label: "Nagaland" },
+  { value: "Odisha BSE Odisha CHSE", label: "Odisha" },
+  { value: "Punjab PSEB", label: "Punjab" },
+  { value: "Rajasthan RBSE BSER", label: "Rajasthan" },
+  { value: "Sikkim State Board", label: "Sikkim" },
+  { value: "Tamil Nadu State Board TNBSE DGE", label: "Tamil Nadu" },
+  { value: "Telangana BSE Telangana TSBIE", label: "Telangana" },
+  { value: "Tripura TBSE", label: "Tripura" },
+  { value: "Uttar Pradesh UPMSP UP Board", label: "Uttar Pradesh (UP Board)" },
+  { value: "Uttarakhand UBSE", label: "Uttarakhand" },
+  { value: "West Bengal WBBSE WBCHSE", label: "West Bengal" },
+  { value: "Jammu and Kashmir JKBOSE", label: "Jammu & Kashmir" },
+  { value: "Ladakh JKBOSE", label: "Ladakh" },
+  { value: "Delhi Directorate of Education", label: "Delhi" },
 ];
 const subjects = ["Mathematics", "Science", "Physics", "Chemistry", "Biology", "English", "Hindi", "Social Science", "History", "Geography", "Political Science", "Economics", "Computer Science"];
 const resourceTypes = [
@@ -43,7 +75,7 @@ export function OnlinePracticeFinder() {
     <div className="online-practice-heading">
       <span className="eyebrow">LIVE WEB DISCOVERY</span>
       <h3 id="online-practice-title">Find practice material<br /><em>for the right class.</em></h3>
-      <p>Choose a board, class and subject. Open targeted searches across trusted education websites. Results stay with their original publishers; R-Alpha does not copy restricted papers.</p>
+      <p>Choose CBSE, ICSE/ISC, NIOS, international curricula or your state board, then select class and subject. Open targeted searches across trusted education websites. Results stay with their original publishers; R-Alpha does not copy restricted papers.</p>
     </div>
     <div className="online-practice-form">
       <label>Board / curriculum<select value={board} onChange={(event) => setBoard(event.target.value)}>{boards.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
