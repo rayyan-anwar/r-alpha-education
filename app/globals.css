@@ -1138,3 +1138,8 @@ button,input,select,textarea{font-family:var(--sans)}
 @media(max-width:850px){.command-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.command-two-columns{grid-template-columns:1fr}}
 @media(max-width:560px){.command-centre-header{flex-direction:column}.live-connection{width:100%}.command-metrics{gap:7px}.command-metrics article{padding:13px 11px}.command-metrics article span{font-size:7px}.command-metrics article strong{font-size:25px}.command-section-heading{align-items:flex-start;flex-direction:column}.command-table{min-width:560px}.live-command-centre{margin-left:-4px;margin-right:-4px}}
 @media(prefers-reduced-motion:reduce){.live-indicator{animation:none!important}}
+
+.command-shortcuts{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 4px}
+.command-shortcuts a{padding:9px 12px;border:1px solid rgba(91,210,238,.25);background:rgba(17,57,75,.45);color:#a9e9f7;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.03em}
+.command-shortcuts a:hover{border-color:#62cce8;background:rgba(37,113,137,.22)}
+@media(max-width:560px){.command-shortcuts{display:grid;grid-template-columns:1fr}.command-shortcuts a{width:100%}}
