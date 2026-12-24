@@ -63,7 +63,7 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 - Confirm the production and local Auth callback URLs in Supabase.
 - Test magic-link email delivery; configure a production SMTP sender if the default sender is rate-limited.
 - Add Google and Facebook OAuth credentials in Supabase if social sign-in is required. Application actions and buttons are implemented, but each provider must be configured and tested.
-- Register the project owner once, then grant the verified owner the admin role using the SQL above. No account currently exists in the database.
+- The owner/admin account is already provisioned. Do not repeat the bootstrap grant unless the role audit shows it is missing. Keep the independent editor role separate from the owner account.
 - Test sign-in, sign-out, account isolation, teacher approval, course enrolment, quiz attempts, progress and deadline reminders with separate test accounts.
 - Add reviewed, current opportunity, scholarship, exam and course content with official source provenance. Do not publish placeholder records.
 - Admins can correct published opportunities, scholarships, exam notices and courses. Corrections update the immutable before/after audit log. Independent two-person review is implemented and database-enforced. Admins can permanently delete only withdrawn/expired editorial records or archived courses after typing DELETE. Database triggers block deletion when learner Passport, notification, course enrolment, saved-course or lesson records depend on the item, and the deletion audit remains. Account-data deletion and retention must follow the separately approved legal schedule.
