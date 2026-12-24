@@ -47,7 +47,7 @@ export default async function DashboardPage() {
           : { data: [] };
         const lessonIds = (lessonRows ?? []).map((item) => item.id);
         const { data: viewRows } = lessonIds.length
-          ? await supabase.from("lesson_views").select("id,lesson_id,course_id,viewer_id,first_viewed_at").in("lesson_id", lessonIds).order("last_viewed_at", { ascending: false }).limit(500)
+          ? await supabase.from("lesson_views").select("id,lesson_id,course_id,viewer_id,first_viewed_at").in("lesson_id", lessonIds).order("first_viewed_at", { ascending: false }).limit(500)
           : { data: [] };
         const viewerIds = [...new Set([...studentIds, ...(viewRows ?? []).map((item) => item.viewer_id)])];
         const { data: viewProfiles } = viewerIds.length
