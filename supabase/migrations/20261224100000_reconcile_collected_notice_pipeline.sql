@@ -131,7 +131,7 @@ begin
   on conflict (user_id) do nothing;
   return new;
 end;
-$function$
+$function$;
 
 drop trigger if exists auth_user_notification_preferences on auth.users;
 create trigger auth_user_notification_preferences
@@ -300,7 +300,7 @@ exception when others then
   perform extensions.http_reset_curlopt();
   raise;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.collect_ssc_official_notices()
  RETURNS jsonb
@@ -426,7 +426,7 @@ exception when others then
   perform extensions.http_reset_curlopt();
   return jsonb_build_object('source','SSC official notice API','status','failed','error',source_error,'completed_at',now());
 end;
-$function$
+$function$;
 
 
 revoke all on function private.ensure_notification_preferences() from public, anon, authenticated;
