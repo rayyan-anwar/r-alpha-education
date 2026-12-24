@@ -70,7 +70,7 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
       .in("section_id", sectionIds).eq("published", true).order("position") : Promise.resolve({ data: [] }),
     userId ? supabase.from("lesson_progress").select("lesson_id").eq("user_id", userId) : Promise.resolve({ data: [] }),
   ]);
-  const enrolled = enrollment?.status === "active";
+  const enrolled = enrollment?.status === "active" || enrollment?.status === "completed";
   const completed = new Set((progress ?? []).map((item) => item.lesson_id));
   const visibleLessons = (lessons ?? []).filter((lesson) => enrolled || lesson.is_preview);
   const totalLessons = (lessons ?? []).length;
