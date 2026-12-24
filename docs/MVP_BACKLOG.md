@@ -19,6 +19,8 @@ This backlog reflects the current code, database and production boundaries. A fe
 - [x] Course doubt threads with student questions, teacher replies, status tracking and row-level access controls.
 - [x] YouTube Data API search route and video preview component; SlideShare uses direct search links because its public API has been retired.
 - [x] Opportunity Passport, study roadmap, saved courses, lesson progress and in-app notifications.
+- [x] Teacher lesson-view analytics: enrolled learners, lesson viewed, repeat-view count and last-viewed timestamp inside the teacher dashboard.
+- [x] Private course messaging between enrolled students and the approved teacher who owns the course, with Supabase Realtime updates and participant-only RLS.
 
 ### Discovery and editorial
 - [x] Opportunity and scholarship pages with filters, official source links, draft/review/publish lifecycle and audit history.
@@ -56,7 +58,7 @@ The public exam calendar includes curated static UPSC/NTA snapshots; the databas
 - [ ] Configure Google and Facebook OAuth client IDs/secrets in Supabase Auth and test with real accounts. The application actions/buttons exist, but provider credentials are not configured.
 - [ ] Verify the production YouTube API key against a live search request and confirm quota/restriction settings.
 - [ ] Configure production email delivery/SMTP and test signup, password reset and magic links.
-- [ ] Choose and configure a hosted live-video provider if embedded/live streaming is required. Current classroom schedules external HTTPS meeting links only.
+- [ ] Choose and configure a hosted live-video provider and SDK credentials if native in-platform video/audio/screen sharing is required. Current classroom schedules external Zoom/Google Meet HTTPS links only.
 - [ ] Configure a payment provider and signed webhook before enabling paid enrolment.
 - [ ] Configure advertiser billing/settlement or an ad-network partner. Campaign/inquiry/event infrastructure is not a billing system.
 - [ ] Configure email, push or WhatsApp delivery providers; in-app notifications are active.
