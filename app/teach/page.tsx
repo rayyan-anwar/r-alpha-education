@@ -3,11 +3,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { submitTeacherCourse } from "./actions";
+import { submitTeacherCourse, updateTeacherPublicProfile } from "./actions";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createTeacherLesson, createTeacherSection } from "./content-actions";
 
-type Props = { searchParams: Promise<{ submitted?: string; "content-saved"?: string; error?: string }> };
+type Props = { searchParams: Promise<{ submitted?: string; "content-saved"?: string; error?: string; "profile-saved"?: string; "profile-error"?: string }> };
 
 export const metadata = { title: "Teacher workspace | R-Alpha Education", description: "Submit and track reviewed course listings as an approved teacher." };
 
@@ -21,7 +21,7 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
   if (!(roles ?? []).some((item) => item.role === "teacher")) redirect("/teach/apply");
 
   const [{ data: profile }, { data: courses }] = await Promise.all([
-    supabase.from("teacher_profiles").select("display_name,subjects,bio").eq("user_id", userId).eq("approved", true).maybeSingle(),
+    supabase.from("teacher_profiles").select("display_name,subjects,bio,tagline,avatar_url,youtube_url,instagram_url,linkedin_url,website_url,telegram_url").eq("user_id", userId).eq("approved", true).maybeSingle(),
     supabase.from("courses").select("id,title,subject,level,access_type,price_inr,status,delivery_mode,created_at")
       .eq("instructor_id", userId).order("created_at", { ascending: false }).limit(50),
   ]);
@@ -49,6 +49,25 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
         <Link className="underlined-link" href="/courses">View public course directory ↗</Link>
       </div>
       <p className="roadmap-footnote">Teacher controls are grouped below: submit courses, organise sections, add lessons, and prepare question banks. New material remains a draft until the editorial review process publishes it.</p>
+    </section>
+    {params["profile-saved"] === "1" && <p className="auth-message" role="status">Your public educator profile has been updated.</p>}
+    {params["profile-error"] === "1" && <p className="auth-error" role="alert">Profile update failed. Check the HTTPS links and try again.</p>}
+    <section className="teacher-profile-editor admin-form">
+      <span className="eyebrow">CREATOR PROFILE</span><h2>Your public educator identity</h2>
+      <p className="auth-lead">These details appear beside your lessons and in the approved teacher directory. Only HTTPS links from the matching platform are accepted.</p>
+      <form action={updateTeacherPublicProfile} className="admin-form-grid">
+        <label>Display name<input name="displayName" required maxLength={120} defaultValue={profile.display_name}/></label>
+        <label>Short tagline<input name="tagline" maxLength={160} defaultValue={profile.tagline ?? ""} placeholder="e.g. Making mathematics clear and practical"/></label>
+        <label>Profile image URL<input name="avatarUrl" type="url" defaultValue={profile.avatar_url ?? ""} placeholder="https://..."/></label>
+        <label>About you<textarea name="bio" required maxLength={1600} rows={4} defaultValue={profile.bio}/></label>
+        <label>YouTube channel<input name="youtubeUrl" type="url" defaultValue={profile.youtube_url ?? ""} placeholder="https://youtube.com/@yourchannel"/></label>
+        <label>Instagram profile<input name="instagramUrl" type="url" defaultValue={profile.instagram_url ?? ""} placeholder="https://instagram.com/yourprofile"/></label>
+        <label>LinkedIn profile<input name="linkedinUrl" type="url" defaultValue={profile.linkedin_url ?? ""} placeholder="https://linkedin.com/in/yourprofile"/></label>
+        <label>Personal website<input name="websiteUrl" type="url" defaultValue={profile.website_url ?? ""} placeholder="https://yourwebsite.com"/></label>
+        <label>Telegram channel or profile<input name="telegramUrl" type="url" defaultValue={profile.telegram_url ?? ""} placeholder="https://t.me/yourchannel"/></label>
+        <button className="button button-dark" type="submit">Save public profile ↗</button>
+      </form>
+      <p className="roadmap-footnote">Your public profile is visible only while your teacher approval remains active. Never add private phone numbers or sensitive identity documents here.</p>
     </section>
     {params.submitted === "1" && <p className="auth-message" role="status">Course draft submitted. An editor will review it before it appears publicly.</p>}
     {params["content-saved"] === "1" && <p className="auth-message" role="status">Curriculum draft saved. An editor must review and publish lessons before students can access them.</p>}
