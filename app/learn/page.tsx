@@ -43,7 +43,7 @@ export default async function LearnPage() {
     <section className="content-section page-wrap">
       <div className="section-intro compact"><div><span className="eyebrow">YOUR LEARNING TOOLKIT</span><h2>Learn. Practice.<br /><em>See your progress.</em></h2></div><p>Use each tool independently or follow the learning cycle below. Your saved practice history and account-based progress are available when you sign in.</p></div>
       <div className="learning-tool-grid">
-        {learningTools.filter((tool) => isSignedIn || !["Study roadmap", "Performance analytics", "Attendance & lecture history", "Assignments & feedback"].includes(tool.title)).map((tool) => <article className="learning-tool-card" key={tool.number}>
+        {learningTools.filter((tool) => isSignedIn || !["Performance analytics", "Attendance & lecture history", "Assignments & feedback"].includes(tool.title)).map((tool) => <article className="learning-tool-card" key={tool.number}>
           <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.tag}</small></div>
           <h2>{tool.title}</h2>
           <p>{tool.description}</p>
