@@ -67,7 +67,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
 
     {isTeacher && <section className="admin-form">
       <h2>Schedule a live class</h2>
-      <p className="auth-lead">Approved teachers can schedule sessions for courses they own. Add a Google Meet, Zoom or other HTTPS meeting URL. The meeting itself runs on that provider, not inside R-Alpha.</p>
+      <p className="auth-lead">Approved teachers can schedule sessions for courses they own. Use a Zoom, Google Meet, Microsoft Teams, Webex, Jitsi Meet or Whereby link. Other domains are blocked to protect students from unsafe meeting links.</p>
       {(teacherCourses ?? []).length === 0 ? <p className="admin-empty">No courses are assigned to this teacher account yet.</p> : <form action={scheduleLiveSession} className="admin-form-grid">
         <label>Course<select name="courseId" defaultValue="" required><option value="" disabled>Select your course</option>{(teacherCourses ?? []).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
         <label>Session title<input name="title" minLength={3} maxLength={180} required placeholder="e.g. Data Structures: Trees"/></label>
