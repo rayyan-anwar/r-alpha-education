@@ -42,6 +42,13 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 ## Gate 4: teaching and learner-support workflows
 
 - [ ] Approve and verify at least one real teacher profile.
+- [ ] Verify the separate Student / Teacher login and signup choices; confirm teacher signup creates an applicant only and does not grant a teacher role.
+- [ ] Verify an unapproved applicant cannot access the teacher workspace or publish a public profile.
+- [ ] After independent approval, verify the teacher can update their display name, tagline, biography, subjects, profile image and public YouTube/Instagram/LinkedIn/website/Telegram links.
+- [ ] Verify profile links reject non-HTTPS URLs and social URLs from the wrong platform host.
+- [ ] Verify the approved-teacher directory and individual profile page show only approved educators.
+- [ ] Verify students can follow/unfollow approved teachers, cannot follow themselves or unapproved applicants, and cannot see another student's follower identity.
+- [ ] Verify the course page and YouTube lesson promote the owning approved teacher only; verify the profile links open safely in a new tab.
 - [ ] Create a test course, publish its curriculum and lessons through the editorial workflow.
 - [ ] Complete a student journey: registration, enrolment, lesson progress, mock attempt, assignment submission and feedback.
 - [ ] Complete a teacher journey: course workspace, lesson-view report, private student messages, assignment grading and doubt reply.
