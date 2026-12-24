@@ -26,8 +26,9 @@ export default async function NotificationsPage({ searchParams }: Props) {
     .limit(100);
   const { data: noticeAlerts } = await supabase
     .from("notice_alerts")
-    .select("id,created_at,read_at,notice:collected_notices(title,category,source_name,original_url)")
+    .select("id,created_at,read_at,notice:collected_notices!inner(title,category,source_name,original_url,authority_type)")
     .eq("user_id", userId)
+    .eq("notice.authority_type", "official")
     .order("created_at", { ascending: false })
     .limit(100);
   const unreadCount = (notifications ?? []).filter((item) => !item.read_at).length
