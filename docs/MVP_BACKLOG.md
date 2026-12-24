@@ -19,7 +19,7 @@ This backlog reflects the current code, database and production boundaries. A fe
 - [x] Course doubt threads with student questions, teacher replies, status tracking and row-level access controls.
 - [x] YouTube Data API search route and video preview component; SlideShare uses direct search links because its public API has been retired.
 - [x] Opportunity Passport, study roadmap, saved courses, lesson progress and in-app notifications.
-- [x] Teacher lesson-view analytics: enrolled learners, lesson viewed, repeat-view count and last-viewed timestamp inside the teacher dashboard.
+- [x] Teacher lesson-view analytics: enrolled learners, lesson viewed, first-view timestamp inside the teacher dashboard.
 - [x] Private course messaging between enrolled students and the approved teacher who owns the course, with Supabase Realtime updates and participant-only RLS.
 
 ### Discovery and editorial
