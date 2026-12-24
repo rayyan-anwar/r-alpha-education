@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { InfinityMark } from "./infinity-mark";
 import { ThemeToggle } from "./site-effects";
 
@@ -13,16 +13,28 @@ const groups = [
   { title: "My progress", links: [["Attendance & lectures", "/attendance"], ["Learning analytics", "/analytics"], ["Notifications", "/notifications"], ["Opportunity Passport", "/passport"], ["Study roadmap", "/roadmap"], ["Saved courses", "/saved-courses"]] },
 ] as const;
 
+function subscribeToLocation(callback: () => void) {
+  const onPopState = () => {
+    delete document.documentElement.dataset.routeSearch;
+    callback();
+  };
+  window.addEventListener("popstate", onPopState);
+  window.addEventListener("r-alpha-location-change", callback);
+  return () => {
+    window.removeEventListener("popstate", onPopState);
+    window.removeEventListener("r-alpha-location-change", callback);
+  };
+}
+function getLocationSearch() {
+  return document.documentElement.dataset.routeSearch ?? window.location.search;
+}
+function getServerLocationSearch() {
+  return "";
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
-  const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const syncQuery = () => setQuery(window.location.search);
-    syncQuery();
-    window.addEventListener("popstate", syncQuery);
-    return () => window.removeEventListener("popstate", syncQuery);
-  }, [pathname]);
+  const query = useSyncExternalStore(subscribeToLocation, getLocationSearch, getServerLocationSearch);
 
   const activeLink = groups.flatMap((group) => group.links).find(([, href]) => {
     const [path, search] = href.split("?");
@@ -50,7 +62,14 @@ export function SiteHeader() {
                 const isPathMatch = pathname === path || pathname.startsWith(path + "/");
                 const isQueryMatch = search ? query === `?${search}` : !groups.flatMap((item) => item.links).some(([, candidate]) => candidate.startsWith(path + "?") && query === candidate.slice(path.length));
                 const active = isPathMatch && isQueryMatch;
-                return <Link key={href} href={href} scroll={false} onClick={() => setQuery(search ? `?${search}` : "")} aria-current={active ? "page" : undefined} className={active ? "is-active" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>;
+                return <Link key={href} href={href} scroll={false}
+                  onClick={() => {
+                    document.documentElement.dataset.routeSearch = search ? `?${search}` : "";
+                    window.dispatchEvent(new Event("r-alpha-location-change"));
+                  }}
+                  aria-current={active ? "page" : undefined} className={active ? "is-active" : undefined}>
+                  <span className="sidebar-link-mark" aria-hidden="true" />{label}
+                </Link>;
               })}
             </section>
           ))}
