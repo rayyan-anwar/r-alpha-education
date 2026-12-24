@@ -16,8 +16,8 @@ export default async function LoginPage({ searchParams }: Props) {
       <h1>Choose your<br /><em>workspace.</em></h1>
       <p className="auth-lead">{isSignup ? "Choose the account you want to create." : "Select how you want to use R-Alpha Education."} Browse public learning resources without signing in.</p>
       <div className="auth-role-grid">
-        <Link className="auth-role-card" href={"/login?role=student" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">01</span><strong>Student</strong><span>Learn, practise, track progress and explore opportunities.</span><b>{isSignup ? "Create student account ↗" : "Student login ↗"}</b></Link>
-        <Link className="auth-role-card" href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">02</span><strong>Teacher</strong><span>Teach, publish reviewed courses and build your educator profile.</span><b>{isSignup ? "Apply as a teacher ↗" : "Teacher login ↗"}</b></Link>
+        <Link className="auth-role-card" href={"/login?role=student" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">01</span><strong>R-Scholar <span>(Student)</span></strong><span>Learn, practise, track progress and explore opportunities.</span><b>{isSignup ? "Join as R-Scholar ↗" : "R-Scholar login ↗"}</b></Link>
+        <Link className="auth-role-card" href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">02</span><strong>R-Mentor <span>(Teacher)</span></strong><span>Teach, publish reviewed courses and build your educator profile.</span><b>{isSignup ? "Join as R-Mentor ↗" : "R-Mentor login ↗"}</b></Link>
       </div>
       <p className="auth-footnote">{isSignup ? "Already registered?" : "New to R-Alpha Education?"} <Link className="underlined-link" href={isSignup ? "/login" : "/login?mode=signup"}>{isSignup ? "Sign in" : "Create an account"}</Link></p>
       <Link className="underlined-link" href="/">Continue as a guest</Link>
@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <SiteHeader />
     <main id="main-content" className="page-wrap auth-page"><section className="auth-card">
       <span className="eyebrow">R-ALPHA EDUCATION · {role.toUpperCase()} ACCESS</span>
-      <h1>{isSignup ? <>Create your <em>{role} account.</em></> : <>Welcome <em>{role}.</em></>}</h1>
+      <h1>{isSignup ? <>Create your <em>{isTeacher ? "R-Mentor" : "R-Scholar"} ({role}) account.</em></> : <>Welcome <em>{isTeacher ? "R-Mentor" : "R-Scholar"} ({role}).</em></>}</h1>
       <p className="auth-lead">{isTeacher ? "Sign in to your educator workspace or create an account to apply for teacher verification." : "Sign in to continue learning, practise and track your progress."}</p>
       {params.error && <p className="auth-error" role="alert">{params.error === "google" || params.error === "facebook" ? "Social sign-in is not configured yet. Use email sign-in for now." : params.error === "credentials" ? "Email or password is incorrect. Check your details and try again." : params.error === "signup" ? "We could not create the account. Check your details or use another email." : "The request could not be completed. Please try again."}</p>}
       {params.setup === "1" && <p className="auth-error" role="alert">Account services are being configured. Please try again shortly.</p>}
@@ -42,14 +42,14 @@ export default async function LoginPage({ searchParams }: Props) {
         <label htmlFor="name">Full name</label><input id="name" name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name"/>
         <label htmlFor="signup-email">Email address</label><input id="signup-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/>
         <label htmlFor="signup-password">Password</label><input id="signup-password" name="password" type="password" autoComplete="new-password" required minLength={8} placeholder="At least 8 characters"/>
-        <button className="button button-dark" type="submit">{isTeacher ? "Create teacher applicant account" : "Create student account"} <span>↗</span></button>
+        <button className="button button-dark" type="submit">{isTeacher ? "Create R-Mentor (Teacher) applicant account" : "Create R-Scholar (Student) account"} <span>↗</span></button>
         {isTeacher && <p className="auth-footnote">Teacher applications are reviewed manually. Creating an account does not grant teacher permissions or publish a profile.</p>}
       </form> : <>
         <form action={signInWithPassword} className="auth-form">
           <input type="hidden" name="role" value={role}/><input type="hidden" name="next" value={params.next ?? (isTeacher ? "/teach" : "/dashboard")}/>
           <label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/>
           <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required placeholder="Your password"/>
-          <button className="button button-dark" type="submit">Sign in as {role} <span>↗</span></button>
+          <button className="button button-dark" type="submit">Sign in as {isTeacher ? "R-Mentor (Teacher)" : "R-Scholar (Student)"} <span>↗</span></button>
         </form>
         <form action={sendMagicLink} className="auth-form auth-magic-form">
           <input type="hidden" name="role" value={role}/><input type="hidden" name="next" value={params.next ?? (isTeacher ? "/teach" : "/dashboard")}/>
