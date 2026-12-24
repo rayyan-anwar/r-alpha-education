@@ -1078,3 +1078,241 @@ html[data-theme="light"] body:has(.student-sidebar) .principle-inner>p{color:#d1
 html[data-theme="dark"] body:has(.student-sidebar){background:#0b1020;color:#e8edf4}
 html[data-theme="dark"] body:has(.student-sidebar) .site-header{background:rgba(10,15,29,.96)}
 html[data-theme="dark"] body:has(.student-sidebar) .theme-toggle{color:#e8edf4;border-color:rgba(214,183,122,.35)}
+
+
+/* Consistent control placement and accessible touch targets across workspace pages */
+body:has(.student-sidebar) button,
+body:has(.student-sidebar) input[type="button"],
+body:has(.student-sidebar) input[type="submit"],
+body:has(.student-sidebar) input[type="reset"]{
+  max-width:100%;
+  min-height:42px;
+  vertical-align:middle;
+}
+body:has(.student-sidebar) button:not(.theme-toggle){
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  text-align:center;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+body:has(.student-sidebar) button:focus-visible,
+body:has(.student-sidebar) a:focus-visible,
+body:has(.student-sidebar) input:focus-visible,
+body:has(.student-sidebar) select:focus-visible,
+body:has(.student-sidebar) textarea:focus-visible{
+  outline:2px solid #d6b77a;
+  outline-offset:3px;
+}
+body:has(.student-sidebar) button:disabled{cursor:not-allowed;opacity:.55}
+body:has(.student-sidebar) .hero-actions,
+body:has(.student-sidebar) .practice-actions,
+body:has(.student-sidebar) .item-actions,
+body:has(.student-sidebar) .digital-library-item-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+@media(max-width:600px){
+  body:has(.student-sidebar) .hero-actions,
+  body:has(.student-sidebar) .practice-actions,
+  body:has(.student-sidebar) .digital-library-item-actions{gap:9px}
+  body:has(.student-sidebar) .hero-actions .button,
+  body:has(.student-sidebar) .practice-actions button{max-width:100%}
+}
+
+/* Student Digital Library: complete responsive visual system */
+body:has(.student-sidebar) .digital-library-search{
+  --library-gold:#d9bb82;
+  color:#e9edf4;
+  padding:clamp(18px,3.2vw,34px);
+  border:1px solid rgba(214,183,122,.24);
+  border-radius:22px;
+  background:linear-gradient(145deg,#17243a 0%,#101a2d 58%,#0d1628 100%);
+  box-shadow:0 20px 55px rgba(0,0,0,.18);
+  min-width:0;
+}
+body:has(.student-sidebar) .digital-library-heading{max-width:700px;margin-bottom:25px}
+body:has(.student-sidebar) .digital-library-heading h2{
+  margin:12px 0 9px;color:#f4f5f8;font-size:clamp(1.8rem,4vw,2.8rem);
+  line-height:1.08;letter-spacing:-.045em;font-weight:500
+}
+body:has(.student-sidebar) .digital-library-heading h2 em{
+  color:#e0c38c;font-family:var(--serif);font-weight:400
+}
+body:has(.student-sidebar) .digital-library-heading>p{
+  margin:0;color:#b8c2d2;font-size:.94rem;line-height:1.7
+}
+body:has(.student-sidebar) .digital-library-form{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch
+}
+body:has(.student-sidebar) .digital-library-form input{
+  width:100%;min-width:0;min-height:48px;padding:12px 15px;
+  border:1px solid rgba(214,183,122,.32);border-radius:12px;
+  background:#0b1425;color:#f4f6fa;font:inherit;font-size:.9rem
+}
+body:has(.student-sidebar) .digital-library-form input::placeholder{color:#91a0b5;opacity:1}
+body:has(.student-sidebar) .digital-library-form button{
+  min-height:48px;padding:11px 20px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,#e6cf9d,#b58c52);color:#111827;
+  font-size:.84rem;font-weight:800;cursor:pointer
+}
+body:has(.student-sidebar) .digital-library-form button:disabled{opacity:.55;cursor:not-allowed}
+body:has(.student-sidebar) .digital-library-source-line{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:8px;margin:13px 0 0;color:#9eabc0;font-size:.72rem;line-height:1.5
+}
+body:has(.student-sidebar) .digital-library-source-line span:first-child{
+  color:#d9bb82;font-size:.65rem;font-weight:800;letter-spacing:.14em
+}
+body:has(.student-sidebar) .digital-library-results{
+  margin-top:28px;padding-top:23px;border-top:1px solid rgba(255,255,255,.12);min-width:0
+}
+body:has(.student-sidebar) .digital-library-result-head{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:15px
+}
+body:has(.student-sidebar) .digital-library-result-head strong{color:#f4f5f8;font-size:1.05rem;overflow-wrap:anywhere}
+body:has(.student-sidebar) .digital-library-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+body:has(.student-sidebar) .digital-library-tabs button{
+  min-height:38px;padding:8px 13px;border:1px solid rgba(214,183,122,.28);
+  border-radius:999px;background:rgba(255,255,255,.035);color:#cbd4e2;
+  font-size:.75rem;cursor:pointer
+}
+body:has(.student-sidebar) .digital-library-tabs button.is-active{
+  background:rgba(214,183,122,.17);border-color:#d9bb82;color:#f4dfb5
+}
+body:has(.student-sidebar) .digital-library-message,
+body:has(.student-sidebar) .digital-library-empty{
+  padding:13px 15px;border:1px solid rgba(214,183,122,.2);border-radius:12px;
+  background:rgba(214,183,122,.07);color:#e7d2aa;font-size:.84rem;line-height:1.6
+}
+body:has(.student-sidebar) .digital-library-group{margin-top:23px;min-width:0}
+body:has(.student-sidebar) .digital-library-group>h3{
+  display:flex;align-items:center;gap:10px;margin:0 0 13px;color:#f2f4f8;
+  font:1.35rem var(--serif);font-weight:400
+}
+body:has(.student-sidebar) .digital-library-group>h3 span{
+  display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 7px;
+  border:1px solid rgba(214,183,122,.25);border-radius:999px;color:#e0c38c;
+  font:700 .68rem Arial,sans-serif
+}
+body:has(.student-sidebar) .digital-library-video-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px
+}
+body:has(.student-sidebar) .digital-library-video{
+  min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;background:rgba(255,255,255,.035)
+}
+body:has(.student-sidebar) .digital-library-video-frame{position:relative;aspect-ratio:16/9;background:#080e19}
+body:has(.student-sidebar) .digital-library-video-frame iframe{display:block;width:100%;height:100%;border:0}
+body:has(.student-sidebar) .digital-library-video-frame>a{
+  position:absolute;right:8px;bottom:8px;padding:6px 9px;border-radius:7px;
+  background:rgba(8,14,25,.88);color:#f2d8a7;font-size:.68rem
+}
+body:has(.student-sidebar) .digital-library-video h4{
+  margin:12px 13px 5px;color:#f0f2f6;font-size:.88rem;line-height:1.45
+}
+body:has(.student-sidebar) .digital-library-video>p{
+  margin:0 13px 13px;color:#aeb9ca;font-size:.75rem
+}
+body:has(.student-sidebar) .digital-library-list{display:grid;gap:9px}
+body:has(.student-sidebar) .digital-library-item,
+body:has(.student-sidebar) .digital-library-paper{
+  display:flex;gap:14px;align-items:flex-start;min-width:0;padding:14px;
+  border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.035)
+}
+body:has(.student-sidebar) .digital-library-item>img{
+  width:62px;height:88px;flex:none;object-fit:cover;border-radius:5px;
+  background:#202b40;box-shadow:0 5px 16px rgba(0,0,0,.2)
+}
+body:has(.student-sidebar) .digital-library-book-placeholder{
+  display:grid;place-items:center;width:62px;height:88px;flex:none;
+  border:1px solid rgba(214,183,122,.3);border-radius:5px;color:#e0c38c;
+  font:700 .65rem Arial,sans-serif;letter-spacing:.1em
+}
+body:has(.student-sidebar) .digital-library-item>div:last-child,
+body:has(.student-sidebar) .digital-library-paper>div{min-width:0;flex:1}
+body:has(.student-sidebar) .digital-library-item h4,
+body:has(.student-sidebar) .digital-library-paper h4{
+  margin:0 0 6px;color:#f2f4f8;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere
+}
+body:has(.student-sidebar) .digital-library-item p,
+body:has(.student-sidebar) .digital-library-paper p{
+  margin:0 0 10px;color:#aeb9ca;font-size:.76rem;line-height:1.55
+}
+body:has(.student-sidebar) .digital-library-item a,
+body:has(.student-sidebar) .digital-library-paper a,
+body:has(.student-sidebar) .digital-library-pdf-viewer>a{
+  color:#e5c990;font-size:.76rem;font-weight:700;text-decoration:underline;text-underline-offset:3px
+}
+body:has(.student-sidebar) .digital-library-access{
+  display:inline-block;margin-bottom:7px;color:#dfc18b;font-size:.63rem;
+  font-weight:800;letter-spacing:.12em
+}
+body:has(.student-sidebar) .digital-library-item-actions{gap:14px}
+body:has(.student-sidebar) .digital-library-item-actions button,
+body:has(.student-sidebar) .digital-library-pdf-viewer button{
+  min-height:36px;padding:7px 11px;border:1px solid rgba(214,183,122,.32);
+  border-radius:8px;background:rgba(214,183,122,.1);color:#f0d7a5;
+  font-size:.72rem;cursor:pointer
+}
+body:has(.student-sidebar) .digital-library-small-note{
+  color:#aeb9ca;font-size:.77rem;line-height:1.6
+}
+body:has(.student-sidebar) .digital-library-pdf-viewer{
+  display:grid;gap:10px;margin:12px 0 16px;padding:13px;
+  border:1px solid rgba(214,183,122,.22);border-radius:12px;background:#0a1323
+}
+body:has(.student-sidebar) .digital-library-pdf-viewer>div{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap
+}
+body:has(.student-sidebar) .digital-library-pdf-viewer strong{color:#f0f2f6;font-size:.82rem}
+body:has(.student-sidebar) .digital-library-pdf-viewer iframe{
+  width:100%;height:min(70vh,720px);border:0;border-radius:8px;background:#fff
+}
+body:has(.student-sidebar) .digital-library-pdf-links{display:grid;gap:7px}
+body:has(.student-sidebar) .digital-library-pdf-links button{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  width:100%;min-height:45px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;background:rgba(255,255,255,.035);color:#e7ebf2;text-align:left;
+  font-size:.78rem;cursor:pointer
+}
+body:has(.student-sidebar) .digital-library-pdf-links button span{flex:none;color:#e0c38c;font-weight:700}
+body:has(.student-sidebar) .digital-library-official{
+  margin-top:24px;padding:17px;border:1px solid rgba(214,183,122,.2);
+  border-radius:13px;background:rgba(214,183,122,.055)
+}
+body:has(.student-sidebar) .digital-library-official>div{
+  display:flex;flex-wrap:wrap;gap:8px;margin:12px 0
+}
+body:has(.student-sidebar) .digital-library-official>div a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:36px;
+  padding:8px 11px;border:1px solid rgba(214,183,122,.25);border-radius:999px;
+  color:#f0d7a5;font-size:.72rem;font-weight:700
+}
+body:has(.student-sidebar) .digital-library-official>p,
+body:has(.student-sidebar) .digital-library-disclaimer{
+  color:#aeb9ca;font-size:.72rem;line-height:1.65
+}
+body:has(.student-sidebar) .digital-library-disclaimer{margin:16px 0 0}
+body:has(.student-sidebar) .library-resource-intro{margin-top:64px}
+body:has(.student-sidebar) .library-ndli-panel{max-width:100%;border:1px solid rgba(214,183,122,.18);border-radius:14px}
+body:has(.student-sidebar) .library-ndli-panel h3{color:#f2f4f8}
+body:has(.student-sidebar) .library-ndli-panel p+p{margin-top:10px}
+@media(max-width:760px){
+  body:has(.student-sidebar) .digital-library-video-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  body:has(.student-sidebar) .digital-library-search{padding:17px;border-radius:16px}
+  body:has(.student-sidebar) .digital-library-form{grid-template-columns:1fr}
+  body:has(.student-sidebar) .digital-library-form button{width:100%}
+  body:has(.student-sidebar) .digital-library-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(.student-sidebar) .digital-library-tabs button{width:100%;padding:8px 7px;font-size:.7rem}
+  body:has(.student-sidebar) .digital-library-item,body:has(.student-sidebar) .digital-library-paper{padding:11px;gap:10px}
+  body:has(.student-sidebar) .digital-library-item>img,body:has(.student-sidebar) .digital-library-book-placeholder{width:52px;height:74px}
+  body:has(.student-sidebar) .digital-library-pdf-links button{align-items:flex-start;flex-direction:column}
+}
