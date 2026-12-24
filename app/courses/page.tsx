@@ -17,7 +17,7 @@ type CourseRow = {
 const isAcademicClass = (course: CourseRow) =>
   /class\s*\d|grade\s*\d|school|academic|undergraduate|postgraduate|college|university|b\.?tech|b\.?sc|m\.?tech|m\.?sc|degree/i.test(course.level + " " + course.subject);
 
-function CourseCard({ course, saved }: { course: CourseRow; saved: boolean }) {
+function CourseCard({ course, saved, canSave }: { course: CourseRow; saved: boolean; canSave: boolean }) {
   const teacher = Array.isArray(course.teacher_profiles) ? course.teacher_profiles[0] : course.teacher_profiles;
   return <article className="course-card" key={course.id}>
     <div className="course-card-top"><span>{course.subject} · {course.level}</span><strong>{course.access_type === "free" ? "Free" : "₹" + course.price_inr.toLocaleString("en-IN")}</strong></div>
@@ -25,7 +25,7 @@ function CourseCard({ course, saved }: { course: CourseRow; saved: boolean }) {
     <div className="course-card-meta"><span>{course.delivery_mode.replace("_", " ")}</span><span>{teacher?.display_name ?? "Provider course"}</span></div>
     <div className="course-card-actions">
       <a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">View course and enrol ↗</a>
-      <form action={toggleCourseSave}><input type="hidden" name="courseId" value={course.id} /><button type="submit">{saved ? "Remove saved course" : "Save course"}</button></form>
+      {canSave && <form action={toggleCourseSave}><input type="hidden" name="courseId" value={course.id} /><button type="submit">{saved ? "Remove saved course" : "Save course"}</button></form>}
     </div>
   </article>;
 }
@@ -74,9 +74,9 @@ export default async function CoursesPage({ searchParams }: Props) {
       {(query || subject) && <YouTubeCourseDiscovery initialQuery={[query, subject].filter(Boolean).join(" ")} />}
       {visible.length === 0 ? <div className="calendar-empty"><span className="eyebrow">{category === "academic" ? "ACADEMIC CLASSES" : category === "other" ? "OTHER LEARNING" : "COURSE DIRECTORY"}</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed in this category yet. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></div> :
         category === "all" ? <div className="course-category-sections">
-          {academic.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SCHOOL & COLLEGE</span><h2>Academic classes</h2></div><Link href="/courses?category=academic">View all ↗</Link></div><div className="course-directory">{academic.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} />)}</div></section>}
-          {other.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SKILLS & SPECIALISATIONS</span><h2>Other learning</h2></div><Link href="/courses?category=other">View all ↗</Link></div><div className="course-directory">{other.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} />)}</div></section>}
-        </div> : <div className="course-directory">{visible.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} />)}</div>
+          {academic.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SCHOOL & COLLEGE</span><h2>Academic classes</h2></div><Link href="/courses?category=academic">View all ↗</Link></div><div className="course-directory">{academic.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} canSave={!!userId} />)}</div></section>}
+          {other.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SKILLS & SPECIALISATIONS</span><h2>Other learning</h2></div><Link href="/courses?category=other">View all ↗</Link></div><div className="course-directory">{other.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} canSave={!!userId} />)}</div></section>}
+        </div> : <div className="course-directory">{visible.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} canSave={!!userId} />)}</div>
       }
       <div className="status-note"><strong>Clear terms, no hidden paywall</strong><p>R-Alpha Education does not process course payments in this release. If a course is paid, its provider handles enrolment and payment on the linked destination. Always review the provider’s terms before paying.</p></div>
     </section>

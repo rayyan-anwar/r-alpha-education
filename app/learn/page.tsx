@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { EducationSearch } from "../components/education-search";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
   title: "Learning hub | R-Alpha Education",
@@ -28,18 +29,21 @@ const studyFlow = [
   ["Improve", "Use your results and attendance history to decide what to do next."],
 ];
 
-export default function LearnPage() {
+export default async function LearnPage() {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const isSignedIn = !!claims?.claims;
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap">
       <span className="eyebrow">01 / STUDENT LEARNING HUB</span>
       <h1>One place to learn.<br /><em>A clearer next step.</em></h1>
       <p className="page-lead">Classes, study planning, practice, attendance and progress tools connected in one student workspace. Start with what you need today, then keep moving.</p>
-      <div className="hero-actions"><Link className="button button-dark" href="/courses">Explore classes <span>↗</span></Link><Link className="underlined-link" href="/dashboard">Open my workspace</Link></div>
+      <div className="hero-actions"><Link className="button button-dark" href="/courses">Explore classes <span>↗</span></Link>{isSignedIn && <Link className="underlined-link" href="/dashboard">Open my workspace</Link>}</div>
     </section>
     <section className="content-section page-wrap">
       <div className="section-intro compact"><div><span className="eyebrow">YOUR LEARNING TOOLKIT</span><h2>Learn. Practice.<br /><em>See your progress.</em></h2></div><p>Use each tool independently or follow the learning cycle below. Your saved practice history and account-based progress are available when you sign in.</p></div>
       <div className="learning-tool-grid">
-        {learningTools.map((tool) => <article className="learning-tool-card" key={tool.number}>
+        {learningTools.filter((tool) => isSignedIn || !["Study roadmap", "Performance analytics", "Attendance & lecture history", "Assignments & feedback"].includes(tool.title)).map((tool) => <article className="learning-tool-card" key={tool.number}>
           <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.tag}</small></div>
           <h2>{tool.title}</h2>
           <p>{tool.description}</p>
