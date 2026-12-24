@@ -17,6 +17,6 @@ export default function TermsPage() {
     <section className="policy-section"><h2>6. Intellectual property</h2><p>Platform design, original explanatory material and software are protected by applicable intellectual-property laws. Do not copy, redistribute or commercially exploit platform materials without permission. Third-party names, notices and linked materials remain subject to their respective owners&apos; rights.</p></section>
     <section className="policy-section"><h2>7. Availability and limitations</h2><p>The service is provided on an evolving basis. Features may change, be unavailable or contain errors. To the extent permitted by law, we do not guarantee uninterrupted access or outcomes from using educational or career information.</p></section>
     <section className="policy-section"><h2>8. Changes and governing details</h2><p>Final terms must identify the responsible operating entity, governing law, grievance mechanism and dispute process. Until those details are completed and legally reviewed, this page remains a pre-launch draft and should not be treated as the final terms for paid services.</p></section>
-    <p className="policy-footnote">Last updated: 13 December 2026 · Pre-launch draft</p>
+    <p className="policy-footnote">Last updated: 24 December 2026 · Pre-launch draft</p>
   </main><SiteFooter /></>;
 }
