@@ -1316,3 +1316,51 @@ body:has(.student-sidebar) .library-ndli-panel p+p{margin-top:10px}
   body:has(.student-sidebar) .digital-library-item>img,body:has(.student-sidebar) .digital-library-book-placeholder{width:52px;height:74px}
   body:has(.student-sidebar) .digital-library-pdf-links button{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Google Programmable Search embedded in the Student Digital Library */
+body:has(.student-sidebar) .digital-library-google{
+  margin-top:24px;padding:18px;border:1px solid rgba(214,183,122,.22);
+  border-radius:14px;background:rgba(7,15,29,.62);min-width:0;overflow:hidden
+}
+body:has(.student-sidebar) .digital-library-google h3{
+  margin:8px 0;color:#f2f4f8;font:1.35rem var(--serif);font-weight:400
+}
+body:has(.student-sidebar) .digital-library-google>p,
+body:has(.student-sidebar) .digital-library-google-note{
+  display:block;color:#aeb9ca;font-size:.76rem;line-height:1.6
+}
+body:has(.student-sidebar) .digital-library-google .gsc-control-cse{
+  padding:0!important;border:0!important;background:transparent!important;font-family:inherit!important
+}
+body:has(.student-sidebar) .digital-library-google .gsc-control-cse .gsc-input-box{
+  min-height:40px;border:1px solid rgba(214,183,122,.32)!important;border-radius:9px!important;background:#0b1425!important
+}
+body:has(.student-sidebar) .digital-library-google .gsc-input-box input{
+  color:#f4f6fa!important;background:transparent!important
+}
+body:has(.student-sidebar) .digital-library-google .gsc-search-button-v2{
+  min-height:40px;padding:10px 16px!important;border:0!important;border-radius:9px!important;
+  background:linear-gradient(135deg,#e6cf9d,#b58c52)!important
+}
+body:has(.student-sidebar) .digital-library-google .gsc-result,
+body:has(.student-sidebar) .digital-library-google .gsc-webResult{
+  border-color:rgba(255,255,255,.1)!important;background:transparent!important
+}
+body:has(.student-sidebar) .digital-library-google .gs-title,
+body:has(.student-sidebar) .digital-library-google .gs-title *{
+  color:#e9d09f!important
+}
+body:has(.student-sidebar) .digital-library-google .gs-snippet,
+body:has(.student-sidebar) .digital-library-google .gsc-url-top,
+body:has(.student-sidebar) .digital-library-google .gsc-url-bottom{
+  color:#c1ccdc!important
+}
+body:has(.student-sidebar) .digital-library-google .gsc-cursor-page{
+  color:#e9d09f!important
+}
+@media(max-width:600px){
+  body:has(.student-sidebar) .digital-library-google{padding:13px}
+  body:has(.student-sidebar) .digital-library-google .gsc-control-cse{padding:0!important}
+  body:has(.student-sidebar) .digital-library-google .gsc-table-result{table-layout:fixed}
+}
