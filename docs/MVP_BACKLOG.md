@@ -19,7 +19,6 @@ This backlog reflects the current code, database and production boundaries. A fe
 - [x] Course doubt threads with student questions, teacher replies, status tracking and row-level access controls.
 - [x] YouTube Data API search route and video preview component; SlideShare uses direct search links because its public API has been retired.
 - [x] Opportunity Passport, study roadmap, saved courses, lesson progress and in-app notifications.
-- [x] CampusPulse attendance mirror and protected sync endpoint.
 
 ### Discovery and editorial
 - [x] Opportunity and scholarship pages with filters, official source links, draft/review/publish lifecycle and audit history.
@@ -47,10 +46,9 @@ Last checked against Supabase projects on 24 December 2026.
 | Live sessions / doubts | 0 / 0 |
 | Partner API keys / submissions | 0 / 0 |
 | Ad campaigns / advertiser inquiries | 0 / 0 |
-| CampusPulse attendance mirror rows | 0 |
 | Issued certificates | 0 |
 
-The public exam calendar includes curated static UPSC/NTA snapshots; the database-backed editorial catalogue remains unpublished. The starter mock contains original practice questions, not official papers. No external question content has been copied without a licence. Draft opportunity, scholarship and exam records are not visible as verified public listings until an authorized editor reviews and publishes them. The R-Alpha and CampusPulse Vault attendance secrets now have matching SHA-256 fingerprints; Vercel production variable verification and a real event test remain outstanding.
+The public exam calendar includes curated static UPSC/NTA snapshots; the database-backed editorial catalogue remains unpublished. The starter mock contains original practice questions, not official papers. No external question content has been copied without a licence. Draft opportunity, scholarship and exam records are not visible as verified public listings until an authorized editor reviews and publishes them.
 
 ## Remaining integration and release work
 
@@ -62,7 +60,6 @@ The public exam calendar includes curated static UPSC/NTA snapshots; the databas
 - [ ] Configure a payment provider and signed webhook before enabling paid enrolment.
 - [ ] Configure advertiser billing/settlement or an ad-network partner. Campaign/inquiry/event infrastructure is not a billing system.
 - [ ] Configure email, push or WhatsApp delivery providers; in-app notifications are active.
-- [ ] Verify the Vercel production `CAMPUSPULSE_SYNC_SECRET` matches the synchronized Vault values, redeploy if needed, then run a real CampusPulse attendance event and verify the mirrored student/teacher report.
 
 ### Content and partnerships
 - [x] Provision the first owner/admin account.
