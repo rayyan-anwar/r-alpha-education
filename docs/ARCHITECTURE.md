@@ -21,12 +21,12 @@ Keep the product as a modular monolith while the team and traffic are small. Nex
 
 1. **Identity and access**: profiles, roles, teacher verification, student sessions and data rights.
 2. **Course catalogue**: reviewed course listings, categories, instructor ownership and enrolment.
-3. **Teaching and delivery**: sections, recorded/external/text lessons, attendance mirror and assignments.
+3. **Teaching and delivery**: sections, recorded/external/text lessons and assignments.
 4. **Assessment**: question catalogue, question banks, private answer keys, timed attempts and server-side scoring.
 5. **Career discovery**: verified opportunities, scholarships, exam events and official-source directory.
 6. **Editorial trust**: draft-first workflow, independent review, publication, expiry and audit history.
 7. **Partner and revenue**: partner question ingestion, advertiser enquiries, campaign records and event tracking.
-8. **External integrations**: CampusPulse attendance sync and YouTube discovery.
+8. **External integrations**: YouTube discovery.
 
 ### Data and trust boundaries
 
@@ -37,7 +37,6 @@ Keep the product as a modular monolith while the team and traffic are small. Nex
 - Question answer keys stay in private tables and scoring is recomputed by the database.
 - Partner API keys are hashed, rate-limited and never returned after their one-time creation response.
 - External questions require an accepted reuse licence and independent review. Links to third-party material do not imply permission to copy it.
-- CampusPulse remains the attendance source of truth; R-Alpha stores a reporting mirror.
 
 ### Deployment and operations
 
@@ -56,7 +55,6 @@ Some integrations require credentials or an external organisation's approval and
 - Payments: selected gateway account, KYC/business onboarding and production keys.
 - WhatsApp/email/push: provider account, templates/consent and delivery credentials.
 - Live classrooms: selected video provider and access-control model.
-- CampusPulse: one identical high-entropy sync secret in Vercel and Supabase Vault, followed by a real event test.
 
 ## Reference documentation
 
