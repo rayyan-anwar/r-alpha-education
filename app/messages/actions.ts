@@ -38,6 +38,9 @@ export async function sendCourseMessage(formData: FormData) {
     }
   }
 
+  const { data: withinLimit, error: rateLimitError } = await db.rpc("consume_api_rate_limit", { p_bucket: "course_messages" });
+  if (rateLimitError || !withinLimit) redirect("/messages?error=rate-limit");
+
   const { error } = await db.from("course_messages").insert({
     course_id: courseId, teacher_id: teacherId, student_id: studentId, sender_id: userId, body,
   });
