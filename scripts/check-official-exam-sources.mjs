@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const sources = [
-  { id: "upsc-calendar", name: "UPSC examination calendar", url: "https://www.upsc.gov.in/examination-calendar/" },
-  { id: "upsc-notifications", name: "UPSC examination notifications", url: "https://www.upsc.gov.in/exam-notification/" },
-  { id: "upsc-active-exams", name: "UPSC active examinations", url: "https://www.upsc.gov.in/active-examinations/" },
+  { id: "upsc-calendar", name: "UPSC examination calendar", url: "https://www.upsc.gov.in/examination-calendar/", fallbackUrls: ["https://cms.upsc.gov.in/examination-calendar/"] },
+  { id: "upsc-notifications", name: "UPSC examination notifications", url: "https://www.upsc.gov.in/exam-notification/", fallbackUrls: ["https://cms.upsc.gov.in/exam-notification/"] },
+  { id: "upsc-active-exams", name: "UPSC active examinations", url: "https://www.upsc.gov.in/active-examinations/", fallbackUrls: ["https://cms.upsc.gov.in/active-examinations/"] },
   { id: "nta-exams", name: "NTA examination pages", url: "https://examination.nta.gov.in/exams/" },
   { id: "nta-notices", name: "NTA notices", url: "https://examination.nta.gov.in/notices/" },
   { id: "nta-documents", name: "NTA official documents", url: "https://examination.nta.gov.in/documents/" },
@@ -15,28 +15,31 @@ const newline = String.fromCharCode(10);
 
 async function fetchOfficialSource(source) {
   let lastError;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(source.url, {
-        headers: {
-          "user-agent": "Mozilla/5.0 (compatible; R-Alpha-Education-Official-Calendar-Watcher/1.0; +https://r-alpha-education.vercel.app)",
-          accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
-          "accept-language": "en-IN,en;q=0.9",
-        },
-        signal: AbortSignal.timeout(25000),
-        redirect: "follow",
-      });
-      if (response.ok || (response.status >= 400 && response.status < 500 && response.status !== 429)) {
-        return response;
+  const candidateUrls = [source.url, ...(source.fallbackUrls ?? [])];
+  for (const candidateUrl of candidateUrls) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch(candidateUrl, {
+          headers: {
+            "user-agent": "Mozilla/5.0 (compatible; R-Alpha-Education-Official-Calendar-Watcher/1.0; +https://r-alpha-education.vercel.app)",
+            accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
+            "accept-language": "en-IN,en;q=0.9",
+          },
+          signal: AbortSignal.timeout(25000),
+          redirect: "follow",
+        });
+        if (response.ok) return response;
+        lastError = new Error("HTTP " + response.status + " from " + candidateUrl);
+        if (response.status >= 400 && response.status < 500 && response.status !== 429) break;
+      } catch (error) {
+        lastError = error;
       }
-      lastError = new Error("HTTP " + response.status);
-    } catch (error) {
-      lastError = error;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     }
-    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
   }
   throw lastError instanceof Error ? lastError : new Error("request failed");
 }
+
 const file = "docs/official-source-snapshots.json";
 let previous = {};
 try { previous = JSON.parse(readFileSync(file, "utf8")); } catch { previous = {}; }
@@ -71,6 +74,7 @@ for (const source of sources) {
     next.sources[source.id] = {
       name: source.name,
       url: source.url,
+      checkedUrl: response.url,
       hash,
       checkedAt: new Date().toISOString(),
       httpStatus: response.status,
