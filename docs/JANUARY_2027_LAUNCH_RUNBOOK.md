@@ -44,7 +44,9 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 - [ ] Approve and verify at least one real teacher profile.
 - [ ] Create a test course, publish its curriculum and lessons through the editorial workflow.
 - [ ] Complete a student journey: registration, enrolment, lesson progress, mock attempt, assignment submission and feedback.
-- [ ] Complete a teacher journey: course workspace, assignment grading and doubt reply.
+- [ ] Complete a teacher journey: course workspace, lesson-view report, private student messages, assignment grading and doubt reply.
+- [ ] Verify lesson-view analytics using a real enrolled student and confirm the owning teacher can see the correct lesson and learner only.
+- [ ] Verify private student-teacher messaging in both directions and confirm unrelated accounts cannot read the conversation.
 - Evidence: course, assignment, grading and doubt-thread test-account results.
 
 ## Gate 5: operations, privacy and accessibility
@@ -60,7 +62,7 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 
 - Paid enrolment and payment settlement.
 - Advertiser billing and revenue settlement.
-- Hosted live-video streaming (current live sessions use external HTTPS meeting links).
+- Native in-platform live-video streaming (current live sessions use external Zoom/Google Meet HTTPS meeting links).
 - Automated email, push and WhatsApp notifications beyond configured/tested channels.
 - Partner question ingestion at scale until partner agreements and content licences are in place.
 
