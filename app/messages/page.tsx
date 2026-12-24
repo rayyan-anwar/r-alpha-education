@@ -73,7 +73,7 @@ export default async function MessagesPage({ searchParams }: Props) {
   return <><SiteHeader /><MessagesLiveRefresh role={isTeacher ? "teacher" : "student"} userId={userId}/><main id="main-content" className="page-wrap content-section">
     <section className="page-hero"><span className="eyebrow">R-ALPHA / PRIVATE MESSAGES</span><h1>Talk to your<br/><em>{isTeacher ? "learners." : "teacher."}</em></h1><p className="page-lead">{isTeacher ? "Private conversations with students enrolled in your courses." : "Ask your course teacher questions and continue the conversation in one place."}</p></section>
     {params.sent === "1" && <p className="auth-message" role="status">Message sent.</p>}
-    {params.error && <p className="auth-error" role="alert">Message could not be sent. Check course enrolment and access.</p>}
+    {params.error && <p className="auth-error" role="alert">{params.error === "rate-limit" ? "You have sent several messages in a short time. Please wait a minute and try again." : "Message could not be sent. Check course enrolment and access."}</p>}
     {threads.length === 0 ? <div className="calendar-empty"><h2>No conversations yet.</h2><p>{isTeacher ? "Student conversations will appear when learners enrol in your courses." : "Enrol in a course to message its approved teacher."}</p><Link className="underlined-link" href={isTeacher ? "/teach" : "/courses"}>Continue ↗</Link></div> : threads.map((thread) => <section className="admin-calendar-section" key={thread.key}>
       <div className="section-intro compact"><div><span className="eyebrow">{thread.courseTitle}</span><h2>{thread.counterpart}</h2></div><small>Private course conversation</small></div>
       <div className="message-thread">
