@@ -1,0 +1,4 @@
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
+
+export default function ContactPage(){return <><SiteHeader/><main id="main-content" className="page-wrap"><section className="page-hero"><span className="eyebrow">WE ARE HERE TO HELP</span><h1>Get in <em>touch.</em></h1><p className="page-lead">For questions about learning, accounts, partnerships or the platform, contact the R-Alpha Education team.</p></section><section className="content-section contact-card"><span className="eyebrow">GENERAL ENQUIRIES</span><h2>Email our team</h2><p>Write to us and include enough detail for the team to understand your request. Do not send passwords, OTPs or sensitive identity documents by email.</p><a className="button button-dark" href="mailto:anwarrayyan8979@gmail.com?subject=R-Alpha%20Education%20Enquiry">anwarrayyan8979@gmail.com <span>↗</span></a></section></main><SiteFooter/></>}
