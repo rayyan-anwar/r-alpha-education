@@ -1624,4 +1624,4 @@ body:has(.student-sidebar) .digital-library-google .gsc-cursor-page{
 
 /* Keep the three-bar menu accessible without a top header strip. */
 .workspace-header{position:fixed;top:18px;left:18px;z-index:70;margin:0;padding:0;width:auto;height:auto;min-height:0;border:0;background:transparent;display:block}
-.workspace-header .menu-toggle{width:44px;height:44px;background:var(--paper);border:1px solid var(--line);box-shadow:0 5px 20px rgba(15,30,20,.10)}
+.workspace-header.menu-toggle{width:44px;height:44px;background:var(--paper);border:1px solid var(--line);box-shadow:0 5px 20px rgba(15,30,20,.10)}
