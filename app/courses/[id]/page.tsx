@@ -6,6 +6,7 @@ import { SiteFooter } from "@/app/components/site-footer";
 import { YouTubeCourseDiscovery } from "@/app/components/youtube-course-discovery";
 import { LessonViewTracker } from "@/app/components/lesson-view-tracker";
 import { enrollFreeCourse, markLessonComplete } from "../actions";
+import { toggleTeacherFollow } from "@/app/teachers/actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ enrolled?: string; lesson?: string; error?: string }> };
 
@@ -62,8 +63,11 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
   const [{ data: sections }, { data: enrollment }, { data: teacher }] = await Promise.all([
     supabase.from("course_sections").select("id,title,description,position").eq("course_id", id).order("position"),
     userId ? supabase.from("course_enrollments").select("id,status").eq("user_id", userId).eq("course_id", id).maybeSingle() : Promise.resolve({ data: null }),
-    course.instructor_id ? supabase.from("teacher_profiles").select("display_name").eq("user_id", course.instructor_id).eq("approved", true).maybeSingle() : Promise.resolve({ data: null }),
+    course.instructor_id ? supabase.from("teacher_profiles").select("user_id,display_name,subjects,bio,tagline,avatar_url,youtube_url,instagram_url,linkedin_url,website_url,telegram_url").eq("user_id", course.instructor_id).eq("approved", true).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const { data: teacherFollow } = userId && course.instructor_id && userId !== course.instructor_id
+    ? await supabase.from("teacher_follows").select("teacher_id").eq("follower_id", userId).eq("teacher_id", course.instructor_id).maybeSingle()
+    : { data: null };
   const sectionIds = (sections ?? []).map((section) => section.id);
   const [{ data: lessons }, { data: progress }] = await Promise.all([
     sectionIds.length ? supabase.from("course_lessons").select("id,section_id,title,lesson_type,body_markdown,content_url,duration_minutes,position,is_preview")
@@ -83,6 +87,16 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
       <p className="page-lead">{course.description}</p>
       <div className="course-card-meta"><span>{course.level}</span><span>{course.delivery_mode.replace("_", " ")}</span><span>{teacher?.display_name ?? "Reviewed provider"}</span><strong>{course.access_type === "free" ? "Free" : "₹" + course.price_inr.toLocaleString("en-IN")}</strong></div>
     </section>
+    {teacher && <section className="teacher-creator-panel">
+      {teacher.avatar_url && <img className="teacher-avatar" src={teacher.avatar_url} alt={teacher.display_name + " profile"} loading="lazy"/>}
+      <div className="teacher-creator-copy"><span className="eyebrow">YOUR EDUCATOR · VERIFIED PROFILE</span><h2>{teacher.display_name}</h2>
+        {teacher.tagline && <p className="teacher-tagline">{teacher.tagline}</p>}<p>{teacher.bio}</p>
+        <div className="teacher-social-links">{[["YouTube",teacher.youtube_url],["Instagram",teacher.instagram_url],["LinkedIn",teacher.linkedin_url],["Website",teacher.website_url],["Telegram",teacher.telegram_url]].filter((item): item is [string,string] => Boolean(item[1])).map(([label,href])=><a key={label} href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>
+        <div className="teacher-card-actions"><Link className="underlined-link" href={"/teachers/" + teacher.user_id}>Full teacher profile ↗</Link>
+          {userId !== teacher.user_id && <form action={toggleTeacherFollow}><input type="hidden" name="teacherId" value={teacher.user_id}/><input type="hidden" name="returnTo" value={"/courses/" + id}/><button className="teacher-follow-button" type="submit">{teacherFollow ? "Following · Unfollow" : "Follow teacher"}</button></form>}
+        </div>
+      </div>
+    </section>}
     {notice.enrolled === "1" && <p className="auth-message" role="status">You are enrolled. Your learning progress will be saved to your account.</p>}
     {notice.lesson === "done" && <p className="auth-message" role="status">Lesson marked complete.</p>}
     {notice.error && <p className="auth-error" role="alert">That action could not be completed. Please sign in and try again.</p>}
@@ -101,6 +115,7 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
               {enrolled && userId && <LessonViewTracker lessonId={lesson.id}/>}
               {lesson.body_markdown && <p>{lesson.body_markdown}</p>}
               {getYouTubeEmbedUrl(lesson.content_url) && <div className="lesson-video"><iframe src={getYouTubeEmbedUrl(lesson.content_url)!} title={"YouTube class: " + lesson.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>}
+              {teacher && getYouTubeEmbedUrl(lesson.content_url) && <div className="lesson-creator-promo"><strong>Learn more with {teacher.display_name}</strong><Link href={"/teachers/" + teacher.user_id}>View teacher profile ↗</Link>{teacher.youtube_url && <a href={teacher.youtube_url} target="_blank" rel="noopener noreferrer">YouTube ↗</a>}{teacher.instagram_url && <a href={teacher.instagram_url} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}</div>}
               {lesson.content_url && <a className="underlined-link" href={lesson.content_url} target="_blank" rel="noreferrer">{resourceLabel(lesson.content_url)} ↗</a>}
               {enrolled && completed.has(lesson.id) && <small>Completed</small>}
             </div>

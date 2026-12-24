@@ -1,89 +1,71 @@
 "use server";
-
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: FormDataEntryValue | string | null) {
   const candidate = String(value ?? "");
-  const allowed = ["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/courses", "/opportunities", "/scholarships", "/calendar", "/teach", "/teach/apply", "/assignments", "/classroom", "/messages", "/notifications", "/library", "/student", "/certificates"];
-  return allowed.some((path) => candidate === path || candidate.startsWith(`${path}/`))
-    ? candidate
-    : "/dashboard";
+  const allowed = ["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/courses", "/opportunities", "/scholarships", "/calendar", "/teach", "/teacher", "/teachers", "/teach/apply", "/assignments", "/classroom", "/messages", "/notifications", "/library", "/student", "/certificates"];
+  return allowed.some((path) => candidate === path || candidate.startsWith(path + "/")) ? candidate : "/dashboard";
 }
-
-function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "https://r-alpha-education.vercel.app";
+function selectedRole(value: FormDataEntryValue | null) { return value === "teacher" ? "teacher" : "student"; }
+function callbackUrl(next: string) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://r-alpha-education.vercel.app";
+  return site + "/auth/callback?next=" + encodeURIComponent(next);
 }
 
 export async function signUpWithEmail(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
-    redirect("/login?mode=signup&error=signup");
-  }
-
+  const role = selectedRole(formData.get("role"));
+  const next = role === "teacher" ? "/teach/apply" : "/dashboard";
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) redirect("/login?mode=signup&role=" + role + "&error=signup");
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard`,
-      data: { full_name: name, name },
-    },
-  });
-
-  if (error) redirect("/login?mode=signup&error=signup");
-  if (data.session) redirect("/dashboard");
-  redirect("/login?verify=1");
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: callbackUrl(next), data: { full_name: name, name } } });
+  if (error) redirect("/login?mode=signup&role=" + role + "&error=signup");
+  if (data.session) redirect(next);
+  redirect("/login?verify=1&role=" + role);
 }
 
 export async function signInWithPassword(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const role = selectedRole(formData.get("role"));
   const next = safeNext(formData.get("next"));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) {
-    redirect("/login?error=credentials");
-  }
-
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) redirect("/login?role=" + role + "&error=credentials");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?error=credentials");
+  if (error) redirect("/login?role=" + role + "&error=credentials");
+  if (role === "teacher") {
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = String(claims?.claims?.sub ?? "");
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    if ((roles ?? []).some((item) => item.role === "teacher")) {
+      const { data: profile } = await supabase.from("teacher_profiles").select("user_id").eq("user_id", userId).eq("approved", true).maybeSingle();
+      if (profile) redirect("/teach");
+    }
+    redirect("/teach/apply");
+  }
   redirect(next);
 }
 
 export async function sendMagicLink(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/login?error=email");
-
+  const role = selectedRole(formData.get("role"));
+  const next = role === "teacher" ? "/teach/apply" : safeNext(formData.get("next"));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/login?role=" + role + "&error=email");
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard`,
-      shouldCreateUser: true,
-    },
-  });
-
-  if (error) redirect("/login?error=send");
-  redirect("/login?sent=1");
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl(next), shouldCreateUser: true } });
+  if (error) redirect("/login?role=" + role + "&error=send");
+  redirect("/login?role=" + role + "&sent=1");
 }
-
 async function signInWithProvider(provider: "google" | "facebook", formData: FormData) {
+  const role = selectedRole(formData.get("role"));
+  const next = role === "teacher" ? "/teach/apply" : safeNext(formData.get("next"));
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
-    options: { redirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(safeNext(formData.get("next")))}` },
-  });
-
-  if (error || !data.url) redirect(`/login?error=${provider}`);
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: callbackUrl(next) } });
+  if (error || !data.url) redirect("/login?role=" + role + "&error=" + provider);
   redirect(data.url);
 }
-
-export async function signInWithGoogle(formData: FormData) {
-  await signInWithProvider("google", formData);
-}
-
-export async function signInWithFacebook(formData: FormData) {
-  await signInWithProvider("facebook", formData);
-}
+export async function signInWithGoogle(formData: FormData) { await signInWithProvider("google", formData); }
+export async function signInWithFacebook(formData: FormData) { await signInWithProvider("facebook", formData); }
