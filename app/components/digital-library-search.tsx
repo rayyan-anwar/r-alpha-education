@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
 type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
@@ -24,6 +24,16 @@ export function DigitalLibrarySearch() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [activePdf, setActivePdf] = useState<Paper | null>(null);
+
+  useEffect(() => {
+    const scriptId = "r-alpha-google-cse-script";
+    if (document.getElementById(scriptId)) return;
+    const script = document.createElement("script");
+    script.id = scriptId;
+    script.async = true;
+    script.src = "https://cse.google.com/cse.js?cx=65638738b484c4cb6";
+    document.body.appendChild(script);
+  }, []);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,6 +118,13 @@ export function DigitalLibrarySearch() {
       </section>}
       {!filtered.videos.length && !filtered.books.length && !filtered.papers.length && !busy && <p className="digital-library-empty">No results in connected catalogues for this search.</p>}
     </div>}
+    <section className="digital-library-google" aria-labelledby="digital-library-google-title">
+      <div className="eyebrow">GOOGLE WEB DISCOVERY</div>
+      <h3 id="digital-library-google-title">Search across the web</h3>
+      <p>Find additional learning material, reference pages and educational resources from across the web.</p>
+      <div className="gcse-search" />
+      <span className="digital-library-google-note">Google search results are provided by Google. Check the original publisher before relying on information.</span>
+    </section>
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
       <div>{[["DIKSHA","site:diksha.gov.in"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
