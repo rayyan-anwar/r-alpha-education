@@ -14,6 +14,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid lesson." }, { status: 400 });
   }
 
+  const { data: withinLimit, error: rateLimitError } = await supabase.rpc("consume_api_rate_limit", { p_bucket: "lesson_views" });
+  if (rateLimitError || !withinLimit) {
+    return NextResponse.json({ error: "Too many view events. Please try again shortly." }, { status: 429 });
+  }
+
   const { error } = await supabase.rpc("record_lesson_view", { p_lesson_id: lessonId });
   if (error) {
     return NextResponse.json({ error: "Lesson view could not be recorded." }, { status: 403 });
