@@ -1,6 +1,12 @@
 name: Official exam source watch
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/check-official-exam-sources.mjs"
+      - ".github/workflows/official-exam-source-watch.yml"
   schedule:
     - cron: "30 3 * * *"
   workflow_dispatch:
