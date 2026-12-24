@@ -4,7 +4,7 @@
 
 - Project: `r-alpha-education`
 - Region: `ap-south-1` (Mumbai)
-- Database: dedicated to R-Alpha Education; never share with CampusPulse.
+- Database: dedicated to R-Alpha Education; do not share it with other products.
 - Browser-safe API configuration is already stored in Vercel project environment variables.
 - Vercel Node runtime is pinned to 22.x and the serverless function region is set to Mumbai (bom1), close to the Supabase database.
 
@@ -71,14 +71,3 @@ A source directory is not a live vacancy feed. Do not seed examples that could b
 - Complete backup/restore drills, monitoring, legal review, consent and retention/deletion schedule, accessibility and real-device QA before public launch.
 
 
-## CampusPulse attendance reporting
-
-The dashboard links to **Attendance & lecture history** at `/attendance`. This page is a read-only reporting mirror; CampusPulse remains the source of truth for check-ins, attendance corrections and monthly registers.
-
-The R-Alpha Supabase project must have migrations `20261220065000_campuspulse_attendance_mirror.sql`, `20261220065500_allow_late_attendance_without_checkin_time.sql`, `20261220065600_protect_campuspulse_attendance_from_stale_events.sql` and `20261220070000_secure_campuspulse_sync_rpc.sql`, `20261220071000_backfill_campuspulse_attendance_identity_links.sql`, `20261220071500_deduplicate_campuspulse_identity_mapping_batch.sql` and `20261220072000_move_campuspulse_sync_definer_to_private_schema.sql` applied. Configure these server-only production variables in Vercel:
-
-- `CAMPUSPULSE_SYNC_SECRET`: at least 32 random bytes, shared only with the CampusPulse Edge Function.
-
-CampusPulse sends events to `/api/integrations/campuspulse/attendance` using the shared bearer secret. The route uses the public Supabase publishable key and a narrowly scoped, Vault-backed RPC; it does not require a service-role key in Vercel. Records are linked only when student/teacher emails match verified R-Alpha Auth accounts; the teacher must also have the approved `teacher` role. Keep the same verified email on both platforms. Private identity mappings also backfill older attendance records automatically when a student later registers or a teacher role is approved. Unmatched records are stored without a user link and are not visible to students or teachers.
-
-Shared-secret status checked on 24 December 2026: the R-Alpha Vault entry `r_alpha_campuspulse_sync_secret` and CampusPulse Vault entry `campuspulse_r_alpha_sync_secret` have been synchronized, and SHA-256 fingerprints were verified to match. The Vercel production variable `CAMPUSPULSE_SYNC_SECRET` was previously documented as matching the R-Alpha Vault entry, but this could not be independently re-verified on 24 December because Vercel project access returned 403. Before relying on production sync, verify that the Vercel production variable matches the Vault value without exposing it, then redeploy if it was changed. Do not print or commit the secret, and never place it in a `NEXT_PUBLIC_` variable. CampusPulse's five-minute Cron job is active. A real attendance event and delivery-log inspection are still required for end-to-end verification. The deployed Edge Function independently verifies the secret in constant time. Do not merge the two Supabase databases.
