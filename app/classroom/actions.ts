@@ -20,6 +20,18 @@ async function approvedTeacher(supabase: SupabaseClient, userId: string) {
   return (roles ?? []).some((item: { role: string }) => item.role === "teacher") && profile?.approved === true;
 }
 
+function trustedMeetingUrl(value: string) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const allowed = ["zoom.us", "meet.google.com", "teams.microsoft.com", "teams.live.com", "webex.com", "8x8.vc", "meet.jit.si", "whereby.com"];
+    return url.protocol === "https:" && !url.username && !url.password
+      && allowed.some((domain) => host === domain || host.endsWith("." + domain));
+  } catch {
+    return false;
+  }
+}
+
 function istDate(value: string, zone: string) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
   const offset = zone === "UTC" ? "+00:00" : "+05:30";
@@ -37,7 +49,7 @@ export async function scheduleLiveSession(formData: FormData) {
   const startsAt = istDate(String(formData.get("startsAt") ?? ""), zone);
   const endsAt = istDate(String(formData.get("endsAt") ?? ""), zone);
   if (!/^[0-9a-f-]{36}$/i.test(courseId) || title.length < 3 || title.length > 180 ||
-      description.length > 5000 || !/^https:\/\//i.test(meetingUrl) || meetingUrl.length > 2048 ||
+      description.length > 5000 || !trustedMeetingUrl(meetingUrl) || meetingUrl.length > 2048 ||
       !startsAt || !endsAt || endsAt <= startsAt || endsAt.getTime() - startsAt.getTime() > 12 * 60 * 60 * 1000 ||
       startsAt.getTime() < Date.now() - 5 * 60 * 1000) redirect("/classroom?error=session");
   if (!await approvedTeacher(supabase, userId)) redirect("/classroom?error=teacher");
