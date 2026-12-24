@@ -16,7 +16,7 @@ function getSearch(){return document.documentElement.dataset.routeSearch??window
 export function SiteHeader(){
 const pathname=usePathname(),router=useRouter(),query=useSyncExternalStore(subscribe,getSearch,serverSearch);
 const [auth,setAuth]=useState<{ready:boolean;signedIn:boolean;roles:string[]}>({ready:false,signedIn:false,roles:[]});
-useEffect(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;if(!url||!key){setAuth({ready:true,signedIn:false,roles:[]});return}const client=createBrowserClient(url,key);let alive=true;
+useEffect(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;if(!url||!key)returnconst client=createBrowserClient(url,key);let alive=true;
 const sync=async()=>{const {data}=await client.auth.getClaims();const uid=data?.claims?.sub;if(!uid){if(alive)setAuth({ready:true,signedIn:false,roles:[]});return}const {data:rows}=await client.from("user_roles").select("role").eq("user_id",String(uid));if(alive)setAuth({ready:true,signedIn:true,roles:(rows??[]).map(r=>r.role)})};
 void sync();const {data:listener}=client.auth.onAuthStateChange(()=>{void sync()});return()=>{alive=false;listener.subscription.unsubscribe()}},[]);
 const roles=auth.roles,isTeacher=roles.includes("teacher"),isAdmin=roles.includes("admin")||roles.includes("editor");
