@@ -21,17 +21,19 @@ Keep the product as a modular monolith while the team and traffic are small. Nex
 
 1. **Identity and access**: profiles, roles, teacher verification, student sessions and data rights.
 2. **Course catalogue**: reviewed course listings, categories, instructor ownership and enrolment.
-3. **Teaching and delivery**: sections, recorded/external/text lessons and assignments.
+3. **Teaching and delivery**: sections, recorded/external/text lessons, lesson-view analytics, private teacher-student messages, live-session scheduling and assignments.
 4. **Assessment**: question catalogue, question banks, private answer keys, timed attempts and server-side scoring.
 5. **Career discovery**: verified opportunities, scholarships, exam events and official-source directory.
 6. **Editorial trust**: draft-first workflow, independent review, publication, expiry and audit history.
 7. **Partner and revenue**: partner question ingestion, advertiser enquiries, campaign records and event tracking.
-8. **External integrations**: YouTube discovery.
+8. **External integrations**: YouTube discovery and external Zoom/Google Meet session links. Native in-platform video conferencing is deferred.
 
 ### Data and trust boundaries
 
 - Public pages read published records only.
 - Student submissions are scoped to the authenticated student and active enrolment.
+- Lesson-view analytics are recorded only for enrolled students viewing published lessons; the owning approved teacher can see those records.
+- Private course messages are visible only to the enrolled student and the approved teacher who owns that course.
 - Teachers can author content only for courses they own and only while their teacher profile is approved.
 - Teacher-created lesson content remains unpublished until an editor/admin reviews it. A teacher cannot publish their own lesson through the teacher workspace.
 - Question answer keys stay in private tables and scoring is recomputed by the database.
