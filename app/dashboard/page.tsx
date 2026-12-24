@@ -92,9 +92,10 @@ export default async function DashboardPage() {
         };
       })()
     : await (async () => {
-        const [{ data: enrollmentRows }, { data: attemptRows }, { data: progressRows }] = await Promise.all([
+        const [{ data: enrollmentRows }, { data: attemptRows }, { data: bankAttemptRows }, { data: progressRows }] = await Promise.all([
           supabase.from("course_enrollments").select("id,course_id,enrolled_at,status").eq("user_id", userId).order("enrolled_at", { ascending: false }).limit(100),
           supabase.from("quiz_attempts").select("id,score,max_score,correct_answers,wrong_answers,completed_at").eq("user_id", userId).order("completed_at", { ascending: false }).limit(20),
+          supabase.from("question_attempts").select("id,score,max_score,correct_count,wrong_count,submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }).limit(20),
           supabase.from("lesson_progress").select("lesson_id,completed_at").eq("user_id", userId).order("completed_at", { ascending: false }).limit(500),
         ]);
         const enrollments = enrollmentRows ?? [];
@@ -117,7 +118,10 @@ export default async function DashboardPage() {
           contentViews: [],
           assignments: assignmentList.map((item) => ({ id: item.id, title: item.title, course_title: courseMap.get(item.course_id)?.title ?? "Course", due_at: item.due_at, status: item.status })),
           submissions: (ownSubmissions ?? []).map((item) => ({ id: item.id, assignment_id: item.assignment_id, assignment_title: "", student_name: "You", status: item.status, score: item.score, submitted_at: item.submitted_at })),
-          attempts: attemptRows ?? [],
+          attempts: [
+            ...(attemptRows ?? []).map((item) => ({ id: "starter-" + item.id, score: Number(item.score), max_score: Number(item.max_score), correct_answers: item.correct_answers, wrong_answers: item.wrong_answers, completed_at: item.completed_at })),
+            ...(bankAttemptRows ?? []).map((item) => ({ id: "bank-" + item.id, score: Number(item.score), max_score: Number(item.max_score), correct_answers: item.correct_count, wrong_answers: item.wrong_count, completed_at: item.submitted_at })),
+          ].sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime()).slice(0, 20),
           lessonsCompleted: (progressRows ?? []).length,
           totalSubmissions: (ownSubmissions ?? []).length,
         };
