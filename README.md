@@ -22,6 +22,13 @@ R-Alpha Education is a free-first student learning and career information platfo
 - Public exam calendar reads published notices only and distinguishes confirmed, tentative and notice-only dates.
 - Empty states explicitly say when no verified records are available.
 
+### Teacher content insights and private messaging
+
+- Enrolled student lesson views are recorded when a published lesson enters the learner's viewport; the owning teacher can see the learner, lesson, view count and latest view time inside the teacher dashboard.
+- Students are informed that lesson-view records are visible to their course teacher. Only the student and the owning approved teacher can read the relevant view records.
+- Private course messages are available to enrolled students and the approved teacher who owns that course. Messages are protected by row-level security and delivered to open conversations through Supabase Realtime.
+- The live classroom schedules and links to external Zoom or Google Meet meetings. Video, audio, screen sharing and recording remain hosted by the meeting provider; native in-platform video conferencing is not currently implemented.
+
 ### Student experience
 - Email/password signup and login, password-free email magic links, and Google/Facebook OAuth actions using Supabase SSR. Google and Facebook require provider credentials in Supabase Auth before they can be used.
 - Protected student dashboard, private profile editing and sign-out.
