@@ -56,7 +56,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
     <section className="page-hero">
       <span className="eyebrow">CLASSROOM / LIVE LEARNING</span>
       <h1>Learn together.<br/><em>Ask without hesitation.</em></h1>
-      <p className="page-lead">A single space for live class links, course questions and teacher replies. Sessions open Zoom or Google Meet in a new tab; video, audio and screen sharing are provided by that meeting service.</p>
+      <p className="page-lead">A single space for live class links, course questions and teacher replies. Sessions open a trusted external meeting provider in a new tab; video, audio and screen sharing are provided by that service.</p>
     </section>
     {params.scheduled === "1" && <p className="auth-message" role="status">Live session scheduled.</p>}
     {params.doubt === "1" && <p className="auth-message" role="status">Your question has been posted to the course.</p>}
