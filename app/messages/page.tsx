@@ -5,6 +5,7 @@ import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 import { MessagesLiveRefresh } from "@/app/components/messages-live-refresh";
 import { sendCourseMessage } from "./actions";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Props = { searchParams: Promise<{ sent?: string; error?: string }> };
 type MessageRow = { id: string; course_id: string; teacher_id: string; student_id: string; sender_id: string; body: string; created_at: string; read_at: string | null };
@@ -23,7 +24,7 @@ export default async function MessagesPage({ searchParams }: Props) {
     supabase.from("teacher_profiles").select("approved").eq("user_id", userId).maybeSingle(),
   ]);
   const isTeacher = (roles ?? []).some((row) => row.role === "teacher") && teacherProfile?.approved === true;
-  const db = supabase as any;
+  const db = supabase as unknown as SupabaseClient;
 
   let threads: { key: string; courseId: string; courseTitle: string; teacherId: string; studentId: string; counterpart: string; messages: MessageRow[] }[] = [];
 
@@ -50,7 +51,7 @@ export default async function MessagesPage({ searchParams }: Props) {
     threads = [...keys].map((key) => {
       const [courseId, studentId] = key.split(":");
       return { key, courseId, courseTitle: courseMap.get(courseId) ?? "Course", teacherId: userId, studentId, counterpart: profileMap.get(studentId) ?? "Student", messages: grouped.get(key) ?? [] };
-    }).sort((a, b) => (b.messages.at(-1)?.created_at ?? "").localeCompare(a.messages.at(-1)?.created_at ?? ""));
+    }).sort((a, b) => (b.messages[b.messages.length - 1]?.created_at ?? "").localeCompare(a.messages[a.messages.length - 1]?.created_at ?? ""));
   } else {
     const { data: enrollments } = await db.from("course_enrollments").select("course_id").eq("user_id", userId).in("status", ["active", "completed"]).order("enrolled_at", { ascending: false }).limit(100);
     const courseIds = [...new Set((enrollments ?? []).map((row: { course_id: string }) => row.course_id))];
@@ -61,14 +62,12 @@ export default async function MessagesPage({ searchParams }: Props) {
     const teacherIds = [...new Set((courses ?? []).map((row: { instructor_id: string }) => row.instructor_id))];
     const { data: teacherProfiles } = teacherIds.length ? await db.from("teacher_profiles").select("user_id,display_name").in("user_id", teacherIds) : { data: [] };
     const profileMap = new Map((teacherProfiles ?? []).map((row: { user_id: string; display_name: string }) => [row.user_id, row.display_name]));
-    const courseMap = new Map((courses ?? []).map((row: { id: string; title: string }) => [row.id, row]));
     const grouped = new Map<string, MessageRow[]>();
     for (const message of (messageRows ?? []) as MessageRow[]) grouped.set(message.course_id, [...(grouped.get(message.course_id) ?? []), message]);
     threads = (courses ?? []).map((course: { id: string; title: string; instructor_id: string }) => ({
       key: course.id, courseId: course.id, courseTitle: course.title, teacherId: course.instructor_id,
       studentId: userId, counterpart: profileMap.get(course.instructor_id) ?? "Course teacher", messages: grouped.get(course.id) ?? [],
     }));
-    void courseMap;
   }
 
   return <><SiteHeader /><MessagesLiveRefresh role={isTeacher ? "teacher" : "student"} userId={userId}/><main id="main-content" className="page-wrap content-section">
