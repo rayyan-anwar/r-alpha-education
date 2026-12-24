@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: FormDataEntryValue | string | null) {
   const candidate = String(value ?? "");
-  const allowed = ["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/courses", "/opportunities", "/scholarships", "/calendar", "/teach", "/teach/apply", "/assignments", "/classroom", "/student", "/certificates"];
+  const allowed = ["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/courses", "/opportunities", "/scholarships", "/calendar", "/teach", "/teach/apply", "/assignments", "/classroom", "/messages", "/notifications", "/library", "/student", "/certificates"];
   return allowed.some((path) => candidate === path || candidate.startsWith(`${path}/`))
     ? candidate
     : "/dashboard";
