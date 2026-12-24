@@ -46,7 +46,9 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 - [ ] Complete a student journey: registration, enrolment, lesson progress, mock attempt, assignment submission and feedback.
 - [ ] Complete a teacher journey: course workspace, lesson-view report, private student messages, assignment grading and doubt reply.
 - [ ] Verify lesson-view analytics using a real enrolled student and confirm the owning teacher can see the correct lesson and learner only.
-- [ ] Verify private student-teacher messaging in both directions and confirm unrelated accounts cannot read the conversation.
+- [ ] Verify private student-teacher messaging in both directions, read receipts, and that unrelated accounts cannot read the conversation.
+- [ ] Verify completed enrolments retain access to published course lessons and that lesson-view reports show only the learner and the owning approved teacher.
+- [ ] Verify live-session scheduling accepts approved meeting providers and rejects arbitrary external domains.
 - Evidence: course, assignment, grading and doubt-thread test-account results.
 
 ## Gate 5: operations, privacy and accessibility
