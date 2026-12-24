@@ -9,7 +9,7 @@ type Student = { id: string; user_id: string; display_name: string | null; state
 type Assignment = { id: string; title: string; course_title: string; due_at: string | null; status: string };
 type Submission = { id: string; assignment_id: string; assignment_title: string; student_name: string; status: string; score: number | null; submitted_at: string };
 type Attempt = { id: string; score: number; max_score: number; correct_answers: number; wrong_answers: number; completed_at: string };
-type ContentView = { id: string; lesson_title: string; course_title: string; student_name: string; view_count: number; first_viewed_at: string; last_viewed_at: string };
+type ContentView = { id: string; lesson_title: string; course_title: string; student_name: string; first_viewed_at: string };
 type Props = {
   role: "student" | "teacher";
   userId: string;
@@ -150,15 +150,15 @@ export function LiveLearningDashboard(props: Props) {
           <div className="command-section-heading"><div><span>01 / LEARNER NETWORK</span><h3>Student records</h3></div><small>{activeStudents} visible enrolment records</small></div>
           <div className="command-table-wrap"><table className="command-table"><thead><tr><th>STUDENT</th><th>COURSE</th><th>EDUCATION</th><th>STATE</th><th>RECORD</th></tr></thead><tbody>
             {props.students.map((student) => <tr key={student.id}><td><strong>{student.display_name || "Student account"}</strong><small className="record-id">{student.id.slice(0, 8).toUpperCase()}</small></td><td>{student.course_title}</td><td>{student.education_level || "Not provided"}</td><td>{student.state || "Not provided"}</td><td><span className="record-status status-active">ENROLLED</span></td></tr>)}
-            {!props.students.length && <tr><td colSpan={5} className="command-empty">No students are enrolled in your courses yet. New enrolments will appear here automatically.</td></tr>}
+            {!props.students.length && <tr><td colSpan={4} className="command-empty">No students are enrolled in your courses yet. New enrolments will appear here automatically.</td></tr>}
           </tbody></table></div>
 
           <div className="command-section-heading"><div><span>02 / CONTENT REACH</span><h3>Who viewed your lessons</h3></div><small>{props.contentViews.length} student-lesson records</small></div>
-          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>STUDENT</th><th>COURSE</th><th>CONTENT</th><th>VIEWS</th><th>LAST VIEWED</th></tr></thead><tbody>
-            {props.contentViews.map((view) => <tr key={view.id}><td><strong>{view.student_name}</strong></td><td>{view.course_title}</td><td>{view.lesson_title}</td><td>{view.view_count}</td><td>{dateLabel(view.last_viewed_at)}</td></tr>)}
+          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>STUDENT</th><th>COURSE</th><th>CONTENT</th><th>FIRST VIEWED</th></tr></thead><tbody>
+            {props.contentViews.map((view) => <tr key={view.id}><td><strong>{view.student_name}</strong></td><td>{view.course_title}</td><td>{view.lesson_title}</td><td>{dateLabel(view.first_viewed_at)}</td></tr>)}
             {!props.contentViews.length && <tr><td colSpan={5} className="command-empty">Student lesson views will appear here when enrolled learners open published course content.</td></tr>}
           </tbody></table></div>
-          <p className="command-footnote">A lesson view is recorded when an enrolled student scrolls its content into view. Students are informed that their lesson views are visible to the course teacher.</p>
+          <p className="command-footnote">A first-view record is created when an enrolled student scrolls a published lesson into view. Students are informed that the lesson and first-view time are visible to the course teacher.</p>
 
           <div className="command-two-columns">
             <section><div className="command-section-heading"><div><span>03 / TASK CONTROL</span><h3>Assignments</h3></div></div>
