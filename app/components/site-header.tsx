@@ -50,7 +50,7 @@ export function SiteHeader() {
                 const isPathMatch = pathname === path || pathname.startsWith(path + "/");
                 const isQueryMatch = search ? query === `?${search}` : !groups.flatMap((item) => item.links).some(([, candidate]) => candidate.startsWith(path + "?") && query === candidate.slice(path.length));
                 const active = isPathMatch && isQueryMatch;
-                return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={active ? "is-active" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>;
+                return <Link key={href} href={href} scroll={false} onClick={() => setQuery(search ? `?${search}` : "")} aria-current={active ? "page" : undefined} className={active ? "is-active" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>;
               })}
             </section>
           ))}
