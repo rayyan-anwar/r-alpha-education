@@ -983,3 +983,72 @@ body:has(.student-sidebar) .ra-activity-empty p{margin:7px 0 0;color:#8e9aaa;fon
   .infinity-mark,.infinity-mark:before,.infinity-mark:after,.infinity-mark .infinity-mark-art path{animation:none!important;transition:none!important}
   .infinity-mark .infinity-mark-art path{stroke-dasharray:none}
 }
+
+/* Global theme control, restrained page motion and navigation feedback */
+.scroll-progress{position:fixed;inset:0 0 auto;height:3px;z-index:1001;pointer-events:none;background:transparent}
+.scroll-progress>span{display:block;height:100%;background:linear-gradient(90deg,#74875d,#c5a66c);box-shadow:0 0 9px rgba(197,166,108,.35);transition:width .08s linear}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:700 9px Arial,sans-serif;letter-spacing:.12em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.theme-toggle:hover{transform:translateY(-1px);border-color:#b99b67;background:rgba(197,166,108,.08)}
+.theme-toggle>span{font-size:16px;line-height:1}
+.workspace-header .theme-toggle{margin-left:auto}
+.workspace-header .header-action{margin-left:0}
+.header-context{max-width:min(45vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--muted)}
+.sidebar-group a{position:relative;transition:background .2s,color .2s,border-color .2s,padding .2s}
+.sidebar-group a[aria-current="page"],.sidebar-group a.is-active{font-weight:700}
+.sidebar-group a[aria-current="page"] .sidebar-link-mark,.sidebar-group a.is-active .sidebar-link-mark{background:#d6bd83;box-shadow:0 0 9px rgba(214,189,131,.65)}
+.sidebar-group a[aria-current="page"]{scroll-margin-block:24px}
+.auth-page{perspective:1200px}
+.auth-card{transform-origin:50% 20%;animation:ra-auth-enter .72s cubic-bezier(.2,.75,.25,1) both;box-shadow:0 22px 70px rgba(30,48,35,.07)}
+.auth-card>.eyebrow{display:inline-block;animation:ra-auth-fade .55s .12s both}
+.auth-card h1{animation:ra-auth-fade .6s .18s both}
+.auth-card .auth-lead{animation:ra-auth-fade .6s .25s both}
+.auth-card .auth-form{animation:ra-auth-fade .65s .32s both}
+.auth-card .auth-footnote,.auth-card .auth-divider,.auth-card .auth-message,.auth-card .auth-error{animation:ra-auth-fade .55s .38s both}
+.auth-form input{transition:border-color .2s,box-shadow .2s,background .2s}
+.auth-form input:focus{outline:none;border-color:#8a9c70;box-shadow:0 0 0 3px rgba(116,135,93,.14)}
+.auth-form button,.auth-card .button{transition:transform .2s,box-shadow .2s,background .2s}
+.auth-form button:hover,.auth-card .button:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(32,59,48,.15)}
+@keyframes ra-auth-enter{from{opacity:0;transform:translateY(24px) rotateX(3deg) scale(.985)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+@keyframes ra-auth-fade{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+html{scroll-padding-top:92px}
+[id]{scroll-margin-top:92px}
+
+/* Public pages: a complete dark palette without changing the default ivory edition */
+html[data-theme="dark"]{color-scheme:dark;--ink:#e8ede6;--muted:#a8b3a7;--paper:#101812;--white:#17231b;--line:#2b3a2e;--forest:#c5a66c;--moss:#c5a66c;--pale:#1b2920}
+html[data-theme="dark"] body:not(:has(.student-sidebar)){background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .site-header{background:rgba(16,24,18,.94);border-color:var(--line)}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .main-nav a,html[data-theme="dark"] body:not(:has(.student-sidebar)) .header-action{color:#d7e0d4}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .header-action{border-color:#52634f}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .wordmark-symbol{background:#c5a66c;color:#152018}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .wordmark-type{color:#edf2e9}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .wordmark-type small{color:#a8b3a7}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .hero-aside p,html[data-theme="dark"] body:not(:has(.student-sidebar)) .pathway-title,html[data-theme="dark"] body:not(:has(.student-sidebar)) .source-directory>a{color:#e8ede6}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .hero-intro,html[data-theme="dark"] body:not(:has(.student-sidebar)) .section-intro>p,html[data-theme="dark"] body:not(:has(.student-sidebar)) .pathway-description,html[data-theme="dark"] body:not(:has(.student-sidebar)) .source-copy>p,html[data-theme="dark"] body:not(:has(.student-sidebar)) .page-lead{color:#a8b3a7}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .pathway-list,html[data-theme="dark"] body:not(:has(.student-sidebar)) .pathway-row,html[data-theme="dark"] body:not(:has(.student-sidebar)) .source-directory,html[data-theme="dark"] body:not(:has(.student-sidebar)) .source-directory>a,html[data-theme="dark"] body:not(:has(.student-sidebar)) .page-hero{border-color:var(--line)}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .principle-band{background:#1c3023}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .auth-card,html[data-theme="dark"] body:not(:has(.student-sidebar)) .detail-grid,html[data-theme="dark"] body:not(:has(.student-sidebar)) .status-note{background:#17231b;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .auth-form input,html[data-theme="dark"] body:not(:has(.student-sidebar)) .form-fields input,html[data-theme="dark"] body:not(:has(.student-sidebar)) .form-fields textarea,html[data-theme="dark"] body:not(:has(.student-sidebar)) .form-fields select{background:#101812;color:#edf2e9;border-color:#3a4a3c}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .auth-footnote,html[data-theme="dark"] body:not(:has(.student-sidebar)) .status-note p{color:#a8b3a7}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .site-footer{background:#09110c;color:#e8ede6}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .site-footer>p,html[data-theme="dark"] body:not(:has(.student-sidebar)) .site-footer>small{color:#a8b3a7}
+html[data-theme="dark"] body:not(:has(.student-sidebar)) .theme-toggle{color:#e8ede6;border-color:#52634f}
+
+/* Light mode for the separately themed workspace */
+html[data-theme="light"] body:has(.student-sidebar){background:#f8f8f3;color:#202820}
+html[data-theme="light"] body:has(.student-sidebar) .site-header{background:rgba(248,248,243,.96);border-color:#dfe4da}
+html[data-theme="light"] body:has(.student-sidebar) .header-context{color:#687268}
+html[data-theme="light"] body:has(.student-sidebar) .theme-toggle{color:#202820;border-color:#cbd3c5}
+html[data-theme="light"] body:has(.student-sidebar) .page-wrap,html[data-theme="light"] body:has(.student-sidebar) #main-content{color:#202820}
+html[data-theme="light"] body:has(.student-sidebar) .page-hero h1,html[data-theme="light"] body:has(.student-sidebar) .section-intro h2,html[data-theme="light"] body:has(.student-sidebar) .source-copy h2,html[data-theme="light"] body:has(.student-sidebar) .auth-card h1{color:#202820}
+html[data-theme="light"] body:has(.student-sidebar) .page-lead,html[data-theme="light"] body:has(.student-sidebar) .section-intro>p,html[data-theme="light"] body:has(.student-sidebar) .source-copy>p,html[data-theme="light"] body:has(.student-sidebar) .auth-footnote{color:#687268}
+html[data-theme="light"] body:has(.student-sidebar) .detail-grid,html[data-theme="light"] body:has(.student-sidebar) .teacher-card,html[data-theme="light"] body:has(.student-sidebar) .course-card,html[data-theme="light"] body:has(.student-sidebar) .account-grid>a,html[data-theme="light"] body:has(.student-sidebar) .auth-card,html[data-theme="light"] body:has(.student-sidebar) .question-bank,html[data-theme="light"] body:has(.student-sidebar) .partner-form-card,html[data-theme="light"] body:has(.student-sidebar) .question-source-card{background:#fff;color:#202820;border-color:#dfe4da}
+html[data-theme="light"] body:has(.student-sidebar) .detail-grid h3,html[data-theme="light"] body:has(.student-sidebar) .teacher-card h2,html[data-theme="light"] body:has(.student-sidebar) .course-card h2,html[data-theme="light"] body:has(.student-sidebar) .account-grid>a strong,html[data-theme="light"] body:has(.student-sidebar) .question-source-card h4,html[data-theme="light"] body:has(.student-sidebar) .question-source-card strong{color:#202820}
+html[data-theme="light"] body:has(.student-sidebar) .detail-grid p,html[data-theme="light"] body:has(.student-sidebar) .teacher-card p,html[data-theme="light"] body:has(.student-sidebar) .course-card>p,html[data-theme="light"] body:has(.student-sidebar) .question-source-card p{color:#687268}
+html[data-theme="light"] body:has(.student-sidebar) .auth-form input,html[data-theme="light"] body:has(.student-sidebar) .form-fields input,html[data-theme="light"] body:has(.student-sidebar) .form-fields textarea,html[data-theme="light"] body:has(.student-sidebar) .form-fields select,html[data-theme="light"] body:has(.student-sidebar) .opportunity-filters input,html[data-theme="light"] body:has(.student-sidebar) .opportunity-filters select{background:#fff;color:#202820;border-color:#cbd3c5}
+html[data-theme="light"] body:has(.student-sidebar) .status-note,html[data-theme="light"] body:has(.student-sidebar) .workspace-notice,html[data-theme="light"] body:has(.student-sidebar) .calendar-empty{background:#eef1e9;color:#202820;border-color:#dfe4da}
+html[data-theme="light"] body:has(.student-sidebar) .status-note p,html[data-theme="light"] body:has(.student-sidebar) .workspace-notice span{color:#606c60}
+html[data-theme="light"] body:has(.student-sidebar) .site-footer{background:#172d24;color:#f3f3e9}
+html[data-theme="light"] body:has(.student-sidebar) .site-footer>p,html[data-theme="light"] body:has(.student-sidebar) .site-footer>small{color:#bdc8bd}
+html[data-theme="light"] body:has(.student-sidebar) .principle-band{background:#203b30}
+html[data-theme="light"] body:has(.student-sidebar) .principle-inner>p{color:#d1d9cf}
+@media(prefers-reduced-motion:reduce){.auth-card,.auth-card *{animation:none!important;transition:none!important}.scroll-progress>span{transition:none}}
