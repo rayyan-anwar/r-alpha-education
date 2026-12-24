@@ -47,7 +47,7 @@ export default async function DashboardPage() {
           : { data: [] };
         const lessonIds = (lessonRows ?? []).map((item) => item.id);
         const { data: viewRows } = lessonIds.length
-          ? await supabase.from("lesson_views").select("id,lesson_id,course_id,viewer_id,first_viewed_at,last_viewed_at,view_count").in("lesson_id", lessonIds).order("last_viewed_at", { ascending: false }).limit(500)
+          ? await supabase.from("lesson_views").select("id,lesson_id,course_id,viewer_id,first_viewed_at").in("lesson_id", lessonIds).order("last_viewed_at", { ascending: false }).limit(500)
           : { data: [] };
         const viewerIds = [...new Set([...studentIds, ...(viewRows ?? []).map((item) => item.viewer_id)])];
         const { data: viewProfiles } = viewerIds.length
@@ -63,9 +63,7 @@ export default async function DashboardPage() {
             lesson_title: lesson?.title ?? "Lesson",
             course_title: courseMap.get(item.course_id)?.title ?? "Course",
             student_name: profileMap.get(item.viewer_id)?.display_name ?? "Student",
-            view_count: item.view_count,
             first_viewed_at: item.first_viewed_at,
-            last_viewed_at: item.last_viewed_at,
           };
         });
         const assignmentMap = new Map(assignmentList.map((item) => [item.id, item]));
