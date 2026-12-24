@@ -67,6 +67,9 @@ const noticeOnlyItems = [
   { exam: "UPPSC / UPSSSC recruitment", window: "Check current notices", status: "Individual recruitment calendars and notices govern dates", url: "https://uppsc.up.nic.in/", authority: "UP State" },
 ];
 export default async function CalendarPage() {
+  const todayIST = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const upcomingCalendarItems = officialCalendarItems.filter((item) => item.date >= todayIST);
+  const recentCalendarItems = officialCalendarItems.filter((item) => item.date < todayIST);
   const supabase = await createClient();
   const { data: events } = await supabase.from("exam_events")
     .select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date,verified_at,sources(name)")
@@ -78,11 +81,18 @@ export default async function CalendarPage() {
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Verified UPSC 2027 annual-calendar dates and individual NTA 2027 public-notice dates, plus current UPSC application deadlines, are shown below. Other authorities remain in the notice-only tracker until a specific official schedule is verified. Tentative dates are labelled; always check the latest notice.</p></section>
     <section className="content-section page-wrap">
       <OfficialSourceStatus />
-      <div className="calendar-summary"><span className="eyebrow">2027 OFFICIAL EXAMINATION CALENDAR</span><strong>{officialCalendarItems.length} scheduled dates and application deadlines</strong><small>Last source review: 23 December 2026 · Sources: UPSC Annual Calendar 2027, UPSC examination notifications and NTA public notices</small></div>
-      <div className="calendar-events">{officialCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
+      <div className="calendar-summary"><span className="eyebrow">2027 OFFICIAL EXAMINATION CALENDAR</span><strong>{upcomingCalendarItems.length} upcoming dates and application deadlines</strong><small>Last source review: 23 December 2026 · Sources: UPSC Annual Calendar 2027, UPSC examination notifications and NTA public notices</small></div>
+      <div className="calendar-events">{upcomingCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
         <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
         <div><span className="eyebrow">{item.authority} · {item.status}</span><h2>{item.exam}</h2><p>{item.type}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check latest official notice ↗</a></div>
       </article>)}</div>
+      {recentCalendarItems.length > 0 && <section className="admin-calendar-section">
+        <div className="section-intro compact"><div><span className="eyebrow">RECENTLY PASSED DATES</span><h2>Deadlines already<br /><em>passed.</em></h2></div><p>These historical dates remain visible for reference. Check the authority for extensions, revised notices or any reopened application window.</p></div>
+        <div className="calendar-events">{recentCalendarItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}>
+          <div className="calendar-event-date"><span>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" })}</span><small>{new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</small></div>
+          <div><span className="eyebrow">{item.authority} · DEADLINE PASSED</span><h2>{item.exam}</h2><p>{item.type}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check official notice for revisions ↗</a></div>
+        </article>)}</div>
+      </section>}
       <section className="admin-calendar-section">
         <div className="section-intro compact"><div><span className="eyebrow">NOTICE-ONLY TRACKER</span><h2>Dates not <em>confirmed yet.</em></h2></div><p>These are important exam authorities and recruitment windows. No exact date is invented where the authority has not published one.</p></div>
         <div className="calendar-events">{noticeOnlyItems.map((item) => <article className="calendar-event" key={item.authority + item.exam}><div className="calendar-event-date"><span>—</span><small>Notice only</small></div><div><span className="eyebrow">{item.authority} · NOT A CONFIRMED DATE</span><h2>{item.exam}</h2><p>{item.window}</p><p>{item.status}</p><a className="underlined-link" href={item.url} target="_blank" rel="noreferrer">Check official updates ↗</a></div></article>)}</div>
