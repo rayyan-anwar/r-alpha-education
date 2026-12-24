@@ -2,7 +2,7 @@
 
 ## Deployment boundary
 
-R-Alpha Education must use its own Supabase project. Do not connect it to CampusPulse or another product database. Never commit Supabase secrets, service-role keys, passwords or deployment environment files.
+R-Alpha Education must use its own dedicated Supabase project. Do not share its database with other products. Never commit Supabase secrets, service-role keys, passwords or deployment environment files.
 
 Required deployment variables (configure in the hosting dashboard, not Git):
 - `NEXT_PUBLIC_SUPABASE_URL`
