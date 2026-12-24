@@ -6,12 +6,16 @@ import { useSyncExternalStore } from "react";
 import { InfinityMark } from "./infinity-mark";
 import { ThemeToggle } from "./site-effects";
 
-const groups = [
+type NavLink = readonly [label: string, href: string];
+type NavGroup = { title: string; links: NavLink[] };
+
+const groups: NavGroup[] = [
   { title: "Workspace", links: [["Overview", "/dashboard"], ["My learning", "/learn"], ["Student digital library", "/library"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Live classes & doubts", "/classroom"], ["Teach on R-Alpha", "/teach"]] },
   { title: "Course library", links: [["Academic classes", "/courses?category=academic"], ["Other learning", "/courses?category=other"], ["Approved teachers", "/teachers"]] },
   { title: "Discover", links: [["Opportunities", "/opportunities"], ["Scholarships", "/scholarships"], ["Partners & advertise", "/partners"], ["Exam preparation", "/exams"], ["Practice tests", "/practice"], ["Exam calendar", "/calendar"], ["Admit cards & results", "/exam-updates"]] },
   { title: "My progress", links: [["Attendance & lectures", "/attendance"], ["Learning analytics", "/analytics"], ["Notifications", "/notifications"], ["Opportunity Passport", "/passport"], ["Study roadmap", "/roadmap"], ["Saved courses", "/saved-courses"]] },
-] as const;
+
+];
 
 function subscribeToLocation(callback: () => void) {
   const onPopState = () => {
