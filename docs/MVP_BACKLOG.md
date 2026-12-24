@@ -1,6 +1,6 @@
 # R-Alpha Education: delivery and release status
 
-Updated: 22 December 2026
+Updated: 24 December 2026
 
 This backlog reflects the current code, database and production boundaries. A feature is not marked end-to-end complete merely because its page or API exists.
 
@@ -29,25 +29,28 @@ This backlog reflects the current code, database and production boundaries. A fe
 - [x] Public /partners page for publisher question submissions and advertiser enquiries; admin campaign, partner-key and review controls; sponsored inventory and event tracking.
 - [x] Privacy, terms, data-request and editorial audit foundations.
 
-## Live data status: empty database
+## Live data status: early controlled-beta setup
 
-Last checked against Supabase project sgpikbtpcbrdgfwscsxx on 22 December 2026.
+Last checked against Supabase projects on 24 December 2026.
 
-| Record type | Rows |
+| Record type | Rows / status |
 |---|---:|
-| Registered users | 0 |
-| Courses | 0 |
-| Opportunities | 0 |
-| Scholarships | 0 |
-| Database exam notices | 0 |
-| Published question banks | 0 |
-| Published question items | 0 |
+| Registered users | 1 (owner/admin) |
+| Teacher applications | 1 pending |
+| Approved teachers | 0 |
+| Courses / enrolments | 0 / 0 |
+| Opportunities | 4 draft / 0 published |
+| Scholarships | 6 draft / 0 published |
+| Database exam notices | 35 draft / 0 published |
+| Published question banks / items | 0 / 0 |
 | Assignments / submissions | 0 / 0 |
 | Live sessions / doubts | 0 / 0 |
 | Partner API keys / submissions | 0 / 0 |
 | Ad campaigns / advertiser inquiries | 0 / 0 |
+| CampusPulse attendance mirror rows | 0 |
+| Issued certificates | 0 |
 
-The public exam calendar includes verified static UPSC/NTA snapshots; the database-backed editorial catalogue remains empty. The starter mock contains original practice questions, not official papers. No external question content has been copied without a licence.
+The public exam calendar includes curated static UPSC/NTA snapshots; the database-backed editorial catalogue remains unpublished. The starter mock contains original practice questions, not official papers. No external question content has been copied without a licence. Draft opportunity, scholarship and exam records are not visible as verified public listings until an authorized editor reviews and publishes them. The R-Alpha and CampusPulse Vault attendance secrets now have matching SHA-256 fingerprints; Vercel production variable verification and a real event test remain outstanding.
 
 ## Remaining integration and release work
 
@@ -59,10 +62,10 @@ The public exam calendar includes verified static UPSC/NTA snapshots; the databa
 - [ ] Configure a payment provider and signed webhook before enabling paid enrolment.
 - [ ] Configure advertiser billing/settlement or an ad-network partner. Campaign/inquiry/event infrastructure is not a billing system.
 - [ ] Configure email, push or WhatsApp delivery providers; in-app notifications are active.
-- [ ] Run a real CampusPulse attendance event through the webhook and verify the mirrored student/teacher report.
+- [ ] Verify the Vercel production `CAMPUSPULSE_SYNC_SECRET` matches the synchronized Vault values, redeploy if needed, then run a real CampusPulse attendance event and verify the mirrored student/teacher report.
 
 ### Content and partnerships
-- [ ] Provision the first owner admin and at least one independent editor/reviewer.
+- [x] Provision the first owner/admin account.\n- [ ] Provision at least one independent editor/reviewer.
 - [ ] Publish licensed/original exam-specific question banks and validate answer keys before student release.
 - [ ] Obtain partner agreements and issue partner API keys; no external partner has submitted a question pack yet.
 - [ ] Populate reviewed courses, teacher profiles, opportunities and scholarships with real source-backed content.
@@ -78,4 +81,4 @@ The public exam calendar includes verified static UPSC/NTA snapshots; the databa
 
 ## Launch decision
 
-The codebase has a broad controlled-beta foundation, but it is **not yet a complete public commercial launch**. The current database has no registered users or published content, and provider credentials, payment/billing, real partner submissions, legal approval and authenticated end-to-end testing remain outstanding. Do not claim these external dependencies are complete until verified.
+The codebase has a broad controlled-beta foundation, but it is **not yet a complete public commercial launch**. The database currently has one owner/admin account but no published courses, opportunities, scholarships, exam notices or question banks. Provider credentials, production email delivery, real partner submissions, legal approval, payment/billing and authenticated end-to-end testing remain outstanding. Do not claim these external dependencies are complete until verified.
