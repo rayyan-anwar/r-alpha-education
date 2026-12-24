@@ -1585,3 +1585,16 @@ body:has(.student-sidebar) .digital-library-google .gsc-cursor-page{
 @media(max-width:700px){.certificate-sheet{padding:7px}.certificate-frame{min-height:450px;padding:22px 5% 17px}.certificate-topline{font-size:6px;letter-spacing:1px}.certificate-emblem{margin:17px 0 8px}.certificate-emblem .infinity-mark,.certificate-emblem .infinity-mark-art{width:34px}.certificate-emblem>span:last-child{font-size:8px;letter-spacing:1px}.certificate-subheading{font-size:6px;letter-spacing:1px}.certificate-statement{font-size:11px}.certificate-course{font-size:20px}.certificate-support{font-size:8px}.certificate-bottom{grid-template-columns:1fr 58px 1fr;gap:7px;padding-top:18px}.certificate-seal{width:54px;height:54px}.certificate-seal b{font-size:18px}.certificate-qr img{width:50px;height:50px}.certificate-signature{min-width:0}.certificate-signature i{width:105px}.certificate-signature-script{font-size:17px}.certificate-footerline{font-size:5px;letter-spacing:.4px;gap:4px}}
 @page{size:A4 landscape;margin:0}
 @media print{body{background:#fff!important}.site-header,.site-footer,.certificate-page>.eyebrow,.certificate-page>h1,.certificate-page>.auth-lead,.certificate-eligibility,.certificate-list>.section-intro,.certificate-record-actions,.certificate-page>.underlined-link,.certificate-page>.auth-message,.certificate-page>.auth-error{display:none!important}.certificate-page{width:100%;max-width:none;margin:0;padding:0}.certificate-list{margin:0}.certificate-record{display:none!important;margin:0;break-after:page;page-break-after:always}.certificate-record:has(.certificate-sheet){display:block!important;break-after:page;page-break-after:always}.certificate-sheet{width:297mm;height:210mm;padding:7mm;border:0;box-shadow:none;background:#f1eadb!important}.certificate-frame{height:196mm;min-height:0;padding:8mm 16mm 5mm}.certificate-heading{font-size:32pt}.certificate-recipient{font-size:44pt}.certificate-course{font-size:21pt}.certificate-bottom{padding-top:8mm}}
+
+
+/* Private course messaging and transparent lesson-view analytics */
+.lesson-view-marker{display:block;width:1px;height:1px;overflow:hidden;pointer-events:none}
+.message-thread{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line,#d8d8d0);border-radius:16px;background:rgba(255,255,255,.035);max-height:520px;overflow:auto}
+.message-bubble{max-width:min(78%,680px);padding:14px 16px;border:1px solid var(--line,#d8d8d0);border-radius:14px;background:rgba(255,255,255,.04);overflow-wrap:anywhere}
+.message-bubble p{margin:7px 0;white-space:pre-wrap;line-height:1.55}
+.message-bubble small{opacity:.68;font-size:11px}
+.message-bubble strong{font-size:12px;letter-spacing:.04em}
+.message-mine{align-self:flex-end;border-color:rgba(180,145,80,.5);background:rgba(180,145,80,.10)}
+.message-theirs{align-self:flex-start}
+.message-compose{margin-top:16px}
+@media(max-width:640px){.message-thread{padding:12px}.message-bubble{max-width:94%}}
