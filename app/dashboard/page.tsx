@@ -128,12 +128,16 @@ export default async function DashboardPage() {
   const tools = isTeacher ? [
     { href: "/teach", number: "01", eyebrow: "COURSE BUILDER", title: "Teaching workspace", description: "Manage your course submissions, curriculum sections and lesson drafts." },
     { href: "/assignments", number: "02", eyebrow: "COURSEWORK", title: "Assignments & grading", description: "Publish coursework, review student submissions and record feedback." },
-    { href: "/practice#question-banks", number: "03", eyebrow: "ASSESSMENTS", title: "Question bank studio", description: "Create question banks and prepare structured practice tests." },
+    { href: "/messages", number: "03", eyebrow: "COMMUNICATION", title: "Student messages", description: "Have private course conversations with enrolled students." },
+    { href: "/classroom", number: "04", eyebrow: "LIVE TEACHING", title: "Live classroom", description: "Schedule and manage Zoom or Google Meet sessions for your courses." },
+    { href: "/practice#question-banks", number: "05", eyebrow: "ASSESSMENTS", title: "Question bank studio", description: "Create question banks and prepare structured practice tests." },
     { href: "/courses", number: "04", eyebrow: "COURSE DIRECTORY", title: "Explore published courses", description: "See the courses available to learners." },
     { href: "/analytics", number: "05", eyebrow: "PERFORMANCE", title: "Learning analytics", description: "Review your own saved practice history." },
     { href: "/library", number: "06", eyebrow: "DIGITAL LIBRARY", title: "Teaching resources", description: "Discover books, videos and open research." },
   ] : [
-    { href: "/library", number: "01", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
+    { href: "/messages", number: "01", eyebrow: "TEACHER COMMUNICATION", title: "Message your teacher", description: "Ask questions and privately message teachers for your enrolled courses." },
+    { href: "/classroom", number: "02", eyebrow: "LIVE LEARNING", title: "Live classroom", description: "View upcoming live sessions and join your teacher's Zoom or Google Meet class." },
+    { href: "/library", number: "03", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
     { href: "/passport", number: "02", eyebrow: "APPLICATION TRACKER", title: "Opportunity Passport", description: "Keep your applications and next steps in one place." },
     { href: "/roadmap", number: "04", eyebrow: "STUDY PLANNER", title: "Study Roadmap", description: "Build a steady weekly preparation habit." },
     { href: "/practice", number: "05", eyebrow: "PRACTICE", title: "Practice workspace", description: "Try questions and review explanations." },
@@ -162,6 +166,7 @@ export default async function DashboardPage() {
           assignments={liveData.assignments}
           submissions={liveData.submissions}
           attempts={liveData.attempts}
+          contentViews={liveData.contentViews}
           lessonsCompleted={liveData.lessonsCompleted}
           totalSubmissions={liveData.totalSubmissions}
         />
