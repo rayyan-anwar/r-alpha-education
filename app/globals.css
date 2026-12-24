@@ -1410,3 +1410,86 @@ body:has(.student-sidebar) .digital-library-google .gsc-cursor-page{
   body:has(.student-sidebar) .digital-library-google .gsc-control-cse{padding:0!important}
   body:has(.student-sidebar) .digital-library-google .gsc-table-result{table-layout:fixed}
 }
+
+
+/* Practice centre: deliberate exam-interface styling */
+.practice-workspace{gap:38px;grid-template-columns:minmax(0,1.7fr) minmax(250px,.72fr)}
+.practice-panel{background:#fff;border:1px solid var(--line);padding:clamp(22px,3vw,38px);box-shadow:0 18px 50px rgba(32,59,48,.055)}
+.practice-heading{align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.practice-heading h2{font-size:clamp(34px,4vw,46px)}
+.practice-count{white-space:nowrap;background:var(--pale);border-color:transparent;color:var(--forest);font-weight:700}
+.practice-intro{font-size:12px;max-width:none;line-height:1.85;margin-bottom:20px}
+.practice-howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.practice-howto>div{display:flex;align-items:center;gap:10px;padding:12px;background:#f7f8f4;border:1px solid #e8ece4;min-width:0}
+.practice-howto>div>b{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:var(--forest);color:#fff;font-size:10px}
+.practice-howto strong,.practice-howto small{display:block}
+.practice-howto strong{font-size:10px;color:var(--ink)}
+.practice-howto small{font-size:9px;color:var(--muted);line-height:1.45;margin-top:3px}
+.practice-live-controls{display:grid;grid-template-columns:104px 1fr;gap:20px;align-items:center;background:#f1f4ed;border:1px solid #e3e9df;padding:18px;margin:0 0 22px}
+.practice-timer-ring{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--moss) var(--timer-progress,100%),#dce4d7 0);position:relative}
+.practice-timer-ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#f1f4ed}
+.practice-timer-ring>div{position:relative;display:grid;text-align:center;gap:3px}
+.practice-timer-ring strong{font:24px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--forest)}
+.practice-timer-ring small{font-size:7px;letter-spacing:.13em;color:var(--muted)}
+.practice-live-info{min-width:0;display:grid;gap:8px}
+.practice-live-info>.eyebrow{font-size:8px}
+.practice-live-info>strong{font:20px var(--serif);font-weight:400}
+.practice-live-info>small{font-size:9px;line-height:1.5;color:var(--muted)}
+.practice-progress-track{height:5px;background:#dfe6dc;border-radius:10px;overflow:hidden}
+.practice-progress-track>span{display:block;height:100%;background:var(--forest);border-radius:10px;transition:width .25s ease}
+.practice-timer-actions{margin-top:3px}
+.practice-timer-actions .button{padding:10px 14px;font-size:10px}
+.practice-section-tabs{gap:7px;margin-bottom:18px}
+.practice-section-tab{border-radius:3px;font-size:9px;font-weight:700}
+.practice-question{border:1px solid #e5e9e1;background:#fff;padding:20px;margin:0 0 12px;transition:border-color .18s ease,box-shadow .18s ease}
+.practice-question:focus-within{border-color:#a7b79b;box-shadow:0 5px 18px rgba(32,59,48,.05)}
+.practice-question legend{font-size:19px;line-height:1.4;max-width:none;font-weight:400}
+.practice-question legend span{display:grid;place-items:center;flex:0 0 29px;height:29px;padding:0;border-radius:50%;background:#edf1e9;color:var(--forest);font-weight:700}
+.practice-topic{margin:10px 0 13px 42px;font-size:8px}
+.practice-options{margin-left:42px;gap:9px}
+.practice-options label{min-height:48px;padding:12px 14px;font-size:12px;line-height:1.5;border-radius:3px;background:#fcfdfb;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.practice-options label:hover{border-color:#9eae91;transform:translateY(-1px)}
+.practice-options label:has(input:checked){border-color:var(--forest);background:#eef3eb;box-shadow:inset 3px 0 0 var(--forest)}
+.practice-options input{width:15px;height:15px;flex:0 0 15px}
+.practice-options label.is-correct{border-color:#477c58;background:#edf5ed}
+.practice-options label.is-wrong{border-color:#b66b5c;background:#fbefed}
+.practice-explanation{margin:14px 0 0 42px;padding:14px 16px;border-left:3px solid var(--moss);background:#f3f5ef;font-size:11px}
+.practice-actions{justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.practice-actions>.button,.practice-actions>button{border:0;cursor:pointer;min-height:46px;padding:14px 20px;font:700 11px var(--sans)}
+.practice-actions>.button-dark:hover,.practice-timer-actions .button-dark:hover{background:#345342}
+.practice-result{margin:0}
+.practice-result strong{font-size:31px}
+.practice-section-results,.practice-history{margin-top:24px;padding:19px;background:#f7f8f4;border:1px solid var(--line)}
+.practice-section-results>p,.practice-history>p{display:flex;justify-content:space-between;gap:15px;padding:10px 0;margin:0;border-top:1px solid var(--line);font-size:10px}
+.practice-section-results>p strong{font-size:10px}
+.practice-section-results>p span{color:var(--muted);text-align:right}
+.practice-history>p{display:block;color:var(--muted);line-height:1.6}
+.practice-sidebar{border:1px solid var(--line);background:#f1f3ed;padding:28px;top:96px}
+.practice-sidebar h2{font-size:35px}
+.syllabus-topic{font-size:11px}
+.syllabus-topic input{width:15px;height:15px}
+.practice-sidebar .roadmap-footnote{line-height:1.7}
+@media(max-width:900px){.practice-workspace{grid-template-columns:1fr}.practice-sidebar{position:static}}
+@media(max-width:600px){
+ .practice-panel{padding:18px 15px}
+ .practice-heading{align-items:flex-start;gap:10px}
+ .practice-heading h2{font-size:32px}
+ .practice-count{font-size:7px;padding:8px 7px}
+ .practice-howto{grid-template-columns:1fr;gap:7px}
+ .practice-howto>div{padding:9px 11px}
+ .practice-live-controls{grid-template-columns:76px 1fr;gap:13px;padding:13px}
+ .practice-timer-ring{width:72px;height:72px}
+ .practice-timer-ring strong{font-size:20px}
+ .practice-live-info>strong{font-size:17px}
+ .practice-question{padding:16px 12px}
+ .practice-question legend{font-size:17px}
+ .practice-topic,.practice-options,.practice-explanation{margin-left:0}
+ .practice-options{grid-template-columns:1fr}
+ .practice-options label{font-size:11px}
+ .practice-section-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}
+ .practice-section-tab{white-space:nowrap;flex:0 0 auto}
+ .practice-actions{align-items:flex-start}
+ .practice-section-results>p{display:block}
+ .practice-section-results>p span{display:block;text-align:left;margin-top:5px}
+ .practice-sidebar{padding:20px}
+}
