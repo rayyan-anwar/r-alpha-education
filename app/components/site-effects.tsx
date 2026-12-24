@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 
 type Theme = "light" | "dark";
 
@@ -42,7 +43,42 @@ export function ThemeToggle() {
 }
 
 export function ScrollProgress() {
+  const pathname = usePathname();
   const [progress, setProgress] = React.useState(0);
+
+  useEffect(() => {
+    let savedPosition: string | null = null;
+    try {
+      savedPosition = window.sessionStorage.getItem("r-alpha-scroll-position");
+      window.sessionStorage.removeItem("r-alpha-scroll-position");
+    } catch {
+      savedPosition = null;
+    }
+    if (savedPosition !== null) {
+      const top = Number(savedPosition);
+      if (Number.isFinite(top)) window.requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    const captureInternalNavigation = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.origin !== window.location.origin || destination.hash) return;
+      if (destination.pathname === window.location.pathname) return;
+      try {
+        window.sessionStorage.setItem("r-alpha-scroll-position", String(window.scrollY));
+      } catch {
+        // Navigation still works when storage is unavailable.
+      }
+    };
+    document.addEventListener("click", captureInternalNavigation, true);
+    return () => document.removeEventListener("click", captureInternalNavigation, true);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
