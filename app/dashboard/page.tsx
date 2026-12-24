@@ -107,7 +107,6 @@ export default async function DashboardPage() {
   ] : [
     { href: "/library", number: "01", eyebrow: "DIGITAL LIBRARY", title: "Student digital library", description: "Discover books, lecture notes, research, videos and question papers through NDLI." },
     { href: "/passport", number: "02", eyebrow: "APPLICATION TRACKER", title: "Opportunity Passport", description: "Keep your applications and next steps in one place." },
-    { href: "/attendance", number: "03", eyebrow: "CAMPUSPULSE", title: "Attendance & lecture history", description: "Review attendance percentage, subject records and every lecture you attended." },
     { href: "/roadmap", number: "04", eyebrow: "STUDY PLANNER", title: "Study Roadmap", description: "Build a steady weekly preparation habit." },
     { href: "/practice", number: "05", eyebrow: "PRACTICE", title: "Practice workspace", description: "Try questions and review explanations." },
     { href: "/analytics", number: "06", eyebrow: "PERFORMANCE", title: "Learning analytics", description: "Review attempts, accuracy and topic performance." },
