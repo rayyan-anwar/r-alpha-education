@@ -9,7 +9,7 @@ export function SiteFooter() {
         <span className="wordmark-type">R-ALPHA <small>EDUCATION</small></span>
       </Link>
       <p>Learn. Prepare. Apply. Grow.</p>
-      <nav className="footer-links" aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/account">Data requests</Link></nav>
+      <nav className="footer-links" aria-label="Help and legal"><Link href="/contact">Contact</Link><Link href="/feedback">Feedback</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/account">Data requests</Link></nav>
       <small>© {new Date().getFullYear()} R-Alpha Education</small>
     </footer>
   );
