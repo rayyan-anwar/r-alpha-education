@@ -44,16 +44,13 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 - [ ] Approve and verify at least one real teacher profile.
 - [ ] Create a test course, publish its curriculum and lessons through the editorial workflow.
 - [ ] Complete a student journey: registration, enrolment, lesson progress, mock attempt, assignment submission and feedback.
-- [ ] Complete a teacher journey: course workspace, attendance/lecture visibility, assignment grading and doubt reply.
-- [ ] Create a real CampusPulse class and test student; record a real attendance event.
-- [ ] Confirm CampusPulse outbox delivery, R-Alpha mirror insertion, identity linking and student/teacher report visibility.
-- [ ] Confirm duplicate and stale events do not overwrite newer attendance.
-- Evidence: redacted event IDs, report screenshots, sync logs and test-account results. Never include bearer secrets.
+- [ ] Complete a teacher journey: course workspace, assignment grading and doubt reply.
+- Evidence: course, assignment, grading and doubt-thread test-account results.
 
 ## Gate 5: operations, privacy and accessibility
 
 - [ ] Verify automated backups and perform a restore drill in a non-production environment.
-- [ ] Configure error monitoring and alerts for failed auth, API routes, cron jobs and attendance sync.
+- [ ] Configure error monitoring and alerts for failed auth, API routes and cron jobs.
 - [ ] Test Android, iOS and desktop layouts, keyboard navigation, reduced motion and screen-reader labels.
 - [ ] Review privacy notice, terms, data retention/deletion, consent, content licences, accessibility and incident response with an appropriate reviewer.
 - [ ] Verify contact/support route and a process for reporting incorrect exam or opportunity information.
@@ -76,7 +73,6 @@ Do not announce a public launch if any of these remain true:
 - Auth callbacks or password reset fail.
 - Backups cannot be restored.
 - Critical security findings remain unresolved.
-- Attendance reporting is advertised as live but a real event has not been traced end to end.
 
 ## Release record
 
