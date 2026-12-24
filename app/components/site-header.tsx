@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { InfinityMark } from "./infinity-mark";
+import { ThemeToggle } from "./site-effects";
 
 const groups = [
   { title: "Workspace", links: [["Overview", "/dashboard"], ["My learning", "/learn"], ["Student digital library", "/library"], ["All courses", "/courses"], ["Assignments", "/assignments"], ["Live classes & doubts", "/classroom"], ["Teach on R-Alpha", "/teach"]] },
@@ -13,6 +15,23 @@ const groups = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const syncQuery = () => setQuery(window.location.search);
+    syncQuery();
+    window.addEventListener("popstate", syncQuery);
+    return () => window.removeEventListener("popstate", syncQuery);
+  }, [pathname]);
+
+  const activeLink = groups.flatMap((group) => group.links).find(([, href]) => {
+    const [path, search] = href.split("?");
+    if (pathname !== path && !pathname.startsWith(path + "/")) return false;
+    if (search) return query === `?${search}`;
+    return !groups.flatMap((group) => group.links).some(([, candidate]) => candidate.startsWith(path + "?") && query === candidate.slice(path.length));
+  });
+  const activeTitle = activeLink?.[0] ?? (pathname === "/" ? "HOME" : "LEARNING WORKSPACE");
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -26,16 +45,21 @@ export function SiteHeader() {
           {groups.map((group) => (
             <section className="sidebar-group" key={group.title}>
               <h2>{group.title}</h2>
-              {group.links.map(([label, href]) => (
-                <Link key={href} href={href} aria-current={(href === "/courses" ? pathname === "/courses" : !href.includes("?") && (pathname === href || pathname.startsWith(href + "/"))) ? "page" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>
-              ))}
+              {group.links.map(([label, href]) => {
+                const [path, search] = href.split("?");
+                const isPathMatch = pathname === path || pathname.startsWith(path + "/");
+                const isQueryMatch = search ? query === `?${search}` : !groups.flatMap((item) => item.links).some(([, candidate]) => candidate.startsWith(path + "?") && query === candidate.slice(path.length));
+                const active = isPathMatch && isQueryMatch;
+                return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={active ? "is-active" : undefined}><span className="sidebar-link-mark" aria-hidden="true" />{label}</Link>;
+              })}
             </section>
           ))}
         </nav>
         <div className="sidebar-bottom"><span>LEARN. PREPARE. APPLY. GROW.</span><small>R-ALPHA EDUCATION</small></div>
       </aside>
       <header className="site-header workspace-header">
-        <span className="header-context">LEARNING WORKSPACE</span>
+        <span className="header-context" aria-live="polite">{activeTitle}</span>
+        <ThemeToggle />
         <Link className="header-action" href="/login">Sign in <span>↗</span></Link>
       </header>
     </>
