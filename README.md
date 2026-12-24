@@ -79,14 +79,6 @@ R-Alpha Education is a free-first student learning and career information platfo
 - [January 2027 Launch Runbook](docs/JANUARY_2027_LAUNCH_RUNBOOK.md)
 
 
-### CampusPulse attendance analytics
-
-- Student and approved teacher dashboards link to a read-only attendance and lecture-history report.
-- Student view includes attendance percentage, subject breakdown, lecture dates, check-in time and present/absent/late/excused status.
-- Teacher view shows per-student attendance percentages and present/late/absent counts, plus the lecture register for assigned classes.
-- Verified-email identity mappings are kept private and automatically backfill earlier lectures when a student registers or a teacher is approved later.
-- CampusPulse remains the source of truth. A private outbox sends changes to the R-Alpha mirror through a bearer-secret protected server endpoint; verified email matching links accounts across the two separate Supabase projects.
-- The CampusPulse Edge Function and five-minute Cron job are deployed. On 24 December 2026, the R-Alpha and CampusPulse Vault secrets were synchronized and their SHA-256 fingerprints verified to match. The Vercel production variable still needs independent verification because Vercel project access returned 403; a real attendance event and delivery-log inspection are also outstanding.
 
 ### Mock-test engine
 
