@@ -76,6 +76,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - [Security and Data Model](docs/SECURITY_AND_DATA_MODEL.md)
 - [Supabase and Admin Setup](docs/SETUP_AND_ADMIN.md)
 - [MVP Backlog](docs/MVP_BACKLOG.md)
+- [January 2027 Launch Runbook](docs/JANUARY_2027_LAUNCH_RUNBOOK.md)
 
 
 ### CampusPulse attendance analytics
