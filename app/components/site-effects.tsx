@@ -1,22 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+
+type Theme = "light" | "dark";
+
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener("r-alpha-theme-change", callback);
+  return () => window.removeEventListener("r-alpha-theme-change", callback);
+}
+function getThemeSnapshot(): Theme {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("r-alpha-theme");
-    const initial = saved === "dark" || saved === "light" ? saved : "light";
-    document.documentElement.dataset.theme = initial;
-    setTheme(initial);
+    document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+    window.dispatchEvent(new Event("r-alpha-theme-change"));
   }, []);
 
   function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
+    const next: Theme = getThemeSnapshot() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     window.localStorage.setItem("r-alpha-theme", next);
-    setTheme(next);
+    window.dispatchEvent(new Event("r-alpha-theme-change"));
   }
 
   return (
@@ -30,7 +42,7 @@ export function ThemeToggle() {
 }
 
 export function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = React.useState(0);
 
   useEffect(() => {
     let frame = 0;
