@@ -36,6 +36,8 @@ export default async function MessagesPage({ searchParams }: Props) {
       courseIds.length ? db.from("course_enrollments").select("course_id,user_id").in("course_id", courseIds).in("status", ["active", "completed"]).limit(500) : Promise.resolve({ data: [] }),
       db.from("course_messages").select("id,course_id,teacher_id,student_id,sender_id,body,created_at,read_at").eq("teacher_id", userId).order("created_at", { ascending: true }).limit(1000),
     ]);
+    const unreadIds = ((messageRows ?? []) as MessageRow[]).filter((message) => message.sender_id !== userId && !message.read_at).map((message) => message.id);
+    if (unreadIds.length) await db.from("course_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
     const studentIds = [...new Set((enrollments ?? []).map((row: { user_id: string }) => row.user_id))];
     const { data: profiles } = studentIds.length ? await db.from("profiles").select("id,display_name").in("id", studentIds) : { data: [] };
     const profileMap = new Map((profiles ?? []).map((row: { id: string; display_name: string | null }) => [row.id, row.display_name || "Student"]));
@@ -59,6 +61,8 @@ export default async function MessagesPage({ searchParams }: Props) {
       courseIds.length ? db.from("courses").select("id,title,instructor_id").in("id", courseIds) : Promise.resolve({ data: [] }),
       db.from("course_messages").select("id,course_id,teacher_id,student_id,sender_id,body,created_at,read_at").eq("student_id", userId).order("created_at", { ascending: true }).limit(1000),
     ]);
+    const unreadIds = ((messageRows ?? []) as MessageRow[]).filter((message) => message.sender_id !== userId && !message.read_at).map((message) => message.id);
+    if (unreadIds.length) await db.from("course_messages").update({ read_at: new Date().toISOString() }).in("id", unreadIds);
     const teacherIds = [...new Set((courses ?? []).map((row: { instructor_id: string }) => row.instructor_id))];
     const { data: teacherProfiles } = teacherIds.length ? await db.from("teacher_profiles").select("user_id,display_name").in("user_id", teacherIds) : { data: [] };
     const profileMap = new Map((teacherProfiles ?? []).map((row: { user_id: string; display_name: string }) => [row.user_id, row.display_name]));
@@ -77,7 +81,7 @@ export default async function MessagesPage({ searchParams }: Props) {
     {threads.length === 0 ? <div className="calendar-empty"><h2>No conversations yet.</h2><p>{isTeacher ? "Student conversations will appear when learners enrol in your courses." : "Enrol in a course to message its approved teacher."}</p><Link className="underlined-link" href={isTeacher ? "/teach" : "/courses"}>Continue ↗</Link></div> : threads.map((thread) => <section className="admin-calendar-section" key={thread.key}>
       <div className="section-intro compact"><div><span className="eyebrow">{thread.courseTitle}</span><h2>{thread.counterpart}</h2></div><small>Private course conversation</small></div>
       <div className="message-thread">
-        {thread.messages.length ? thread.messages.map((message) => <article className={"message-bubble " + (message.sender_id === userId ? "message-mine" : "message-theirs")} key={message.id}><strong>{message.sender_id === userId ? "You" : thread.counterpart}</strong><p>{message.body}</p><small>{dateLabel(message.created_at)}</small></article>) : <p className="roadmap-footnote">No messages yet. Start the conversation below.</p>}
+        {thread.messages.length ? thread.messages.map((message) => <article className={"message-bubble " + (message.sender_id === userId ? "message-mine" : "message-theirs")} key={message.id}><strong>{message.sender_id === userId ? "You" : thread.counterpart}</strong><p>{message.body}</p><small>{dateLabel(message.created_at)}{message.sender_id === userId && message.read_at ? " · Seen" : ""}</small></article>) : <p className="roadmap-footnote">No messages yet. Start the conversation below.</p>}
       </div>
       <form action={sendCourseMessage} className="admin-form-grid message-compose">
         <input type="hidden" name="courseId" value={thread.courseId}/>
