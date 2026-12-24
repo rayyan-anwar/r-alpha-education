@@ -56,7 +56,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
     <section className="page-hero">
       <span className="eyebrow">CLASSROOM / LIVE LEARNING</span>
       <h1>Learn together.<br/><em>Ask without hesitation.</em></h1>
-      <p className="page-lead">A single space for live class links, course questions and teacher replies. Sessions use trusted meeting links such as Google Meet or Zoom.</p>
+      <p className="page-lead">A single space for live class links, course questions and teacher replies. Sessions open Zoom or Google Meet in a new tab; video, audio and screen sharing are provided by that meeting service.</p>
     </section>
     {params.scheduled === "1" && <p className="auth-message" role="status">Live session scheduled.</p>}
     {params.doubt === "1" && <p className="auth-message" role="status">Your question has been posted to the course.</p>}
@@ -67,7 +67,7 @@ export default async function ClassroomPage({ searchParams }: Props) {
 
     {isTeacher && <section className="admin-form">
       <h2>Schedule a live class</h2>
-      <p className="auth-lead">Approved teachers can schedule sessions for courses they own. Use a Google Meet, Zoom or other HTTPS meeting URL.</p>
+      <p className="auth-lead">Approved teachers can schedule sessions for courses they own. Add a Google Meet, Zoom or other HTTPS meeting URL. The meeting itself runs on that provider, not inside R-Alpha.</p>
       {(teacherCourses ?? []).length === 0 ? <p className="admin-empty">No courses are assigned to this teacher account yet.</p> : <form action={scheduleLiveSession} className="admin-form-grid">
         <label>Course<select name="courseId" defaultValue="" required><option value="" disabled>Select your course</option>{(teacherCourses ?? []).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
         <label>Session title<input name="title" minLength={3} maxLength={180} required placeholder="e.g. Data Structures: Trees"/></label>
