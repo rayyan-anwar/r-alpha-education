@@ -9,6 +9,7 @@ type Student = { id: string; user_id: string; display_name: string | null; state
 type Assignment = { id: string; title: string; course_title: string; due_at: string | null; status: string };
 type Submission = { id: string; assignment_id: string; assignment_title: string; student_name: string; status: string; score: number | null; submitted_at: string };
 type Attempt = { id: string; score: number; max_score: number; correct_answers: number; wrong_answers: number; completed_at: string };
+type ContentView = { id: string; lesson_title: string; course_title: string; student_name: string; view_count: number; first_viewed_at: string; last_viewed_at: string };
 type Props = {
   role: "student" | "teacher";
   userId: string;
@@ -17,6 +18,7 @@ type Props = {
   assignments: Assignment[];
   submissions: Submission[];
   attempts: Attempt[];
+  contentViews: ContentView[];
   lessonsCompleted: number;
   totalSubmissions: number;
 };
@@ -136,7 +138,7 @@ export function LiveLearningDashboard(props: Props) {
 
       {props.role === "teacher" ? (
         <>
-          <div className="command-shortcuts"><a href="/assignments">Manage assignments and grading ↗</a><a href="/teach">Manage courses and lessons ↗</a><a href="/practice#question-banks">Question banks ↗</a></div>
+          <div className="command-shortcuts"><a href="/assignments">Manage assignments and grading ↗</a><a href="/teach">Manage courses and lessons ↗</a><a href="/messages">Student messages ↗</a><a href="/classroom">Live classroom ↗</a><a href="/practice#question-banks">Question banks ↗</a></div>
           <div className="command-metrics">
             <article><span>ENROLLED STUDENTS</span><strong>{activeStudents.toLocaleString("en-IN")}</strong><small>Across your courses</small></article>
             <article><span>YOUR COURSES</span><strong>{props.courses.length.toLocaleString("en-IN")}</strong><small>Course records in your account</small></article>
@@ -150,8 +152,15 @@ export function LiveLearningDashboard(props: Props) {
             {!props.students.length && <tr><td colSpan={5} className="command-empty">No students are enrolled in your courses yet. New enrolments will appear here automatically.</td></tr>}
           </tbody></table></div>
 
+          <div className="command-section-heading"><div><span>02 / CONTENT REACH</span><h3>Who viewed your lessons</h3></div><small>{props.contentViews.length} student-lesson records</small></div>
+          <div className="command-table-wrap"><table className="command-table"><thead><tr><th>STUDENT</th><th>COURSE</th><th>CONTENT</th><th>VIEWS</th><th>LAST VIEWED</th></tr></thead><tbody>
+            {props.contentViews.map((view) => <tr key={view.id}><td><strong>{view.student_name}</strong></td><td>{view.course_title}</td><td>{view.lesson_title}</td><td>{view.view_count}</td><td>{dateLabel(view.last_viewed_at)}</td></tr>)}
+            {!props.contentViews.length && <tr><td colSpan={5} className="command-empty">Student lesson views will appear here when enrolled learners open published course content.</td></tr>}
+          </tbody></table></div>
+          <p className="command-footnote">A lesson view is recorded when an enrolled student scrolls its content into view. Students are informed that their lesson views are visible to the course teacher.</p>
+
           <div className="command-two-columns">
-            <section><div className="command-section-heading"><div><span>02 / TASK CONTROL</span><h3>Assignments</h3></div></div>
+            <section><div className="command-section-heading"><div><span>03 / TASK CONTROL</span><h3>Assignments</h3></div></div>
               <div className="command-table-wrap"><table className="command-table"><thead><tr><th>ASSIGNMENT</th><th>COURSE</th><th>DUE</th><th>STATUS</th></tr></thead><tbody>
                 {props.assignments.map((item) => <tr key={item.id}><td>{item.title}</td><td>{item.course_title}</td><td>{dateLabel(item.due_at)}</td><td><span className="record-status">{item.status.toUpperCase()}</span></td></tr>)}
                 {!props.assignments.length && <tr><td colSpan={4} className="command-empty">No assignments have been created yet.</td></tr>}
