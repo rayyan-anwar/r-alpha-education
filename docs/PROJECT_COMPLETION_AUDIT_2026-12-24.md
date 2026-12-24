@@ -70,3 +70,14 @@ The official notice collector has previously accumulated 1,213 active records. C
 ## Release decision
 
 **Not yet 100% launch-ready.** The teacher creator implementation, database policies, migration parity, UPSC source fallback and automated code checks are verified. Production deployment, Auth security/provider configuration, separate review accounts, genuine launch content, independent review, full end-to-end tests and operational/legal sign-off remain outstanding. Do not mark the release READY until each gate has evidence.
+
+
+## Follow-up security verification — 24 December 2026
+
+- Merged teacher application privilege hardening in PR #28 (merge commit `e36c6bc302df8e03642ba090b49ca9810921cdde`). Applicants can read only rows allowed by RLS and insert only their own application-detail fields. Client roles cannot set application IDs, status, submission timestamps, reviewer identity/timestamps, or update/delete applications.
+- Applied Supabase migration version `20261224163949_harden_teacher_application_submission`; the repository migration filename was aligned to that exact version in PR #29 (merge commit `eabe20c65a527694fbe6d036649760d09822092b`).
+- Live privilege checks passed: anon cannot read or insert teacher applications; authenticated users can read permitted rows and insert only permitted columns; authenticated users cannot update/delete applications or set the review status. RLS still requires the applicant's own user ID, pending status, and null reviewer fields.
+- Existing teacher approval remains exclusively through the admin-only review RPC, which grants the teacher role and creates the approved teacher profile only after admin approval.
+- The live database currently has no student-verification request/roster-verification table. Student identity verification is therefore **not implemented**; basic student signup must not be described as verified student identity.
+- Latest Frontend quality workflow run #908 was still in progress at the time of this follow-up. No result is claimed.
+- Production deployment remains unverified because the connected Vercel context previously returned HTTP 403. Leaked-password protection remains disabled. OAuth/email provider setup, independent test accounts, real reviewed launch content, SSC source reliability, legal/operational sign-off, Google search credentials and native video remain outstanding.
