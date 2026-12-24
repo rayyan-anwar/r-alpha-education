@@ -56,8 +56,16 @@ The dedicated database reference is `sgpikbtpcbrdgfwscsxx`. The project is in `a
 The Supabase security advisor returned no security lints after the initial schema was applied. Performance advisor warnings were reviewed; foreign-key indexes were added and editor management policies were split by action to avoid duplicate permissive SELECT policies. Re-run advisors after future schema changes.
 
 
-## Latest database advisor review
-The Supabase security advisor reports no security lints. The performance advisor currently reports unused-index informational notices because the new project has no production rows or query workload yet. Keep the foreign-key and filter indexes until real query plans and traffic demonstrate that any are unnecessary; do not remove them based only on an empty database.
+## Latest database advisor review (24 December 2026)
+
+- Security advisor: one warning remains because leaked-password protection is disabled in Supabase Auth. Enable it in the Auth password-security settings before broad public launch.
+- Eight RLS-without-policy informational findings are limited to private-schema internal tables and collector tables. Explicit privilege checks confirm that anonymous and authenticated roles cannot read the collector run/revision tables.
+- Performance advisor: the three certificate foreign-key index findings were fixed. Unused-index notices remain informational while the production dataset and query workload are small; do not remove indexes solely because the empty tables have not exercised them.
+- Health advisor: no findings.
+
+## Certificate verification privacy boundary
+
+Public certificate verification uses the verification code to locate a record, but anonymous access is restricted to the display fields required by the public verification page: certificate number, verification code, recipient name and role, certificate type, course title, issue date and revocation status. Anonymous access cannot read the certificate owner UUID, course UUID, issuer/revoker UUIDs or internal revocation reason. Authenticated certificate reads remain subject to owner/admin row-level security. Issuance functions execute in the private schema; public wrappers are security-invoker functions.
 
 
 ## HTTP response hardening
