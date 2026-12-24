@@ -2,58 +2,71 @@
 
 Audit date: 24 December 2026  
 Repository: `rayyan-anwar/r-alpha-education`  
-Production URL intended: `https://r-alpha-education.vercel.app`
+Production URL intended: `https://r-alpha-education.vercel.app`  
+Current main before this audit update: `b7e89e65cc70fd0b29adb14db31eeab2d66ae35f`
 
 ## Verified implementation
 
-- Teacher dashboard includes first-view lesson analytics: enrolled learner, course, lesson and first-view timestamp. The student is informed that this event is visible to the course teacher.
-- Private course messaging supports student/teacher conversations, Supabase Realtime refresh, read receipts and rate limiting. Row-level security restricts conversations to the enrolled student and approved course teacher.
+- Student/Teacher choice is presented before login and signup. Teacher applicants are sent to manual review; signup does not grant teacher privileges.
+- Approved teachers can maintain public creator profiles with biography, subjects, profile image, tagline and HTTPS-validated YouTube, Instagram, LinkedIn, website and Telegram links.
+- Public approved-teacher directory and individual teacher profile pages are implemented.
+- Students can follow/unfollow approved teachers; follower identities remain private under RLS.
+- Course pages promote the educator profile and public channels; YouTube lessons include a contextual teacher-profile promotion.
+- Teacher dashboard includes first-view lesson analytics: enrolled learner, course, lesson and first-view timestamp. Students are informed that the teacher can see this event.
+- Private course messaging supports student/teacher conversations, Supabase Realtime refresh, read receipts and rate limiting. RLS restricts conversations to the enrolled student and approved course teacher.
 - Live classroom supports scheduling trusted external meeting links for Zoom, Google Meet, Microsoft Teams, Webex, Jitsi Meet and Whereby. R-Alpha does not host the video call.
-- Student analytics and dashboard activity include both the starter mock and published question-bank attempts.
-- Completed course enrolments retain access to published course lessons through the corrected RLS policy.
-- Calendar UI separates upcoming dates from already-passed deadlines.
-- Official-source watcher retries transient failures and raises an editorial-review issue when sources are changed or unavailable. It never publishes dates automatically.
-- CampusPulse references are absent from the public product documentation and current website code search. No CampusPulse dashboard is part of the R-Alpha Education website.
-- Supabase migration files now match the live migration history exactly: 99 local migration versions and 99 remote migration versions, with no missing or extra versions.
+- Student analytics include starter mock and published question-bank attempts.
+- Completed course enrolments retain access to published course lessons through corrected RLS.
+- Calendar UI separates upcoming dates from passed deadlines and labels notice-only windows separately from confirmed dates.
+- Official-source watcher now falls back from the primary UPSC domain to the official UPSC CMS mirror. The 24 December run successfully checked UPSC calendar, notification and active-exam pages through `cms.upsc.gov.in`, and all three NTA pages returned HTTP 200. SSC's examination-calendar page remains inaccessible to the GitHub Actions runner and is still flagged for editorial/source follow-up.
+- CampusPulse references are absent from public product documentation and current website code. No CampusPulse dashboard is part of R-Alpha Education.
+- Supabase migration files match live history exactly: 101 local versions and 101 remote versions, with no missing or extra versions.
 
 ## Automated verification
 
-- GitHub Actions run #894 completed successfully on the current main commit: lint, typecheck and production build.
-- Recent dependency audit reported zero vulnerabilities.
+- Frontend quality run #899 completed successfully on code commit `ab63d9e9dc689179d5cd48b2cbea8abc8a0cda80`: lint, typecheck, dependency audit and production build.
+- Official exam source watcher run #3 completed successfully on the same code commit; it updated source fingerprints and retained a review issue for the SSC fetch failure.
+- Previous dependency audit reported zero vulnerabilities.
 - Supabase project status: `ACTIVE_HEALTHY`.
-- Supabase database health advisor returned no health findings.
-- Lesson-view and message RLS policies were inspected. Authenticated users can update only message read receipts, cannot edit message bodies, and cannot insert or update lesson-view counters/timestamps directly.
+- Supabase health/performance/security advisor checks completed. The only warning is leaked-password protection disabled.
+- Teacher-profile update and teacher-follow RLS policies were inspected. Teacher profile updates are limited to an approved owner or admin; follow records are private to the follower and only approved teachers may be followed.
+- The student/teacher creator feature's pull-request validation passed in Actions run #896; main-branch validation passed in run #897.
 
 ## Current production data
 
 | Record | Current count |
 |---|---:|
-| Published courses | 0 |
-| Active/completed course enrolments | 0 |
+| Auth accounts | 1 |
+| Admin roles | 1 |
+| Editor roles | 0 |
+| Teacher roles | 0 |
 | Approved teachers | 0 |
 | Pending teacher applications | 1 |
+| Published courses | 0 |
+| Active/completed course enrolments | 0 |
 | Published opportunities | 0 |
 | Published scholarships | 0 |
 | Published exam events | 0 |
 | Published question banks | 0 |
 | Published question items | 0 |
-| Active collected notices | 1,213 |
-| Pending editorial reviews | 1 |
+| Pending editorial review requests | 1 |
+| Teacher follows | 0 |
 
-The notice collector has data, but collected notices are not a substitute for independently reviewed published exam notices.
+The official notice collector has previously accumulated 1,213 active records. Collected notices are not equivalent to independently reviewed published exam notices. No real courses, teacher profiles, opportunities, scholarships, exam events or question banks have been published. This is a content/onboarding blocker, not a reason to fabricate sample records.
 
 ## Stop-ship items still requiring owner/provider action
 
-1. **Vercel:** the authorized Vercel team context currently exposes only `r-alpha-global-website`, not `r-alpha-education`. Deployment inspection returned HTTP 403. Reconnect or grant access to the existing R-Alpha Education Vercel project, confirm its GitHub repository and production domain, then deploy and smoke-test the tested main commit.
-2. **Authentication security:** Supabase Auth leaked-password protection is disabled. Enable it in Supabase Auth password-security settings and confirm the warning clears.
-3. **OAuth and email:** enable and configure Google/Facebook OAuth only if they are part of the release promise. Configure a production SMTP sender and test signup, magic-link and password-reset emails. Do not place provider secrets in source control or chat.
-4. **Independent review:** approve a real teacher only after credential review, and provision a separate editor/reviewer account. Do not self-approve teacher or editorial submissions.
-5. **Launch content:** review and publish genuine courses, opportunities, scholarships, exam events and question banks only after checking their current issuing/teaching sources and answer keys.
-6. **End-to-end QA:** separate student, teacher, editor and admin accounts are required to test enrolment, lesson views, messaging/read receipts, assignments, live-session scheduling and editorial approval.
-7. **Legal and operations:** privacy notice and terms remain pre-launch drafts. Add the responsible entity/contact, retention schedule, grievance route, child-safety review, content licences, backup restore evidence and incident-response process.
-8. **Search integration:** Google Programmable Search fallback requires a valid `GOOGLE_CSE_API_KEY` and search-engine ID in the deployment environment.
-9. **Native video:** native in-platform video/audio/screen sharing is not implemented. The current supported classroom flow opens a trusted external meeting provider.
+1. **Vercel production access:** project inspection and deployment listing for `r-alpha-education` return HTTP 403 in the currently authorized Vercel team context. The context does not expose the existing project. Restore access to the existing project; confirm it is linked to `rayyan-anwar/r-alpha-education`, branch `main`, and `r-alpha-education.vercel.app`; deploy the tested commit and verify READY. Do not create a duplicate project or claim a live deployment without evidence.
+2. **Authentication security:** Supabase Auth leaked-password protection is disabled. Enable it in Supabase Auth password-security settings and confirm the advisor warning clears.
+3. **OAuth and email:** Google/Facebook providers are not configured; earlier login attempts returned `Unsupported provider: provider is not enabled`. Configure provider credentials only if those login options are required for beta. Configure production SMTP and test signup confirmation, magic link and password-reset delivery. Keep secrets out of source control and chat.
+4. **Independent review accounts:** database currently has only one auth account with admin role, zero editor roles and zero teacher roles. Provision a separate editor/reviewer and real teacher applicants; verify teacher credentials and never self-approve.
+5. **Launch content:** independently review and publish genuine courses, opportunities, scholarships, exam events and question banks. Verify current official sources, eligibility, dates, application links, licensing and answer keys. Do not publish synthetic records as real listings.
+6. **End-to-end QA:** separate student, approved teacher, editor and admin accounts are required to test registration, role boundaries, enrolment, lesson views, messaging/read receipts, assignments, grading, classroom scheduling, creator profile edits, follow/unfollow and editorial approval.
+7. **Official source monitoring:** UPSC fallback and NTA checks succeeded, but SSC calendar fetch still fails from the runner. Keep issue #17 open until the official source is independently verified or a reliable official endpoint is available. Do not substitute a third-party source as official proof.
+8. **Legal and operations:** privacy notice and terms remain pre-launch drafts. Add responsible entity/contact, retention schedule, grievance route, child-safety review, content licences, backup restore evidence, monitoring and incident-response process.
+9. **Search integration:** Google Programmable Search fallback requires `GOOGLE_CSE_API_KEY` and the search-engine ID in the production environment.
+10. **Native video:** native in-platform video/audio/screen sharing is not implemented. The current supported classroom flow opens trusted external meeting providers.
 
 ## Release decision
 
-**Not yet 100% launch-ready.** Code and database work that could be completed without owner credentials, real teachers, independent reviewers or production access has been implemented and checked. The remaining items above require account-owner/provider configuration, real content, independent review or production end-to-end evidence. Do not mark the release READY until those gates have evidence.
+**Not yet 100% launch-ready.** The teacher creator implementation, database policies, migration parity, UPSC source fallback and automated code checks are verified. Production deployment, Auth security/provider configuration, separate review accounts, genuine launch content, independent review, full end-to-end tests and operational/legal sign-off remain outstanding. Do not mark the release READY until each gate has evidence.
