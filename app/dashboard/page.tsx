@@ -27,7 +27,7 @@ export default async function DashboardPage() {
         const { data: teacherCourses } = await supabase.from("courses").select("id,title,subject,status").eq("instructor_id", userId).order("created_at", { ascending: false }).limit(100);
         const courseRows = teacherCourses ?? [];
         const courseIds = courseRows.map((course) => course.id);
-        if (!courseIds.length) return { courses: [], students: [], assignments: [], submissions: [], attempts: [], lessonsCompleted: 0, totalSubmissions: 0 };
+        if (!courseIds.length) return { courses: [], students: [], assignments: [], submissions: [], attempts: [], contentViews: [], lessonsCompleted: 0, totalSubmissions: 0 };
         const [{ data: enrollments }, { data: assignmentRows }] = await Promise.all([
           supabase.from("course_enrollments").select("id,user_id,course_id,enrolled_at,status").in("course_id", courseIds).in("status", ["active", "completed"]).order("enrolled_at", { ascending: false }).limit(500),
           supabase.from("course_assignments").select("id,title,course_id,due_at,status").eq("teacher_id", userId).order("created_at", { ascending: false }).limit(200),
@@ -36,12 +36,38 @@ export default async function DashboardPage() {
         const assignmentList = assignmentRows ?? [];
         const studentIds = [...new Set(enrollmentRows.map((item) => item.user_id))];
         const assignmentIds = assignmentList.map((item) => item.id);
-        const [{ data: studentProfiles }, { data: submissionRows }] = await Promise.all([
+        const [{ data: studentProfiles }, { data: submissionRows }, { data: sectionRows }] = await Promise.all([
           studentIds.length ? supabase.from("profiles").select("id,display_name,state,education_level").in("id", studentIds) : Promise.resolve({ data: [] }),
           assignmentIds.length ? supabase.from("assignment_submissions").select("id,assignment_id,student_id,status,score,submitted_at").in("assignment_id", assignmentIds).order("submitted_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
+          supabase.from("course_sections").select("id,course_id").in("course_id", courseIds),
         ]);
-        const profileMap = new Map((studentProfiles ?? []).map((item) => [item.id, item]));
+        const sectionIds = (sectionRows ?? []).map((item) => item.id);
+        const { data: lessonRows } = sectionIds.length
+          ? await supabase.from("course_lessons").select("id,section_id,title").in("section_id", sectionIds)
+          : { data: [] };
+        const lessonIds = (lessonRows ?? []).map((item) => item.id);
+        const { data: viewRows } = lessonIds.length
+          ? await supabase.from("lesson_views").select("id,lesson_id,course_id,viewer_id,first_viewed_at,last_viewed_at,view_count").in("lesson_id", lessonIds).order("last_viewed_at", { ascending: false }).limit(500)
+          : { data: [] };
+        const viewerIds = [...new Set([...studentIds, ...(viewRows ?? []).map((item) => item.viewer_id)])];
+        const { data: viewProfiles } = viewerIds.length
+          ? await supabase.from("profiles").select("id,display_name,state,education_level").in("id", viewerIds)
+          : { data: [] };
+        const profileMap = new Map((viewProfiles ?? studentProfiles ?? []).map((item) => [item.id, item]));
         const courseMap = new Map(courseRows.map((item) => [item.id, item]));
+        const lessonMap = new Map((lessonRows ?? []).map((item) => [item.id, item]));
+        const contentViews = (viewRows ?? []).map((item) => {
+          const lesson = lessonMap.get(item.lesson_id);
+          return {
+            id: item.id,
+            lesson_title: lesson?.title ?? "Lesson",
+            course_title: courseMap.get(item.course_id)?.title ?? "Course",
+            student_name: profileMap.get(item.viewer_id)?.display_name ?? "Student",
+            view_count: item.view_count,
+            first_viewed_at: item.first_viewed_at,
+            last_viewed_at: item.last_viewed_at,
+          };
+        });
         const assignmentMap = new Map(assignmentList.map((item) => [item.id, item]));
         const students = enrollmentRows.map((enrollment) => {
           const student = profileMap.get(enrollment.user_id);
@@ -62,6 +88,7 @@ export default async function DashboardPage() {
           assignments: assignmentList.map((item) => ({ id: item.id, title: item.title, course_title: courseMap.get(item.course_id)?.title ?? "Course", due_at: item.due_at, status: item.status })),
           submissions,
           attempts: [],
+          contentViews,
           lessonsCompleted: 0,
           totalSubmissions: submissions.length,
         };
@@ -89,6 +116,7 @@ export default async function DashboardPage() {
         return {
           courses: enrollments.map((item) => ({ id: item.id, title: courseMap.get(item.course_id)?.title ?? "Course", subject: courseMap.get(item.course_id)?.subject ?? "Subject", enrolled_at: item.enrolled_at, enrollment_status: item.status })),
           students: [],
+          contentViews: [],
           assignments: assignmentList.map((item) => ({ id: item.id, title: item.title, course_title: courseMap.get(item.course_id)?.title ?? "Course", due_at: item.due_at, status: item.status })),
           submissions: (ownSubmissions ?? []).map((item) => ({ id: item.id, assignment_id: item.assignment_id, assignment_title: "", student_name: "You", status: item.status, score: item.score, submitted_at: item.submitted_at })),
           attempts: attemptRows ?? [],
