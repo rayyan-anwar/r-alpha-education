@@ -61,6 +61,7 @@ export function LiveLearningDashboard(props: Props) {
           ["course_assignments", "teacher_id"],
           ["assignment_submissions", null],
           ["profiles", null],
+          ["lesson_views", null],
         ] as const
       : [
           ["course_enrollments", "user_id"],
