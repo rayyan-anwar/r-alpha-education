@@ -1,0 +1,1 @@
+"use client";export function CertificatePrintButton(){return <button type="button" className="button button-dark certificate-print-button" onClick={()=>window.print()}>Print / Save PDF ↗</button>}
