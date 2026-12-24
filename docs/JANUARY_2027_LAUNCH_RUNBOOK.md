@@ -39,7 +39,7 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 - [ ] Do not advertise comprehensive exam coverage while only the general starter mock is available.
 - Evidence: reviewer identity, source URLs, review timestamps, published record IDs and question-bank QA.
 
-## Gate 4: teaching and attendance workflows
+## Gate 4: teaching and learner-support workflows
 
 - [ ] Approve and verify at least one real teacher profile.
 - [ ] Create a test course, publish its curriculum and lessons through the editorial workflow.
