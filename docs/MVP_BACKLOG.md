@@ -65,7 +65,8 @@ The public exam calendar includes curated static UPSC/NTA snapshots; the databas
 - [ ] Verify the Vercel production `CAMPUSPULSE_SYNC_SECRET` matches the synchronized Vault values, redeploy if needed, then run a real CampusPulse attendance event and verify the mirrored student/teacher report.
 
 ### Content and partnerships
-- [x] Provision the first owner/admin account.\n- [ ] Provision at least one independent editor/reviewer.
+- [x] Provision the first owner/admin account.
+- [ ] Provision at least one independent editor/reviewer.
 - [ ] Publish licensed/original exam-specific question banks and validate answer keys before student release.
 - [ ] Obtain partner agreements and issue partner API keys; no external partner has submitted a question pack yet.
 - [ ] Populate reviewed courses, teacher profiles, opportunities and scholarships with real source-backed content.
