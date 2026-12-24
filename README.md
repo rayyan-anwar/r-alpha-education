@@ -24,7 +24,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ### Teacher content insights and private messaging
 
-- Enrolled student lesson views are recorded when a published lesson enters the learner's viewport; the owning teacher can see the learner, lesson, view count and latest view time inside the teacher dashboard.
+- Enrolled student lesson views are recorded when a published lesson enters the learner's viewport; the owning teacher can see the learner, lesson and first-view timestamp inside the teacher dashboard.
 - Students are informed that lesson-view records are visible to their course teacher. Only the student and the owning approved teacher can read the relevant view records.
 - Private course messages are available to enrolled students and the approved teacher who owns that course. Messages are protected by row-level security and delivered to open conversations through Supabase Realtime.
 - The live classroom schedules and links to external Zoom or Google Meet meetings. Video, audio, screen sharing and recording remain hosted by the meeting provider; native in-platform video conferencing is not currently implemented.
