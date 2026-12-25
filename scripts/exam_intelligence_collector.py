@@ -12,6 +12,8 @@ import os
 import re
 import sys
 import time
+from urllib.robotparser import RobotFileParser
+from urllib.parse import quote
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse, urldefrag
 
@@ -86,10 +88,26 @@ def safe_link(base: str, href: str, allowed_host: str):
         return None
     return url
 
-def fetch_text(url: str):
+def fetch_text(url: str, allowed_host: str):
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if not (host == allowed_host or host.endswith("." + allowed_host)):
+        raise ValueError(f"URL outside approved authority domain: {url}")
+    parser = RobotFileParser()
+    parser.set_url(f"{parsed.scheme}://{parsed.netloc}/robots.txt")
+    try:
+        parser.read()
+        if not parser.can_fetch(SESSION.headers["User-Agent"], url):
+            raise PermissionError(f"robots.txt disallows this URL: {url}")
+    except PermissionError:
+        raise
+    except Exception as error:
+        raise RuntimeError(f"Unable to verify robots.txt for {parsed.netloc}") from error
     response = SESSION.get(url, timeout=45, allow_redirects=True)
     response.raise_for_status()
     final_host = (urlparse(response.url).hostname or "").lower()
+    if not (final_host == allowed_host or final_host.endswith("." + allowed_host)):
+        raise ValueError(f"Redirect left approved authority domain: {response.url}")
     content_type = response.headers.get("content-type", "").lower()
     if "pdf" in content_type or response.content[:4] == b"%PDF":
         reader = PdfReader(BytesIO(response.content))
@@ -115,7 +133,7 @@ def main():
         started = datetime.now(timezone.utc).isoformat()
         seen = 0
         try:
-            listing_text, final_url, status = fetch_text(source["url"])
+            listing_text, final_url, status = fetch_text(source["url"], source["host"])
             # Parse the listing separately to discover notice/document links.
             listing_response = SESSION.get(source["url"], timeout=45)
             listing_response.raise_for_status()
@@ -132,11 +150,16 @@ def main():
                 candidates.setdefault(source["url"], source["name"] + " official exam calendar/notices")
             for url, title in list(candidates.items())[:80]:
                 try:
-                    body, canonical, item_status = fetch_text(url)
+                    body, canonical, item_status = fetch_text(url, source["host"])
                     if not KEYWORDS.search(title + " " + body[:5000]):
                         continue
                     combined = (title + "\n" + body).strip()
                     digest = hashlib.sha256(combined.encode("utf-8", "ignore")).hexdigest()
+                    existing = rest(
+                        "GET",
+                        "/exam_notice_candidates?select=id,content_hash,verification_status,publication_status"
+                        f"&source_id=eq.{source_id}&canonical_url=eq.{quote(canonical, safe='')}"
+                    ).json()
                     payload = {
                         "source_id": source_id,
                         "canonical_url": canonical,
@@ -147,9 +170,11 @@ def main():
                         "source_excerpt": body[:6000],
                         "content_hash": digest,
                         "confidence": 0.0,
-                        "verification_status": "pending_review",
                         "last_seen_at": datetime.now(timezone.utc).isoformat(),
                     }
+                    if existing and existing[0]["content_hash"] != digest:
+                        # Changed source content must be re-reviewed before it can be trusted.
+                        payload["verification_status"] = "pending_review"
                     rest("POST", "/exam_notice_candidates?on_conflict=source_id,canonical_url", json=payload)
                     seen += 1
                     time.sleep(0.25)
