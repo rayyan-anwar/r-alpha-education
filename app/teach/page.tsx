@@ -46,6 +46,7 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
       </div>
       <div className="teacher-control-actions">
         <Link className="button button-dark" href="/practice#question-banks">Manage question banks and tests ↗</Link>
+        <Link className="button button-dark" href="/teach/payroll">My compensation and payslips ↗</Link>
         <Link className="underlined-link" href="/courses">View public course directory ↗</Link>
       </div>
       <p className="roadmap-footnote">Teacher controls are grouped below: submit courses, organise sections, add lessons, and prepare question banks. New material remains a draft until the editorial review process publishes it.</p>
