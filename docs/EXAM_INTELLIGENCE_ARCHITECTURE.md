@@ -19,6 +19,7 @@ Continuously discover official Indian examination and recruitment notices, extra
 
 - `exam_source_registry`: source identity, official hostname, enabled flag, fetch interval, last success and last error.
 - `exam_notice_candidates`: source evidence, extracted date mentions, hash, review status and publication status.
+- `list_exam_notice_candidates()` and `review_exam_notice_candidate(...)`: authenticated admin/editor-only RPCs. The tables remain inaccessible directly to browser roles.
 - Existing `sources`, `collected_notices`, `collected_notice_revisions`, `collector_runs` and `exam_events` remain the existing notice/calendar foundation. The new candidate queue is separate so unreviewed extraction cannot leak into the public calendar.
 
 ## Verification states
