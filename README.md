@@ -84,8 +84,13 @@ R-Alpha Education is a free-first student learning and career information platfo
 - [Supabase and Admin Setup](docs/SETUP_AND_ADMIN.md)
 - [MVP Backlog](docs/MVP_BACKLOG.md)
 - [January 2027 Launch Runbook](docs/JANUARY_2027_LAUNCH_RUNBOOK.md)
+- [90-Day Zero-Budget Launch Plan](docs/90_DAY_ZERO_BUDGET_LAUNCH_PLAN.md)
 
-
+## 90-day launch approach
+- Start with free learning content across the platform's audience segments, but run one pilot cohort at a time.
+- Use teacher revenue sharing rather than fixed salaries during the zero-budget pilot.
+- Keep paid enrolment disabled until payment, refund, invoice, teacher settlement, legal and tax workflows pass end-to-end testing.
+- Track real teacher approvals, active learners, course completion and reconciled receipts; never fabricate launch metrics.
 
 ### Mock-test engine
 
