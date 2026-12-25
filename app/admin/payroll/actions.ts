@@ -59,7 +59,8 @@ export async function addPayrollEarning(formData: FormData) {
   const { supabase, userId } = await requirePayrollAdmin();
   const agreementId = field(formData, "agreementId");
   const earningType = field(formData, "earningType");
-  const periodStart = field(formData, "periodStart");
+  const periodInput = field(formData, "periodStart");
+  const periodStart = /^\\d{4}-\\d{2}$/.test(periodInput) ? periodInput + "-01" : periodInput;
   const description = field(formData, "description").slice(0, 300);
   const units = money(field(formData, "units") || "1");
   const revenueBase = money(field(formData, "revenueBase") || "0");
