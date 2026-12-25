@@ -73,7 +73,7 @@ export async function addPayrollEarning(formData: FormData) {
   const { data: agreement } = await supabase.from("payroll_agreements")
     .select("id,teacher_id,compensation_model,per_lecture_rate_inr,revenue_share_percent,status,effective_from,effective_to")
     .eq("id", agreementId).maybeSingle();
-  if (!agreement || agreement.status !== "active" || periodStart < agreement.effective_from ||
+  if (!agreement || agreement.status !== "active" || new Date(Date.UTC(Number(periodStart.slice(0, 4)), Number(periodStart.slice(5, 7)), 0)).toISOString().slice(0, 10) < agreement.effective_from ||
       (agreement.effective_to && periodStart > agreement.effective_to)) redirect("/admin/payroll?error=agreement");
   let amount = manualAmount;
   let unitRate: number | null = null;
@@ -124,7 +124,7 @@ export async function markTeacherPayslipPaid(formData: FormData) {
   }
   const { error } = await supabase.from("teacher_payslips").update({
     status: "paid", payment_reference: reference, payment_method: method,
-    paid_at: new Date().toISOString(), issued_by: userId,
+    paid_at: new Date().toISOString(),
   }).eq("id", payslipId).eq("status", "issued");
   if (error) redirect("/admin/payroll?error=payment-save");
   revalidatePath("/admin/payroll");
