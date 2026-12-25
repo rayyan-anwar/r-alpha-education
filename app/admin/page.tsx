@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { indiaStatesAndTerritories } from "@/lib/india-states";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
-import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, publishTeacherLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission, permanentlyDeleteEditorialRecord } from "./actions";
+import { createOpportunityDraft, publishOpportunity, createExamDraft, publishExamEvent, reviewTeacherApplication, createScholarshipDraft, publishScholarship, createCourseDraft, publishCourse, reviewDataRequest, createCourseSection, createCourseLesson, publishTeacherLesson, updateOpportunityDraft, updateExamDraft, updateScholarshipDraft, updateCourseDraft, withdrawEditorialRecord, correctPublishedEditorialRecord, reviewEditorialSubmission, permanentlyDeleteEditorialRecord, reviewExamNoticeCandidate } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -37,6 +37,8 @@ export default async function AdminPage({ searchParams }: Props) {
     isAdmin ? supabase.from("scholarships").select("id,title,status,deadline,summary,eligibility,location,official_notice_url,publication_date,minimum_qualification,age_minimum,age_maximum,eligible_categories").in("status", ["published", "tentative"]).order("deadline").limit(100) : Promise.resolve({ data: [] }),
     isAdmin ? supabase.from("exam_events").select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date").eq("status", "published").order("event_date").limit(100) : Promise.resolve({ data: [] }),
   ]);
+
+  const { data: examNoticeCandidates } = await supabase.rpc("list_exam_notice_candidates");
 
   const { data: editorialReviewQueue } = await supabase
     .from("editorial_review_requests")
@@ -168,6 +170,50 @@ export default async function AdminPage({ searchParams }: Props) {
               </article>
             ))}
           </section>
+          <section className="admin-calendar-section">
+            <div className="section-intro compact">
+              <div><span className="eyebrow">AUTOMATED OFFICIAL-SOURCE MONITOR</span><h2>Discovered exam <em>notices.</em></h2></div>
+              <p>Items are collected from allowlisted official authorities. Extracted dates are unverified until you inspect the original notice.</p>
+            </div>
+            {(examNoticeCandidates ?? []).length === 0 ? <div className="admin-empty">No discovered exam notices are waiting for review. Check the collector run status.</div> : (examNoticeCandidates ?? []).map((item: { id: string; authority_name: string; authority_url: string; title: string; exam_name: string | null; notice_type: string; canonical_url: string; extracted_dates: { mention: string; status: string }[]; source_excerpt: string; verification_status: string; last_seen_at: string }) => (
+              <article className="admin-record" key={item.id}>
+                <div>
+                  <span className="eyebrow">{item.verification_status === "verified_official" ? "SOURCE VERIFIED · DRAFT NOT YET CREATED" : "AUTOMATICALLY DISCOVERED · REVIEW REQUIRED"}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.authority_name} · {item.notice_type.replaceAll("_", " ")}</p>
+                  <p>Date mentions: {item.extracted_dates?.length ? item.extracted_dates.map((date) => date.mention).join(" · ") : "No date pattern extracted"} <strong>(unverified)</strong></p>
+                  <p>{item.source_excerpt.slice(0, 650)}{item.source_excerpt.length > 650 ? "…" : ""}</p>
+                  <Link className="underlined-link" href={item.canonical_url} target="_blank" rel="noreferrer">Open original authority notice ↗</Link>
+                  <p><small>Last seen: {new Date(item.last_seen_at).toLocaleString("en-IN")}</small></p>
+                </div>
+                {item.verification_status === "pending_review" ? (
+                  <form action={reviewExamNoticeCandidate} className="admin-form">
+                    <input type="hidden" name="candidateId" value={item.id}/>
+                    <label>Review note <textarea name="reviewerNote" maxLength={1200} placeholder="Record the notice date, relevant section and any corrigendum checked."/></label>
+                    <div className="form-actions">
+                      <button type="submit" name="decision" value="verified_official">Verify official source</button>
+                      <button type="submit" name="decision" value="rejected">Reject candidate</button>
+                    </div>
+                  </form>
+                ) : (
+                  <form action={createExamDraft} className="admin-form">
+                    <input type="hidden" name="examSourceName" value={item.authority_name}/>
+                    <input type="hidden" name="examSourceUrl" value={item.authority_url}/>
+                    <input type="hidden" name="examTitle" value={item.title}/>
+                    <input type="hidden" name="examName" value={item.exam_name ?? item.title}/>
+                    <input type="hidden" name="eventType" value={item.notice_type.replaceAll("_", " ")}/>
+                    <input type="hidden" name="examNoticeUrl" value={item.canonical_url}/>
+                    <input type="hidden" name="eventDate" value=""/>
+                    <input type="hidden" name="dateStatus" value="notice_only"/>
+                    <input type="hidden" name="examPublicationDate" value=""/>
+                    <p className="roadmap-footnote">Source verified. Create a private exam draft, then enter the exact date and submit it through the independent publication review.</p>
+                    <button className="button button-dark" type="submit">Create exam calendar draft</button>
+                  </form>
+                )}
+              </article>
+            ))}
+          </section>
+
           <section className="admin-calendar-section">
             <div className="section-intro compact">
               <div><span className="eyebrow">SCHOLARSHIP NOTICE REVIEW</span><h2>Scholarship <em>drafts.</em></h2></div>
