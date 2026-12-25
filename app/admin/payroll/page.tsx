@@ -37,13 +37,13 @@ export default async function AdminPayrollPage() {
       <span className="eyebrow">NEW COMPENSATION AGREEMENT</span><h2>Set teacher terms</h2>
       <form action={createPayrollAgreement} className="admin-form-grid">
         <label>Approved teacher<select name="teacherId" required defaultValue=""><option value="" disabled>Select teacher</option>{teacherRows.map((t)=><option key={t.user_id} value={t.user_id}>{t.display_name} · {t.subjects.join(", ")}</option>)}</select></label>
-        <label>Payment model<select name="compensationModel" defaultValue="fixed_monthly"><option value="fixed_monthly">Fixed monthly salary</option><option value="per_lecture">Per lecture / session</option><option value="revenue_share">Course revenue sharing</option></select></label>
+        <label>Payment model<select name="compensationModel" defaultValue="revenue_share"><option value="fixed_monthly">Fixed monthly salary</option><option value="per_lecture">Per lecture / session</option><option value="revenue_share">Course revenue sharing</option></select></label>
         <label>Monthly salary (₹)<input name="monthlySalary" type="number" min="1" step="0.01" defaultValue="25000"/></label>
         <label>Per lecture rate (₹)<input name="lectureRate" type="number" min="1" step="0.01" defaultValue="500"/></label>
-        <label>Revenue share (%)<input name="revenueShare" type="number" min="0.01" max="100" step="0.01" defaultValue="70"/></label>
+        <label>Revenue share (%)<input name="revenueShare" type="number" min="0.01" max="100" step="0.01" defaultValue="50"/></label>
         <label>Effective from<input name="effectiveFrom" type="date" required/></label>
         <label>Effective to (optional)<input name="effectiveTo" type="date"/></label>
-        <label>Agreement terms<textarea name="terms" rows={3} maxLength={3000} placeholder="Scope, expected classes, payment date, leave and review terms..."/></label>
+        <label>Agreement terms<textarea name="terms" rows={3} maxLength={3000} placeholder="Signed agreement reference, course scope, revenue source (platform/teacher), net receipts definition, refunds, gateway fees and payout date..."/></label>
         <button className="button button-dark" type="submit">Create active agreement ↗</button>
       </form>
       <p className="roadmap-footnote">An agreement is a compensation record, not a substitute for a signed employment/contractor agreement. Confirm applicable Indian labour, tax, TDS, GST and social-security treatment before paying.</p>
