@@ -694,3 +694,23 @@ export async function permanentlyDeleteEditorialRecord(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin?hard-deleted=1");
 }
+
+
+export async function reviewExamNoticeCandidate(formData: FormData) {
+  const { supabase } = await requireEditor();
+  const candidateId = required(formData, "candidateId");
+  const decision = required(formData, "decision");
+  const note = required(formData, "reviewerNote").slice(0, 1200);
+  if (!/^[0-9a-f-]{36}$/i.test(candidateId) ||
+      !["verified_official", "rejected"].includes(decision)) {
+    redirect("/admin?error=exam-candidate-review");
+  }
+  const { error } = await supabase.rpc("review_exam_notice_candidate", {
+    p_candidate_id: candidateId,
+    p_decision: decision,
+    p_note: note || null,
+  });
+  if (error) redirect("/admin?error=exam-candidate-review");
+  revalidatePath("/admin");
+  redirect("/admin?exam-candidate-reviewed=1");
+}
