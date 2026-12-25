@@ -36,6 +36,7 @@ create table if not exists public.teacher_payslips (
   payment_reference text,
   payment_method text,
   paid_at timestamptz,
+  paid_by uuid references auth.users(id),
   issued_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
   constraint teacher_payslips_period_dates check (period_end >= period_start),
