@@ -35,7 +35,7 @@ export default async function TeacherPayrollPage(){
   <section className="admin-calendar-section"><div className="section-intro compact"><div><span className="eyebrow">MONTHLY PAY STATEMENTS</span><h2>Your <em>payslips.</em></h2></div></div>
    {slipRows.length===0?<p className="admin-empty">Your payslips will appear here after the administrator processes payroll.</p>:slipRows.map(s=><article className="admin-record payslip-card" key={s.id}><div><span className="eyebrow">{s.status.toUpperCase()} · {s.period_start.slice(0,7)}</span><h3>Net pay: {inr(s.net_pay_inr)}</h3><p>Fixed pay {inr(s.fixed_pay_inr)} · Variable earnings {inr(s.variable_earnings_inr)} · Deductions {inr(s.deductions_inr)}</p><p>Gross pay: {inr(s.gross_pay_inr)}</p>{s.status==="paid"&&<p>Paid via {s.payment_method??"recorded method"} · Reference {s.payment_reference??"not supplied"} · {s.paid_at?new Date(s.paid_at).toLocaleDateString("en-IN"):""}</p>}
     <details><summary>View payslip entries</summary>{earningRows.filter(e=>e.payslip_id===s.id).map(e=><p key={e.id}>{e.earning_type.replace("_"," ")} · {e.description} · {inr(e.amount_inr)}</p>)}</details>
-   </div><button className="button button-dark" type="button" onClick="window.print()">Print payslip</button></article>)}
+   </div></article>)}
   </section>
   <p className="roadmap-footnote">This dashboard records amounts and payment references. It does not itself transfer money, calculate statutory deductions, or replace a legally required payslip or signed agreement.</p>
  </main><SiteFooter/></>;
