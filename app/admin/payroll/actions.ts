@@ -124,7 +124,7 @@ export async function markTeacherPayslipPaid(formData: FormData) {
   }
   const { error } = await supabase.from("teacher_payslips").update({
     status: "paid", payment_reference: reference, payment_method: method,
-    paid_at: new Date().toISOString(),
+    paid_at: new Date().toISOString(), paid_by: userId,
   }).eq("id", payslipId).eq("status", "issued");
   if (error) redirect("/admin/payroll?error=payment-save");
   revalidatePath("/admin/payroll");
