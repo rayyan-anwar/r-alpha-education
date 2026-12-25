@@ -93,16 +93,15 @@ def fetch_text(url: str, allowed_host: str):
     host = (parsed.hostname or "").lower()
     if not (host == allowed_host or host.endswith("." + allowed_host)):
         raise ValueError(f"URL outside approved authority domain: {url}")
-    parser = RobotFileParser()
-    parser.set_url(f"{parsed.scheme}://{parsed.netloc}/robots.txt")
-    try:
-        parser.read()
+    robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+    robots_response = SESSION.get(robots_url, timeout=15)
+    if robots_response.status_code not in (404, 410):
+        robots_response.raise_for_status()
+        parser = RobotFileParser()
+        parser.set_url(robots_url)
+        parser.parse(robots_response.text.splitlines())
         if not parser.can_fetch(SESSION.headers["User-Agent"], url):
             raise PermissionError(f"robots.txt disallows this URL: {url}")
-    except PermissionError:
-        raise
-    except Exception as error:
-        raise RuntimeError(f"Unable to verify robots.txt for {parsed.netloc}") from error
     response = SESSION.get(url, timeout=45, allow_redirects=True)
     response.raise_for_status()
     final_host = (urlparse(response.url).hostname or "").lower()
