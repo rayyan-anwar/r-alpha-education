@@ -60,7 +60,7 @@ export async function addPayrollEarning(formData: FormData) {
   const agreementId = field(formData, "agreementId");
   const earningType = field(formData, "earningType");
   const periodInput = field(formData, "periodStart");
-  const periodStart = /^\\d{4}-\\d{2}$/.test(periodInput) ? periodInput + "-01" : periodInput;
+  const periodStart = /^\d{4}-\d{2}$/.test(periodInput) ? periodInput + "-01" : periodInput;
   const description = field(formData, "description").slice(0, 300);
   const units = money(field(formData, "units") || "1");
   const revenueBase = money(field(formData, "revenueBase") || "0");
@@ -103,7 +103,8 @@ export async function addPayrollEarning(formData: FormData) {
 export async function generateTeacherPayslip(formData: FormData) {
   const { supabase } = await requirePayrollAdmin();
   const teacherId = field(formData, "teacherId");
-  const periodStart = field(formData, "periodStart");
+  const periodInput = field(formData, "periodStart");
+  const periodStart = /^\d{4}-\d{2}$/.test(periodInput) ? periodInput + "-01" : periodInput;
   if (!validId(teacherId) || !validDate(periodStart) || !periodStart.endsWith("-01")) redirect("/admin/payroll?error=period");
   const end = new Date(Date.UTC(Number(periodStart.slice(0, 4)), Number(periodStart.slice(5, 7)), 0)).toISOString().slice(0, 10);
   const { error } = await supabase.rpc("generate_teacher_payslip", {
