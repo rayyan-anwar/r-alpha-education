@@ -79,6 +79,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <SiteHeader />
       <datalist id="india-states">{indiaStatesAndTerritories.map((state) => <option key={state} value={state} />)}</datalist>
       <main id="main-content" className="page-wrap content-section">
+    <div className="teacher-control-actions"><Link className="button button-dark" href="/admin/payroll">Manage teacher payroll ↗</Link></div>
         <div className="admin-layout">
           <span className="eyebrow">EDITORIAL CONTROL ROOM</span>
           <h1 className="page-hero-title">Publish with <em>proof.</em></h1>
