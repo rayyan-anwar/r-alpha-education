@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "description": "Official Indian examination and recruitment authority listing pages. Add only authority-controlled domains.",
+  "sources": [
+    {
+      "key": "upsc",
+      "name": "Union Public Service Commission",
+      "url": "https://upsc.gov.in/examinations/exam-calendar",
+      "host": "upsc.gov.in",
+      "category": "central_recruitment"
+    },
+    {
+      "key": "ssc",
+      "name": "Staff Selection Commission",
+      "url": "https://ssc.gov.in/home/ssc-calendar",
+      "host": "ssc.gov.in",
+      "category": "central_recruitment"
+    },
+    {
+      "key": "nta",
+      "name": "National Testing Agency",
+      "url": "https://nta.ac.in/Downloads",
+      "host": "nta.ac.in",
+      "category": "entrance_exam"
+    },
+    {
+      "key": "ibps",
+      "name": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/",
+      "host": "ibps.in",
+      "category": "banking"
+    },
+    {
+      "key": "sbi-careers",
+      "name": "State Bank of India Careers",
+      "url": "https://sbi.bank.in/web/careers",
+      "host": "sbi.bank.in",
+      "category": "banking"
+    },
+    {
+      "key": "rbi-opportunities",
+      "name": "Reserve Bank of India Opportunities",
+      "url": "https://opportunities.rbi.org.in/",
+      "host": "opportunities.rbi.org.in",
+      "category": "banking"
+    },
+    {
+      "key": "rrb",
+      "name": "Railway Recruitment Boards",
+      "url": "https://www.rrbapply.gov.in/",
+      "host": "rrbapply.gov.in",
+      "category": "railways"
+    },
+    {
+      "key": "ctet",
+      "name": "Central Teacher Eligibility Test",
+      "url": "https://ctet.nic.in/",
+      "host": "ctet.nic.in",
+      "category": "teaching"
+    },
+    {
+      "key": "uppsc",
+      "name": "Uttar Pradesh Public Service Commission",
+      "url": "https://uppsc.up.nic.in/",
+      "host": "uppsc.up.nic.in",
+      "category": "state_recruitment"
+    },
+    {
+      "key": "upsssc",
+      "name": "Uttar Pradesh Subordinate Services Selection Commission",
+      "url": "https://upsssc.gov.in/",
+      "host": "upsssc.gov.in",
+      "category": "state_recruitment"
+    }
+  ]
+}
