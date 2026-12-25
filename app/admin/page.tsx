@@ -39,6 +39,19 @@ export default async function AdminPage({ searchParams }: Props) {
   ]);
 
   const { data: examNoticeCandidates } = await supabase.rpc("list_exam_notice_candidates");
+  const examNoticeCandidateRows = (examNoticeCandidates ?? []) as unknown as Array<{
+    id: string;
+    authority_name: string;
+    authority_url: string;
+    title: string;
+    exam_name: string | null;
+    notice_type: string;
+    canonical_url: string;
+    extracted_dates: { mention: string; status: string }[];
+    source_excerpt: string;
+    verification_status: string;
+    last_seen_at: string;
+  }>;
 
   const { data: editorialReviewQueue } = await supabase
     .from("editorial_review_requests")
@@ -175,7 +188,7 @@ export default async function AdminPage({ searchParams }: Props) {
               <div><span className="eyebrow">AUTOMATED OFFICIAL-SOURCE MONITOR</span><h2>Discovered exam <em>notices.</em></h2></div>
               <p>Items are collected from allowlisted official authorities. Extracted dates are unverified until you inspect the original notice.</p>
             </div>
-            {(examNoticeCandidates ?? []).length === 0 ? <div className="admin-empty">No discovered exam notices are waiting for review. Check the collector run status.</div> : (examNoticeCandidates ?? []).map((item: { id: string; authority_name: string; authority_url: string; title: string; exam_name: string | null; notice_type: string; canonical_url: string; extracted_dates: { mention: string; status: string }[]; source_excerpt: string; verification_status: string; last_seen_at: string }) => (
+            {examNoticeCandidateRows.length === 0 ? <div className="admin-empty">No discovered exam notices are waiting for review. Check the collector run status.</div> : examNoticeCandidateRows.map((item) => (
               <article className="admin-record" key={item.id}>
                 <div>
                   <span className="eyebrow">{item.verification_status === "verified_official" ? "SOURCE VERIFIED · DRAFT NOT YET CREATED" : "AUTOMATICALLY DISCOVERED · REVIEW REQUIRED"}</span>
