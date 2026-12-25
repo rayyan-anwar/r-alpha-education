@@ -70,7 +70,7 @@ export default async function AdminPage({ searchParams }: Props) {
           <span className="eyebrow">EDITORIAL CONTROL ROOM</span>
           <h1 className="page-hero-title">Publish with <em>proof.</em></h1>
           <p className="page-lead">Create sourced drafts, verify the issuing authority and original notice, then publish only after a human review.</p>
-          {["saved","published","exam-saved","exam-published","data-request-reviewed","withdrawn"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
+          {["saved","published","exam-saved","exam-published","exam-candidate-reviewed","data-request-reviewed","withdrawn"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
           {params.error && <p className="auth-error" role="alert">The action could not be completed. Check the required details, official URLs and your editor permissions.</p>}
 
           <form action={createOpportunityDraft} className="admin-form">
