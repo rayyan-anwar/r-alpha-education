@@ -1709,6 +1709,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      list_exam_notice_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          authority_name: string
+          authority_url: string
+          canonical_url: string
+          content_hash: string
+          exam_name: string | null
+          extracted_dates: Json
+          id: string
+          last_seen_at: string
+          notice_type: string
+          source_excerpt: string
+          title: string
+          verification_status: string
+        }[]
+      }
+      review_exam_notice_candidate: {
+        Args: {
+          p_candidate_id: string
+          p_decision: string
+          p_note?: string | null
+        }
+        Returns: undefined
+      }
       admin_review_teacher_application: {
         Args: { application_id: string; decision: string }
         Returns: boolean
