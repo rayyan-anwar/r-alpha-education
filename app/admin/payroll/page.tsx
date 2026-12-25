@@ -55,7 +55,7 @@ export default async function AdminPayrollPage() {
       <form action={addPayrollEarning} className="admin-form-grid">
         <label>Active agreement<select name="agreementId" required defaultValue=""><option value="" disabled>Select agreement</option>{agreementRows.filter(a=>a.status==="active").map(a=><option key={a.id} value={a.id}>{names.get(a.teacher_id)??"Teacher"} · {a.compensation_model.replaceAll("_"," ")} · {a.effective_from}</option>)}</select></label>
         <label>Entry type<select name="earningType" defaultValue="lecture"><option value="lecture">Completed lecture</option><option value="revenue">Eligible course revenue</option><option value="bonus">Bonus / incentive</option><option value="deduction">Deduction</option></select></label>
-        <label>Payroll month<input name="periodStart" type="date" required/></label>
+        <label>Payroll month<input name="periodStart" type="month" required/></label>
         <label>Units / lectures<input name="units" type="number" min="0.01" step="0.01" defaultValue="1"/></label>
         <label>Eligible course revenue base (₹)<input name="revenueBase" type="number" min="0" step="0.01" defaultValue="0"/></label>
         <label>Manual bonus / deduction amount (₹)<input name="manualAmount" type="number" min="0" step="0.01" defaultValue="0"/></label>
@@ -64,7 +64,7 @@ export default async function AdminPayrollPage() {
       </form>
     </section>
     <section className="teacher-profile-editor admin-form"><span className="eyebrow">MONTH-END PROCESSING</span><h2>Generate a payslip</h2><p className="auth-lead">The system totals active fixed agreements plus approved, unassigned earnings and deductions for the selected month. One payslip per teacher per month.</p>
-      {teacherRows.map(t=><form action={generateTeacherPayslip} className="admin-form-grid" key={t.user_id}><input type="hidden" name="teacherId" value={t.user_id}/><strong>{t.display_name}</strong><label>Payroll month<input name="periodStart" type="date" required/></label><button className="button button-dark" type="submit">Generate payslip ↗</button></form>)}
+      {teacherRows.map(t=><form action={generateTeacherPayslip} className="admin-form-grid" key={t.user_id}><input type="hidden" name="teacherId" value={t.user_id}/><strong>{t.display_name}</strong><label>Payroll month<input name="periodStart" type="month" required/></label><button className="button button-dark" type="submit">Generate payslip ↗</button></form>)}
     </section>
     <section className="admin-calendar-section"><div className="section-intro compact"><div><span className="eyebrow">PAYMENT REGISTER</span><h2>Issued <em>payslips.</em></h2></div></div>
       {slipRows.length===0?<p className="admin-empty">No payslips generated yet.</p>:slipRows.map(s=><article className="admin-record" key={s.id}><div><span className="eyebrow">{s.status.toUpperCase()} · {s.period_start.slice(0,7)}</span><h3>{names.get(s.teacher_id)??"Teacher"}</h3><p>Fixed {inr(s.fixed_pay_inr)} · Variable {inr(s.variable_earnings_inr)} · Deductions {inr(s.deductions_inr)}</p><strong>Net payable: {inr(s.net_pay_inr)}</strong>{s.payment_reference&&<p>{s.payment_method} · Ref: {s.payment_reference}</p>}</div>
