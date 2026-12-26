@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const themeInit = `(function(){try{var t=localStorage.getItem("r-alpha-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-IN"><body><ScrollProgress />{children}</body></html>;
+  return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head><body><ScrollProgress />{children}</body></html>;
 }

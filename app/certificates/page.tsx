@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- These images use user/provider-controlled remote URLs; keep native loading and avoid remote image-host allowlisting. */
 import Link from "next/link";import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";import {SiteHeader} from "@/app/components/site-header";import {SiteFooter} from "@/app/components/site-footer";import {issueStudentCertificate,issueTeacherCertificate} from "./actions";import {CertificatePrintButton} from "@/app/components/certificate-print-button";
 import {InfinityMark} from "@/app/components/infinity-mark";import type {SupabaseClient} from "@supabase/supabase-js";
 type Props={searchParams:Promise<{issued?:string;error?:string}>};
