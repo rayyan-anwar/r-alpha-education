@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/exam_intelligence_collector.py"
+      - "scripts/requirements-exam-collector.txt"
+      - "config/exam-sources.json"
+      - ".github/workflows/exam-intelligence-collector.yml"
 
 permissions:
   contents: read
@@ -15,7 +22,7 @@ concurrency:
 jobs:
   collect-official-notices:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,9 +31,17 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: scripts/requirements-exam-collector.txt
 
       - name: Install collector dependencies
-        run: python -m pip install --disable-pip-version-check requests beautifulsoup4 pypdf
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements-exam-collector.txt
+
+      - name: Validate collector syntax
+        run: python -m py_compile scripts/exam_intelligence_collector.py
+
+      - name: Run collector unit tests
+        run: python -m unittest discover -s tests -p "test_exam_intelligence_collector.py" -v
 
       - name: Collect official exam notices
         env:

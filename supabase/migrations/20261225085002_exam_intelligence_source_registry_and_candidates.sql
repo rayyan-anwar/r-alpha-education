@@ -49,7 +49,7 @@ grant all on public.exam_source_registry to service_role;
 grant all on public.exam_notice_candidates to service_role;
 insert into public.exam_source_registry (source_key, authority_name, authority_type, listing_url, allowed_host) values
 ('upsc','Union Public Service Commission','official','https://upsc.gov.in/examinations/exam-calendar','upsc.gov.in'),
-('ssc','Staff Selection Commission','official','https://ssc.gov.in/home/ssc-calendar','ssc.gov.in'),
+('ssc','Staff Selection Commission','official','https://ssc.gov.in/for-candidates/examination-calendar','ssc.gov.in'),
 ('nta','National Testing Agency','official','https://nta.ac.in/Downloads','nta.ac.in'),
 ('ibps','Institute of Banking Personnel Selection','official','https://www.ibps.in/','ibps.in'),
 ('sbi-careers','State Bank of India Careers','official','https://sbi.bank.in/web/careers','sbi.bank.in'),
