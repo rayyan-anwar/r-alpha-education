@@ -1635,3 +1635,47 @@ body:has(.student-sidebar) .digital-library-google .gsc-cursor-page{
 .workspace-header.menu-toggle{position:fixed;top:18px;right:18px;left:auto;z-index:72;width:44px;height:44px;margin:0;padding:0;border:1px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 20px rgba(15,30,20,.10)}
 #main-content,.site-footer{margin-left:0!important}
 @media(max-width:600px){.floating-brand{top:12px;left:12px;padding:5px 7px}.floating-brand .wordmark-type{font-size:10px}.floating-brand .infinity-mark{width:30px;height:25px}.workspace-header.menu-toggle{top:12px;right:12px;width:40px;height:40px}}
+
+
+/* R-Alpha Education brand system restoration: consistent across public and workspace routes. */
+:root{
+  color-scheme:light;
+  --ink:#202820;--muted:#687268;--paper:#f8f8f3;--white:#ffffff;
+  --line:#dfe4da;--forest:#203b30;--moss:#74875d;--pale:#edf0e8;
+  --surface:#ffffff;--surface-muted:#edf0e8;--accent:#74875d;
+  --sans:var(--font-dm-sans),Arial,Helvetica,sans-serif;
+  --serif:var(--font-playfair-display),Georgia,"Times New Roman",serif;
+}
+html,body{background:var(--paper);color:var(--ink);font-family:var(--sans)}
+body:has(.student-sidebar){color-scheme:light;--ink:#202820;--muted:#687268;--paper:#f8f8f3;--white:#fff;--line:#dfe4da;--forest:#203b30;--moss:#74875d;--pale:#edf0e8;--surface:#fff;--surface-muted:#edf0e8;--accent:#74875d;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+html[data-theme="dark"]{
+ color-scheme:dark;--ink:#edf0f5;--muted:#aab3c1;--paper:#0b1020;--white:#121a2c;
+ --line:rgba(191,202,224,.16);--forest:#d6b77a;--moss:#e2c58e;--pale:#172238;
+ --surface:#121b2e;--surface-muted:#172238;--accent:#d6b77a;
+}
+html[data-theme="dark"] body,html[data-theme="dark"] body:has(.student-sidebar){
+ background:#0b1020;color:var(--ink);color-scheme:dark;font-family:var(--sans)
+}
+html[data-theme="dark"] body:has(.student-sidebar){
+ background:radial-gradient(ellipse at 82% 0%,rgba(74,91,133,.18),transparent 34rem),#0b1020;
+}
+html[data-theme="dark"] :is(.site-header,.global-menu-panel,.floating-brand,.workspace-header.menu-toggle,.auth-role-card,.teacher-creator-panel,.feedback-form select,.feedback-form textarea,.form-card,.auth-card,.admin-card,.dashboard-card,.course-card,.teacher-card,.message-thread,.message-bubble){
+ background-color:var(--surface);color:var(--ink);border-color:var(--line)
+}
+html[data-theme="dark"] :is(.site-footer,.principle-band){background:#121b2e;color:var(--ink)}
+html[data-theme="dark"] :is(.hero-aside p,.pathway-title,.section-intro h2,.source-copy h2,.global-menu-group>a,.global-menu-heading strong,.contact-card h2,.teacher-profile-hero h1,.teacher-course-item h3){color:var(--ink)}
+html[data-theme="dark"] :is(.hero-intro,.section-intro>p,.pathway-description,.source-copy>p,.page-lead,.teacher-card p,.teacher-creator-copy>p){color:var(--muted)}
+html[data-theme="dark"] :is(input,select,textarea){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.button-dark,.header-signup,.global-menu-auth a:last-child){background:#d6b77a;color:#101727;border-color:#d6b77a}
+html[data-theme="dark"] :is(.menu-toggle span,.global-menu-heading button){background:var(--ink);color:var(--ink)}
+html[data-theme="dark"] .infinity-mark{background:linear-gradient(145deg,#e6cf9d,#a98246);color:#101727;border-color:rgba(255,231,181,.5);box-shadow:0 0 26px rgba(214,183,122,.2)}
+html[data-theme="dark"] .infinity-mark--hero{background:transparent;color:#e2c58e}
+html[data-theme="dark"] .infinity-mark:before,html[data-theme="dark"] .infinity-mark:after{border-color:rgba(214,183,122,.55)}
+html[data-theme="light"] body:has(.student-sidebar){background:var(--paper);color:var(--ink)}
+html[data-theme="light"] :is(.site-header,.global-menu-panel,.floating-brand,.workspace-header.menu-toggle){background:var(--paper);color:var(--ink)}
+.infinity-mark{background:linear-gradient(145deg,#294d3b,#152e23);border-color:rgba(116,135,93,.65);color:#f2ead7}
+.infinity-mark-art{display:block;width:29px;height:19px;overflow:visible}
+.infinity-mark-art path{fill:none;stroke:currentColor;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:150;stroke-dashoffset:0;filter:drop-shadow(0 0 3px currentColor);animation:ra-infinity-draw 3.8s ease-in-out infinite}
+@keyframes ra-infinity-draw{0%{stroke-dashoffset:150;opacity:.5}42%,72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-150;opacity:.65}}
+.infinity-mark--hero .infinity-mark-art{width:25px;height:16px}
+@media(prefers-reduced-motion:reduce){.infinity-mark-art path{animation:none;stroke-dashoffset:0}}
