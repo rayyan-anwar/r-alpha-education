@@ -3,7 +3,7 @@ import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { indiaStatesAndTerritories } from "@/lib/india-states";
 
-export const metadata = { title: "Scholarships and admissions | R-Alpha Education", description: "Reach official scholarship information and reviewed scholarship schemes." };
+export const metadata = { title: "Scholarships and admissions", description: "Reach official scholarship information and reviewed scholarship schemes." };
 
 const dateFilter = (value?: string) => {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
