@@ -18,6 +18,7 @@ export function SiteHeader(){
 const pathname=usePathname(),router=useRouter(),query=useSyncExternalStore(subscribe,getSearch,serverSearch);
 const [auth,setAuth]=useState<{ready:boolean;signedIn:boolean;roles:string[]}>({ready:false,signedIn:false,roles:[]});
 const [menuOpen,setMenuOpen]=useState(false);
+useEffect(()=>{if(!menuOpen)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setMenuOpen(false)};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previousOverflow;window.removeEventListener("keydown",onKeyDown)}},[menuOpen]);
 useEffect(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;if(!url||!key){setAuth({ready:true,signedIn:false,roles:[]});return}const client=createBrowserClient(url,key);let alive=true;
 const sync=async()=>{try{const {data,error}=await client.auth.getClaims();if(error)throw error;const uid=data?.claims?.sub;if(!uid){if(alive)setAuth({ready:true,signedIn:false,roles:[]});return}const {data:rows,error:rolesError}=await client.from("user_roles").select("role").eq("user_id",String(uid));if(rolesError)throw rolesError;if(alive)setAuth({ready:true,signedIn:true,roles:(rows??[]).map(r=>r.role)})}catch{if(alive)setAuth({ready:true,signedIn:false,roles:[]})}};
 void sync();const {data:listener}=client.auth.onAuthStateChange(()=>{void sync()});return()=>{alive=false;listener.subscription.unsubscribe()}},[]);
