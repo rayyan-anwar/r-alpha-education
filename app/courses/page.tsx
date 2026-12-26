@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { toggleCourseSave } from "./actions";
 import { YouTubeCourseDiscovery } from "../components/youtube-course-discovery";
 
-export const metadata = { title: "Courses | R-Alpha Education", description: "Explore academic classes and other reviewed learning programmes." };
+export const metadata = { title: "Courses", description: "Explore academic classes and other reviewed learning programmes." };
 
 type Props = { searchParams: Promise<{ q?: string; subject?: string; access?: string; category?: string; kind?: string }> };
 type CourseRow = {

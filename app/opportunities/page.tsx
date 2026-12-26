@@ -3,7 +3,7 @@ import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { indiaStatesAndTerritories } from "@/lib/india-states";
 
-export const metadata = { title: "Jobs and opportunities | R-Alpha Education", description: "Find official sources for jobs, internships and apprenticeships." };
+export const metadata = { title: "Jobs and opportunities", description: "Find official sources for jobs, internships and apprenticeships." };
 
 const dateFilter = (value?: string) => {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";

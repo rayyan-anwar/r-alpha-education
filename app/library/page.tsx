@@ -4,7 +4,7 @@ import { SiteFooter } from "@/app/components/site-footer";
 import { DigitalLibrarySearch } from "@/app/components/digital-library-search";
 
 export const metadata = {
-  title: "Student Digital Library | R-Alpha Education",
+  title: "Student Digital Library",
   description: "Search learning videos, books, e-books and open-access research from authorised public catalogues.",
 };
 

@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props) {
   const supabase = await createClient();
   const { data: course } = await supabase.from("courses").select("title,description")
     .eq("id", id).eq("status", "published").maybeSingle();
-  return { title: course ? course.title + " | R-Alpha Education" : "Course | R-Alpha Education", description: course?.description ?? "Reviewed learning course." };
+  return { title: course ? course.title : "Course", description: course?.description ?? "Reviewed learning course." };
 }
 
 export default async function CourseDetailPage({ params, searchParams }: Props) {
