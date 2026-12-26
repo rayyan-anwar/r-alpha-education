@@ -81,13 +81,23 @@ export function ScrollProgress() {
   }, []);
 
   useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal-on-scroll"));
-    if (!("IntersectionObserver" in window)) { nodes.forEach((node) => node.classList.add("is-revealed")); return; }
+    if (!("IntersectionObserver" in window)) {
+      document.querySelectorAll(".reveal-on-scroll").forEach((node) => node.classList.add("is-revealed"));
+      return;
+    }
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) { entry.target.classList.add("is-revealed"); observer.unobserve(entry.target); }
     }), { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    const observe = (root: ParentNode) => root.querySelectorAll<HTMLElement>(".reveal-on-scroll:not(.is-revealed)").forEach((node) => observer.observe(node));
+    observe(document);
+    const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node instanceof HTMLElement) {
+        if (node.matches(".reveal-on-scroll")) observer.observe(node);
+        observe(node);
+      }
+    })));
+    mutations.observe(document.body, { childList: true, subtree: true });
+    return () => { observer.disconnect(); mutations.disconnect(); };
   }, [pathname]);
 
     let frame = 0;
