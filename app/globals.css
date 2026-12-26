@@ -1643,8 +1643,8 @@ body:has(.student-sidebar) .digital-library-google .gsc-cursor-page{
   --ink:#202820;--muted:#687268;--paper:#f8f8f3;--white:#ffffff;
   --line:#dfe4da;--forest:#203b30;--moss:#74875d;--pale:#edf0e8;
   --surface:#ffffff;--surface-muted:#edf0e8;--accent:#74875d;
-  --sans:var(--font-dm-sans),Arial,Helvetica,sans-serif;
-  --serif:var(--font-playfair-display),Georgia,"Times New Roman",serif;
+  --sans:"DM Sans",Arial,Helvetica,sans-serif;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
 }
 html,body{background:var(--paper);color:var(--ink);font-family:var(--sans)}
 body:has(.student-sidebar){color-scheme:light;--ink:#202820;--muted:#687268;--paper:#f8f8f3;--white:#fff;--line:#dfe4da;--forest:#203b30;--moss:#74875d;--pale:#edf0e8;--surface:#fff;--surface-muted:#edf0e8;--accent:#74875d;background:var(--paper);color:var(--ink);font-family:var(--sans)}
