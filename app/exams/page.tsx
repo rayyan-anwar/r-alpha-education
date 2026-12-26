@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 
-export const metadata = { title: "Exam preparation | R-Alpha Education", description: "Plan exam preparation across major Indian competitive examinations." };
+export const metadata = { title: "Exam preparation", description: "Plan exam preparation across major Indian competitive examinations." };
 const exams = [
   { name: "UPSC Civil Services & IFS", group: "National civil services", href: "https://upsc.gov.in/" },
   { name: "NDA & CDS", group: "Defence officer entry", href: "https://upsc.gov.in/" },
