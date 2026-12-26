@@ -42,14 +42,14 @@ KEYWORDS = re.compile(
     r"preliminary|mains|civil services|notice board)", re.I
 )
 DATE_PATTERNS = [
-    re.compile(r"\\b(?:0?[1-9]|[12]\\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:20)?\\d{2}\\b"),
-    re.compile(r"\\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{1,2},?\\s+20\\d{2}\\b", re.I),
-    re.compile(r"\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+20\\d{2}\\b", re.I),
+    re.compile(r"\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:20)?\d{2}\b"),
+    re.compile(r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}\b", re.I),
+    re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+20\d{2}\b", re.I),
 ]
 TYPE_RULES = [
     ("admit_card", r"admit.?card|hall.?ticket|call.?letter"),
     ("answer_key", r"answer.?key|response.?sheet"),
-    ("result", r"\\bresult\\b|merit.?list|score.?card"),
+    ("result", r"\bresult\b|merit.?list|score.?card"),
     ("application", r"application|registration|apply.?online|last.?date"),
     ("exam_schedule", r"exam|examination|calendar|schedule|postpon"),
     ("recruitment", r"recruitment|vacan|selection|advertisement"),
@@ -196,7 +196,7 @@ def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tu
     if "pdf" in content_type or content.startswith(b"%PDF"):
         reader = PdfReader(BytesIO(content), strict=False)
         pages = reader.pages[:MAX_PDF_PAGES]
-        text = "\\n".join((page.extract_text() or "") for page in pages)
+        text = "\n".join((page.extract_text() or "") for page in pages)
     else:
         encoding = response.encoding or "utf-8"
         html = content.decode(encoding, errors="replace")
@@ -290,7 +290,7 @@ def main() -> None:
                     )
                     if not KEYWORDS.search(title + " " + body[:5000]):
                         continue
-                    combined = (title + "\\n" + body).strip()
+                    combined = (title + "\n" + body).strip()
                     digest = hashlib.sha256(combined.encode("utf-8", "ignore")).hexdigest()
                     existing = rest(
                         session, api, service_key, "GET",
