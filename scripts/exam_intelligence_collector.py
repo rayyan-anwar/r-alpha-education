@@ -162,7 +162,7 @@ def robots_allowed(session: requests.Session, url: str, allowed_host: str) -> bo
     return parser is None or parser.can_fetch(USER_AGENT, url)
 
 
-def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tuple[str, str, str, int]:
+def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tuple[str, str, str, int, str]:
     if not host_allowed(url, allowed_host):
         raise ValueError(f"URL outside approved HTTPS authority domain: {url}")
     if not robots_allowed(session, url, allowed_host):
@@ -193,23 +193,24 @@ def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tu
     final_url = response.url
     response.close()
 
+    html_source = ""
     if "pdf" in content_type or content.startswith(b"%PDF"):
         reader = PdfReader(BytesIO(content), strict=False)
         pages = reader.pages[:MAX_PDF_PAGES]
         text = "\n".join((page.extract_text() or "") for page in pages)
     else:
         encoding = response.encoding or "utf-8"
-        html = content.decode(encoding, errors="replace")
-        soup = BeautifulSoup(html, "html.parser")
+        html_source = content.decode(encoding, errors="replace")
+        soup = BeautifulSoup(html_source, "html.parser")
         for node in soup(["script", "style", "noscript", "nav", "footer", "header"]):
             node.decompose()
         text = soup.get_text(" ", strip=True)
-    return text[:MAX_TEXT_CHARS], final_url, content_type, status
+    return text[:MAX_TEXT_CHARS], final_url, content_type, status, html_source
 
 
-def discover_links(html_text: str, listing_url: str, allowed_host: str) -> dict[str, str]:
+def discover_links(html_source: str, listing_url: str, allowed_host: str) -> dict[str, str]:
     # The listing text has already been downloaded once and checked against robots.txt.
-    soup = BeautifulSoup(html_text, "html.parser")
+    soup = BeautifulSoup(html_source, "html.parser")
     candidates: dict[str, str] = {}
     for anchor in soup.find_all("a", href=True):
         title = anchor.get_text(" ", strip=True)
@@ -270,12 +271,12 @@ def main() -> None:
                 raise ValueError(f"Source URL is not HTTPS on its approved host: {source['url']}")
 
             # Fetch once. The same checked response is used for both text and link extraction.
-            listing_text, listing_final_url, listing_type, listing_status = fetch_document(
+            listing_text, listing_final_url, listing_type, listing_status, listing_html = fetch_document(
                 session, source["url"], configured_host
             )
             candidates: dict[str, str] = {}
             if "html" in listing_type or "xml" in listing_type or not listing_type:
-                candidates = discover_links(listing_text, listing_final_url, configured_host)
+                candidates = discover_links(listing_html, listing_final_url, configured_host)
             if not candidates and KEYWORDS.search(listing_text[:6000]):
                 # Some official portals expose the notice content directly on the landing page.
                 candidates[listing_final_url] = source["name"] + " official notices listing"
@@ -285,7 +286,7 @@ def main() -> None:
                     item_errors.append("run time budget reached; remaining links deferred")
                     break
                 try:
-                    body, canonical, _content_type, _status = fetch_document(
+                    body, canonical, _content_type, _status, _html_source = fetch_document(
                         session, url, configured_host
                     )
                     if not KEYWORDS.search(title + " " + body[:5000]):
@@ -345,7 +346,7 @@ def main() -> None:
                 json={
                     "source_name": source["name"],
                     "authority_type": "official",
-                    "status": "success",
+                    "status": "success" if seen else "empty",
                     "items_seen": seen,
                     "started_at": started,
                     "finished_at": now,
