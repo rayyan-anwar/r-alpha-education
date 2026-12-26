@@ -1679,3 +1679,104 @@ html[data-theme="light"] :is(.site-header,.global-menu-panel,.floating-brand,.wo
 @keyframes ra-infinity-draw{0%{stroke-dashoffset:150;opacity:.5}42%,72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-150;opacity:.65}}
 .infinity-mark--hero .infinity-mark-art{width:25px;height:16px}
 @media(prefers-reduced-motion:reduce){.infinity-mark-art path{animation:none;stroke-dashoffset:0}}
+
+
+/* Premium interaction and theme refinement */
+:root{
+  --ink:#1d2b24;--muted:#66756b;--paper:#f5f4ee;--white:#fffefa;
+  --line:rgba(37,61,48,.14);--forest:#183d2d;--moss:#748b65;--pale:#e9eee5;
+  --surface:#fffefa;--surface-muted:#edf1e9;--accent:#a98545;
+  --shadow-soft:0 12px 34px rgba(24,45,32,.07);
+  --shadow-card:0 18px 46px rgba(24,45,32,.10);
+  --focus-ring:rgba(169,133,69,.45);
+  --sans:"DM Sans",Inter,Arial,Helvetica,sans-serif;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+}
+html{background:var(--paper);color:var(--ink);scroll-padding-top:90px}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);transition:background-color .35s ease,color .35s ease}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#f1f0e9;--muted:#aeb8b2;--paper:#0b1420;--white:#121f2d;
+  --line:rgba(220,229,219,.13);--forest:#d7b879;--moss:#d7b879;--pale:#1a2a38;
+  --surface:#132231;--surface-muted:#1a2a38;--accent:#dfc28a;
+  --shadow-soft:0 12px 34px rgba(0,0,0,.20);
+  --shadow-card:0 20px 54px rgba(0,0,0,.28);
+  --focus-ring:rgba(223,194,138,.42);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] body:has(.student-sidebar){background:radial-gradient(ellipse at 78% -8%,rgba(89,112,132,.18),transparent 36rem),var(--paper);color:var(--ink)}
+html[data-theme="dark"] :is(.site-header,.global-menu-panel,.floating-brand,.workspace-header.menu-toggle,.auth-role-card,.teacher-creator-panel,.passport-form,.empty-state,.calendar-empty,.practice-sidebar,.practice-question,.contact-card,.admin-form,.form-card,.auth-card,.admin-card,.dashboard-card,.course-card,.teacher-card,.message-thread,.message-bubble,.workspace-notice,.status-note,.feedback-form select,.feedback-form textarea,.form-fields input,.filter-label select,.stage-control select){
+  background-color:var(--surface);color:var(--ink);border-color:var(--line)
+}
+html[data-theme="light"] :is(.site-header,.global-menu-panel,.floating-brand,.workspace-header.menu-toggle){background:var(--surface);color:var(--ink)}
+html[data-theme="dark"] :is(.site-footer,.principle-band,.verification-panel){background:#142433;color:var(--ink)}
+html[data-theme="dark"] :is(.hero-aside p,.pathway-title,.section-intro h2,.source-copy h2,.global-menu-group>a,.global-menu-heading strong,.contact-card h2,.teacher-profile-hero h1,.teacher-course-item h3,.form-heading h2,.passport-list-head h2,.practice-heading h2,.practice-sidebar h2,.detail-grid h3,.exam-directory strong,.opportunity-directory strong){color:var(--ink)}
+html[data-theme="dark"] :is(.hero-intro,.section-intro>p,.pathway-description,.source-copy>p,.page-lead,.teacher-card p,.teacher-creator-copy>p,.detail-grid p,.practice-intro,.practice-sidebar>p,.entry-meta){color:var(--muted)}
+html[data-theme="dark"] :is(input,select,textarea){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.button-dark,.header-signup,.global-menu-auth a:last-child,.passport-form>.button){background:#d7b879;color:#17212b;border-color:#d7b879}
+html[data-theme="dark"] :is(.principle-inner>p,.verification-panel p,.site-footer>small,.footer-links a){color:#c3cbc6}
+html[data-theme="dark"] .status-note,html[data-theme="dark"] .workspace-notice,html[data-theme="dark"] .calendar-empty{background:#192b38;border-left-color:var(--accent)}
+html[data-theme="dark"] .status-note p,html[data-theme="dark"] .workspace-notice span,html[data-theme="dark"] .calendar-empty p{color:var(--muted)}
+html[data-theme="dark"] .practice-options label{background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .practice-options label:has(input:checked){background:#243747;border-color:var(--accent)}
+html[data-theme="dark"] .practice-options label.is-correct{background:#1d382e;border-color:#6ba783}
+html[data-theme="dark"] .practice-options label.is-wrong{background:#3b2929;border-color:#c47d70}
+html[data-theme="dark"] .progress-track{background:#263644}
+html[data-theme="dark"] .passport-form,.passport-form,.teacher-creator-panel,.auth-role-card,.practice-sidebar{border-radius:18px;box-shadow:var(--shadow-soft)}
+html[data-theme="dark"] .auth-role-card{background:var(--surface)}
+:is(.passport-form,.teacher-creator-panel,.auth-role-card,.practice-sidebar,.verification-panel,.calendar-empty,.contact-card,.form-card,.auth-card,.admin-card,.dashboard-card,.course-card,.teacher-card,.message-thread){
+  border-radius:18px;box-shadow:var(--shadow-soft);transition:background-color .3s ease,border-color .3s ease,box-shadow .25s ease,transform .25s ease
+}
+:is(.auth-role-card,.teacher-creator-panel,.teacher-creator-card,.course-card,.dashboard-card,.admin-card,.detail-grid article,.passport-entry,.opportunity-directory>a,.pathway-row,.teacher-course-item){
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),border-color .24s ease,background-color .24s ease,box-shadow .24s ease
+}
+:is(.auth-role-card,.teacher-creator-panel,.teacher-creator-card,.course-card,.dashboard-card,.admin-card):hover{
+  transform:translateY(-4px);box-shadow:var(--shadow-card);border-color:var(--accent)
+}
+.site-header,.floating-brand,.workspace-header.menu-toggle,.global-menu-panel{box-shadow:var(--shadow-soft)}
+.site-header{backdrop-filter:blur(18px);background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.floating-brand,.workspace-header.menu-toggle{border-radius:14px}
+.button,.button-dark,.header-action,.header-auth-actions .header-action,.theme-toggle,.menu-toggle,.teacher-follow-button,.practice-section-tab,.global-menu-auth a,.global-menu-auth button,.feedback-form button,.passport-form button,.remove-entry{
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease
+}
+:is(button,a[role="button"],.button,.header-action,.theme-toggle,.menu-toggle,.practice-section-tab,.teacher-follow-button,.feedback-form button,.passport-form button,.global-menu-auth a,.global-menu-auth button,summary):active{
+  transform:scale(.97);filter:brightness(.96)
+}
+:is(button,a[role="button"],.button,.header-action,.theme-toggle,.menu-toggle,.practice-section-tab,.teacher-follow-button,.feedback-form button,.passport-form button,.global-menu-auth a,.global-menu-auth button,summary):focus-visible{
+  outline:3px solid var(--focus-ring);outline-offset:3px
+}
+:is(.button-dark,.header-signup,.passport-form>.button,.feedback-form button){border-radius:999px;box-shadow:0 7px 18px rgba(24,61,45,.16)}
+:is(.button-dark,.header-signup,.passport-form>.button,.feedback-form button):hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(24,61,45,.22)}
+html[data-theme="dark"] :is(.button-dark,.header-signup,.passport-form>.button,.feedback-form button){box-shadow:0 7px 22px rgba(215,184,121,.12)}
+.theme-toggle{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 13px}
+.theme-toggle:hover{border-color:var(--accent);box-shadow:0 5px 18px var(--focus-ring)}
+.menu-toggle{border-radius:13px}
+.menu-toggle:hover{border-color:var(--accent);background:var(--surface-muted)}
+.menu-toggle span{background:var(--ink)}
+.main-nav a,.global-menu-group>a,.footer-links a{transition:color .2s ease,opacity .2s ease}
+.main-nav a:hover,.global-menu-group>a:hover,.footer-links a:hover{color:var(--accent)}
+:is(input,select,textarea){transition:border-color .2s ease,box-shadow .2s ease,background-color .25s ease,color .25s ease}
+:is(input,select,textarea):focus{outline:0;border-color:var(--accent)!important;box-shadow:0 0 0 4px var(--focus-ring)}
+.global-menu-backdrop{animation:ra-fade-in .22s ease both;backdrop-filter:blur(5px)}
+.global-menu-panel{animation:ra-drawer-in .32s cubic-bezier(.2,.8,.2,1) both}
+.global-menu-group>a{transition:padding .2s ease,color .2s ease}
+.global-menu-group>a:hover{padding-left:7px}
+#main-content{animation:ra-content-in .42s cubic-bezier(.2,.75,.25,1) both}
+.page-hero,.home-hero{animation:ra-content-in .5s cubic-bezier(.2,.75,.25,1) both}
+@keyframes ra-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes ra-drawer-in{from{opacity:.6;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes ra-content-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pathway-row:hover{border-color:var(--accent)}
+.detail-grid article:hover{background:var(--surface-muted)}
+.practice-section-tab.is-active{background:var(--forest);border-color:var(--forest);color:#fff}
+html[data-theme="dark"] .practice-section-tab.is-active{background:#d7b879;border-color:#d7b879;color:#15212b}
+.infinity-mark{transition:filter .3s ease,box-shadow .3s ease,transform .3s ease}
+.infinity-mark:hover{filter:brightness(1.12);transform:translateY(-1px)}
+@media(max-width:600px){
+  .site-header{backdrop-filter:blur(14px)}
+  :is(.auth-role-card,.teacher-creator-panel,.passport-form,.practice-sidebar){border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
