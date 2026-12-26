@@ -18,7 +18,7 @@ const sources = [
 
 export default function Home() {
   return <><SiteHeader /><main id="main-content">
-    <section className="home-hero page-wrap overview-motion">
+    <section className="home-hero page-wrap overview-motion is-revealed">
       <div className="hero-kicker"><span className="kicker-rule" /> A clearer way forward <InfinityMark className="infinity-mark--hero" /></div>
       <div className="hero-grid"><div>
         <h1>Make your next<br /><em>move count.</em></h1>

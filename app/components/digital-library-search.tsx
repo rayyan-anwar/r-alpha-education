@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- These images use user/provider-controlled remote URLs; keep native loading and avoid remote image-host allowlisting. */
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
 type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
@@ -15,10 +15,21 @@ const tabs: Array<{ id: Tab; label: string }> = [
   { id: "books", label: "Books" }, { id: "papers", label: "Research papers" }, { id: "pdf", label: "Open PDFs" },
 ];
 
+function subscribeToReducedMotion(onChange: () => void) {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function getServerReducedMotionSnapshot() { return false; }
+
 function CountUp({ value }: { value: number }) {
+  const prefersReducedMotion = useSyncExternalStore(subscribeToReducedMotion, getReducedMotionSnapshot, getServerReducedMotionSnapshot);
   const [count, setCount] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setCount(value); return; }
+    if (prefersReducedMotion) return;
     let frame = 0;
     const start = performance.now();
     const animate = (now: number) => {
@@ -28,8 +39,8 @@ function CountUp({ value }: { value: number }) {
     };
     frame = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(frame);
-  }, [value]);
-  return <span>{count}</span>;
+  }, [value, prefersReducedMotion]);
+  return <span>{prefersReducedMotion ? value : count}</span>;
 }
 
 export function DigitalLibrarySearch() {
@@ -46,12 +57,16 @@ export function DigitalLibrarySearch() {
   const [flyingBook, setFlyingBook] = useState<string | null>(null);
   const [favourites, setFavourites] = useState<string[]>([]);
   useEffect(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem("r-alpha-library-list") || "[]") as Book[];
-      const liked = JSON.parse(window.localStorage.getItem("r-alpha-library-favourites") || "[]") as string[];
-      setReadingList(Array.isArray(saved) ? saved : []);
-      setFavourites(Array.isArray(liked) ? liked : []);
-    } catch { setReadingList([]); setFavourites([]); }
+    const restoreSavedResources = () => {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem("r-alpha-library-list") || "[]") as Book[];
+        const liked = JSON.parse(window.localStorage.getItem("r-alpha-library-favourites") || "[]") as string[];
+        setReadingList(Array.isArray(saved) ? saved : []);
+        setFavourites(Array.isArray(liked) ? liked : []);
+      } catch { setReadingList([]); setFavourites([]); }
+    };
+    const restoreTimer = window.setTimeout(restoreSavedResources, 0);
+    return () => window.clearTimeout(restoreTimer);
   }, []);
   function toggleFavourite(id: string) {
     setFavourites((current) => {
