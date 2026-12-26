@@ -81,6 +81,29 @@ export function ScrollProgress() {
   }, []);
 
   useEffect(() => {
+    const targets = "main > section, .page-hero, .content-section, .site-footer, .reveal-on-scroll";
+    if (!("IntersectionObserver" in window)) {
+      document.querySelectorAll(targets).forEach((node) => node.classList.add("is-revealed"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add("is-revealed"); observer.unobserve(entry.target); }
+    }), { threshold: 0.08, rootMargin: "0px 0px -28px 0px" });
+    const observe = (root: ParentNode) => root.querySelectorAll<HTMLElement>(targets).forEach((node) => {
+      if (!node.classList.contains("is-revealed")) observer.observe(node);
+    });
+    observe(document);
+    const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node instanceof HTMLElement) {
+        if (node.matches(targets)) observer.observe(node);
+        observe(node);
+      }
+    })));
+    mutations.observe(document.body, { childList: true, subtree: true });
+    return () => { observer.disconnect(); mutations.disconnect(); };
+  }, [pathname]);
+
+  useEffect(() => {
     let frame = 0;
     const update = () => {
       if (frame) window.cancelAnimationFrame(frame);
