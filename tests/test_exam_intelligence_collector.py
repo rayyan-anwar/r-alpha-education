@@ -10,6 +10,58 @@ SPEC.loader.exec_module(collector)
 
 
 class ExamCollectorTests(unittest.TestCase):
+    def test_redirect_to_external_host_is_rejected_before_following(self):
+        class Response:
+            status_code = 302
+            url = "https://upsc.gov.in/start"
+            headers = {"location": "https://attacker.example/collect"}
+            def close(self):
+                pass
+
+        class Session:
+            calls = []
+            def get(self, url, **kwargs):
+                self.calls.append(url)
+                return Response()
+
+        session = Session()
+        with self.assertRaises(ValueError):
+            collector.get_within_authority(
+                session, "https://upsc.gov.in/start", "upsc.gov.in", (1, 1)
+            )
+        self.assertEqual(session.calls, ["https://upsc.gov.in/start"])
+
+    def test_redirect_within_authority_is_followed(self):
+        class Response:
+            def __init__(self, status_code, url, headers=None):
+                self.status_code = status_code
+                self.url = url
+                self.headers = headers or {}
+            @property
+            def is_redirect(self):
+                return self.status_code in (301, 302, 303, 307, 308) and "location" in self.headers
+            def close(self):
+                pass
+
+        class Session:
+            def __init__(self):
+                self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append(url)
+                if len(self.calls) == 1:
+                    return Response(301, url, {"location": "/calendar"})
+                return Response(200, url)
+
+        session = Session()
+        response = collector.get_within_authority(
+            session, "https://upsc.gov.in/start", "upsc.gov.in", (1, 1)
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(session.calls, [
+            "https://upsc.gov.in/start",
+            "https://upsc.gov.in/calendar",
+        ])
+
     def test_host_allowlist_accepts_authority_subdomains(self):
         self.assertTrue(collector.host_allowed("https://www.upsc.gov.in/exam", "upsc.gov.in"))
         self.assertTrue(collector.host_allowed("https://opportunities.rbi.org.in/", "rbi.org.in"))
