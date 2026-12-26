@@ -1863,3 +1863,31 @@ html[data-theme="dark"] .home-hero-glass {
     background-color: var(--surface) !important;
   }
 }
+
+
+/* Accessible interaction layer: reveal, loading, sliding filters and library actions. */
+.reveal-on-scroll{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.75,.25,1)}
+.reveal-on-scroll.is-revealed{opacity:1;transform:translateY(0)}
+.digital-library-form.is-loading{position:relative;overflow:hidden}
+.digital-library-form.is-loading:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.38) 45%,transparent 65%);transform:translateX(-100%);animation:ra-loading-shimmer 1.15s ease-in-out infinite}
+@keyframes ra-loading-shimmer{to{transform:translateX(100%)}}
+.digital-library-tabs{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--surface-muted)}
+.digital-library-tabs button{flex:0 0 auto;position:relative;z-index:1;border:0;border-radius:999px;padding:10px 14px;background:transparent;color:var(--muted);font:600 10px var(--sans);white-space:nowrap;transition:background .22s ease,color .22s ease,transform .18s ease}
+.digital-library-tabs button.is-active{background:var(--forest);color:#fff;box-shadow:0 4px 12px rgba(20,50,34,.15)}
+html[data-theme="dark"] .digital-library-tabs button.is-active{background:#d7b879;color:#17212b}
+.digital-library-card-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.digital-library-card-title h4{min-width:0;flex:1}
+.library-heart{flex:0 0 34px;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:16px;cursor:pointer;transition:color .2s ease,background .2s ease,transform .2s ease}
+.library-heart.is-favourite{color:#b94b55;background:rgba(185,75,85,.10);border-color:rgba(185,75,85,.28);animation:ra-heart-fill .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes ra-heart-fill{50%{transform:scale(1.24)}}
+.digital-library-item-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}
+.library-add-button{border:1px solid var(--line);border-radius:999px;background:var(--surface-muted);color:var(--ink);padding:9px 12px;font:600 10px var(--sans);cursor:pointer;transition:transform .2s ease,background .2s ease}
+.library-add-button:disabled{opacity:.65;cursor:default}
+.library-add-button.is-flying{animation:ra-basket-fly .62s ease both}
+@keyframes ra-basket-fly{0%{transform:translateY(0) scale(1)}45%{transform:translate(22px,-22px) scale(.82);opacity:.7}100%{transform:translate(42px,-35px) scale(.5);opacity:0}}
+.library-sticky-bar{position:sticky;bottom:14px;z-index:15;display:flex;align-items:center;gap:14px;margin:28px 0;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:var(--shadow-card);backdrop-filter:blur(16px)}
+.library-sticky-bar>div{display:grid;gap:4px;margin-right:auto}.library-sticky-bar>div strong{font:17px var(--serif)}
+.library-sticky-bar details{position:relative}.library-sticky-bar summary{cursor:pointer;font-size:10px;font-weight:700}.library-sticky-bar details ul{position:absolute;right:0;bottom:calc(100% + 12px);width:min(330px,80vw);max-height:260px;overflow:auto;margin:0;padding:10px 14px;list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-card)}
+.library-sticky-bar li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:10px}.library-sticky-bar li a{flex:1}.library-sticky-bar li button,.library-bar-clear{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline;cursor:pointer}.library-bar-clear{padding:8px}
+@media(max-width:600px){.digital-library-tabs{border-radius:14px}.library-sticky-bar{bottom:8px;gap:9px;padding:11px;border-radius:13px}.library-sticky-bar>div strong{font-size:15px}.library-sticky-bar summary{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1;transform:none;transition:none}.digital-library-form.is-loading:after,.library-heart.is-favourite,.library-add-button.is-flying{animation:none}}
