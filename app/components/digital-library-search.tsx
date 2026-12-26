@@ -15,6 +15,23 @@ const tabs: Array<{ id: Tab; label: string }> = [
   { id: "books", label: "Books" }, { id: "papers", label: "Research papers" }, { id: "pdf", label: "Open PDFs" },
 ];
 
+function CountUp({ value }: { value: number }) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setCount(value); return; }
+    let frame = 0;
+    const start = performance.now();
+    const animate = (now: number) => {
+      const progress = Math.min(1, (now - start) / 520);
+      setCount(Math.round(value * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame = window.requestAnimationFrame(animate);
+    };
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
+  }, [value]);
+  return <span>{count}</span>;
+}
+
 export function DigitalLibrarySearch() {
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
@@ -129,26 +146,26 @@ export function DigitalLibrarySearch() {
         {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</button>)}
       </div>
       {message && <p className="digital-library-message" role="status">{message}</p>}
-      {show("videos") && filtered.videos.length > 0 && <section className="digital-library-group"><h3>Video lessons <span>{filtered.videos.length}</span></h3><div className="digital-library-video-grid">
+      {show("videos") && filtered.videos.length > 0 && <section className="digital-library-group"><h3>Video lessons <span><CountUp value={filtered.videos.length} /></span></h3><div className="digital-library-video-grid">
         {filtered.videos.map((video) => <article className="digital-library-video reveal-on-scroll" key={video.id}>
           <div className="digital-library-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(video.id)} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /><a href={"https://www.youtube.com/watch?v=" + encodeURIComponent(video.id)} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
           <div className="digital-library-card-title"><h4>{video.title}</h4><button className={`library-heart${favourites.includes("video:" + video.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("video:" + video.id) ? "Remove video from favourites" : "Save video to favourites"} aria-pressed={favourites.includes("video:" + video.id)} onClick={() => toggleFavourite("video:" + video.id)}>♥</button></div><p>{video.channel}</p>
         </article>)}
       </div></section>}
-      {show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span>{filtered.books.length}</span></h3><div className="digital-library-list">
+      {show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span><CountUp value={filtered.books.length} /></span></h3><div className="digital-library-list">
         {filtered.books.map((book) => <article className="digital-library-item reveal-on-scroll" key={book.key}>
           {book.cover ? <img src={book.cover} alt="" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
           <div className="digital-library-book-copy"><div className="digital-library-card-title"><h4>{book.title}</h4><button className={`library-heart${favourites.includes("book:" + book.key) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("book:" + book.key) ? "Remove book from favourites" : "Save book to favourites"} aria-pressed={favourites.includes("book:" + book.key)} onClick={() => toggleFavourite("book:" + book.key)}>♥</button></div><p>{book.authors}{book.year ? " · " + book.year : ""}</p><div className="digital-library-item-actions"><a href={book.url} target="_blank" rel="noopener noreferrer">View catalogue record ↗</a><button className={`library-add-button${flyingBook === book.key ? " is-flying" : ""}`} type="button" onClick={() => addToReadingList(book)} disabled={readingList.some((item) => item.key === book.key)}>{readingList.some((item) => item.key === book.key) ? "Added to reading list" : "＋ Add to reading list"}</button></div></div>
         </article>)}
       </div></section>}
-      {show("papers") && filtered.papers.length > 0 && <section className="digital-library-group"><h3>Research papers <span>{filtered.papers.length}</span></h3><div className="digital-library-list">
+      {show("papers") && filtered.papers.length > 0 && <section className="digital-library-group"><h3>Research papers <span><CountUp value={filtered.papers.length} /></span></h3><div className="digital-library-list">
         {filtered.papers.map((paper) => <article className="digital-library-paper reveal-on-scroll" key={paper.id}>
           <div><div className="digital-library-card-title"><span className="digital-library-access">{paper.openAccess ? "OPEN ACCESS" : "PUBLISHER ACCESS"}</span><button className={`library-heart${favourites.includes("paper:" + paper.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("paper:" + paper.id) ? "Remove paper from favourites" : "Save paper to favourites"} aria-pressed={favourites.includes("paper:" + paper.id)} onClick={() => toggleFavourite("paper:" + paper.id)}>♥</button></div><h4>{paper.title}</h4><p>{paper.authors}{paper.year ? " · " + paper.year : ""}</p>
             <div className="digital-library-item-actions"><a href={paper.url} target="_blank" rel="noopener noreferrer">Publisher / repository ↗</a>{paper.pdf && <button type="button" onClick={() => setActivePdf(paper)}>Read available PDF</button>}</div>
           </div>
         </article>)}
       </div></section>}
-      {show("pdf") && filtered.pdfs.length > 0 && <section className="digital-library-group"><h3>Open-access PDFs <span>{filtered.pdfs.length}</span></h3><p className="digital-library-small-note">Only PDF links explicitly identified by OpenAlex as open access are offered for preview. The original rights and reuse terms still apply.</p>
+      {show("pdf") && filtered.pdfs.length > 0 && <section className="digital-library-group"><h3>Open-access PDFs <span><CountUp value={filtered.pdfs.length} /></span></h3><p className="digital-library-small-note">Only PDF links explicitly identified by OpenAlex as open access are offered for preview. The original rights and reuse terms still apply.</p>
         {activePdf && <div className="digital-library-pdf-viewer"><div><strong>{activePdf.title}</strong><button type="button" onClick={() => setActivePdf(null)}>Close reader</button></div><iframe src={activePdf.pdf} title={"PDF preview: " + activePdf.title} loading="lazy" /><a href={activePdf.pdf} target="_blank" rel="noopener noreferrer">Open original PDF ↗</a></div>}
         <div className="digital-library-pdf-links">{filtered.pdfs.map((paper) => <button type="button" key={paper.id} onClick={() => setActivePdf(paper)}>{paper.title} <span>Read PDF</span></button>)}</div>
       </section>}
