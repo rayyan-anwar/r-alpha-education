@@ -25,6 +25,41 @@ export function DigitalLibrarySearch() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [activePdf, setActivePdf] = useState<Paper | null>(null);
+  const [readingList, setReadingList] = useState<Book[]>([]);
+  const [flyingBook, setFlyingBook] = useState<string | null>(null);
+  const [favourites, setFavourites] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("r-alpha-library-list") || "[]") as Book[];
+      const liked = JSON.parse(window.localStorage.getItem("r-alpha-library-favourites") || "[]") as string[];
+      setReadingList(Array.isArray(saved) ? saved : []);
+      setFavourites(Array.isArray(liked) ? liked : []);
+    } catch { setReadingList([]); setFavourites([]); }
+  }, []);
+  function toggleFavourite(id: string) {
+    setFavourites((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+      try { window.localStorage.setItem("r-alpha-library-favourites", JSON.stringify(next)); } catch { /* Storage is optional. */ }
+      return next;
+    });
+  }
+  function addToReadingList(book: Book) {
+    setFlyingBook(book.key);
+    setReadingList((current) => {
+      if (current.some((item) => item.key === book.key)) return current;
+      const next = [...current, book];
+      try { window.localStorage.setItem("r-alpha-library-list", JSON.stringify(next)); } catch { /* Storage is optional. */ }
+      return next;
+    });
+    window.setTimeout(() => setFlyingBook(null), 650);
+  }
+  function removeFromReadingList(key: string) {
+    setReadingList((current) => {
+      const next = current.filter((item) => item.key !== key);
+      try { window.localStorage.setItem("r-alpha-library-list", JSON.stringify(next)); } catch { /* Storage is optional. */ }
+      return next;
+    });
+  }
 
   useEffect(() => {
     const scriptId = "r-alpha-google-cse-script";
@@ -82,33 +117,33 @@ export function DigitalLibrarySearch() {
       <h2 id="digital-library-search-title">One topic. <em>Many ways to learn.</em></h2>
       <p>Search videos, books and open-access research together. Results link to their original publishers and repositories.</p>
     </div>
-    <form className="digital-library-form" onSubmit={search}>
+    <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
       <label className="sr-only" htmlFor="digital-library-query">Search a subject or topic</label>
       <input id="digital-library-query" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
       <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
     </form>
     <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>OpenAlex · Open Library · YouTube API (when configured)</span></div>
-    {submitted && <div className="digital-library-results" aria-live="polite">
+    {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
-      <div className="digital-library-tabs" role="group" aria-label="Filter resource type">
-        {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} onClick={() => setTab(item.id)}>{item.label}</button>)}
+      <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
+        {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</button>)}
       </div>
       {message && <p className="digital-library-message" role="status">{message}</p>}
       {show("videos") && filtered.videos.length > 0 && <section className="digital-library-group"><h3>Video lessons <span>{filtered.videos.length}</span></h3><div className="digital-library-video-grid">
-        {filtered.videos.map((video) => <article className="digital-library-video" key={video.id}>
+        {filtered.videos.map((video) => <article className="digital-library-video reveal-on-scroll" key={video.id}>
           <div className="digital-library-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(video.id)} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /><a href={"https://www.youtube.com/watch?v=" + encodeURIComponent(video.id)} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
-          <h4>{video.title}</h4><p>{video.channel}</p>
+          <div className="digital-library-card-title"><h4>{video.title}</h4><button className={`library-heart${favourites.includes("video:" + video.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("video:" + video.id) ? "Remove video from favourites" : "Save video to favourites"} aria-pressed={favourites.includes("video:" + video.id)} onClick={() => toggleFavourite("video:" + video.id)}>♥</button></div><p>{video.channel}</p>
         </article>)}
       </div></section>}
       {show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span>{filtered.books.length}</span></h3><div className="digital-library-list">
-        {filtered.books.map((book) => <article className="digital-library-item" key={book.key}>
+        {filtered.books.map((book) => <article className="digital-library-item reveal-on-scroll" key={book.key}>
           {book.cover ? <img src={book.cover} alt="" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
-          <div><h4>{book.title}</h4><p>{book.authors}{book.year ? " · " + book.year : ""}</p><a href={book.url} target="_blank" rel="noopener noreferrer">View catalogue record ↗</a></div>
+          <div className="digital-library-book-copy"><div className="digital-library-card-title"><h4>{book.title}</h4><button className={`library-heart${favourites.includes("book:" + book.key) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("book:" + book.key) ? "Remove book from favourites" : "Save book to favourites"} aria-pressed={favourites.includes("book:" + book.key)} onClick={() => toggleFavourite("book:" + book.key)}>♥</button></div><p>{book.authors}{book.year ? " · " + book.year : ""}</p><div className="digital-library-item-actions"><a href={book.url} target="_blank" rel="noopener noreferrer">View catalogue record ↗</a><button className={`library-add-button${flyingBook === book.key ? " is-flying" : ""}`} type="button" onClick={() => addToReadingList(book)} disabled={readingList.some((item) => item.key === book.key)}>{readingList.some((item) => item.key === book.key) ? "Added to reading list" : "＋ Add to reading list"}</button></div></div>
         </article>)}
       </div></section>}
       {show("papers") && filtered.papers.length > 0 && <section className="digital-library-group"><h3>Research papers <span>{filtered.papers.length}</span></h3><div className="digital-library-list">
-        {filtered.papers.map((paper) => <article className="digital-library-paper" key={paper.id}>
-          <div><span className="digital-library-access">{paper.openAccess ? "OPEN ACCESS" : "PUBLISHER ACCESS"}</span><h4>{paper.title}</h4><p>{paper.authors}{paper.year ? " · " + paper.year : ""}</p>
+        {filtered.papers.map((paper) => <article className="digital-library-paper reveal-on-scroll" key={paper.id}>
+          <div><div className="digital-library-card-title"><span className="digital-library-access">{paper.openAccess ? "OPEN ACCESS" : "PUBLISHER ACCESS"}</span><button className={`library-heart${favourites.includes("paper:" + paper.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("paper:" + paper.id) ? "Remove paper from favourites" : "Save paper to favourites"} aria-pressed={favourites.includes("paper:" + paper.id)} onClick={() => toggleFavourite("paper:" + paper.id)}>♥</button></div><h4>{paper.title}</h4><p>{paper.authors}{paper.year ? " · " + paper.year : ""}</p>
             <div className="digital-library-item-actions"><a href={paper.url} target="_blank" rel="noopener noreferrer">Publisher / repository ↗</a>{paper.pdf && <button type="button" onClick={() => setActivePdf(paper)}>Read available PDF</button>}</div>
           </div>
         </article>)}
@@ -119,6 +154,7 @@ export function DigitalLibrarySearch() {
       </section>}
       {!filtered.videos.length && !filtered.books.length && !filtered.papers.length && !busy && <p className="digital-library-empty">No results in connected catalogues for this search.</p>}
     </div>}
+    {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
     <section className="digital-library-google" aria-labelledby="digital-library-google-title">
       <div className="eyebrow">GOOGLE WEB DISCOVERY</div>
       <h3 id="digital-library-google-title">Search across the web</h3>
