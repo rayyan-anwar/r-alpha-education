@@ -1851,3 +1851,15 @@ html[data-theme="dark"] .home-hero-glass .hero-aside {
     backdrop-filter: none;
   }
 }
+
+
+html[data-theme="dark"] .global-menu-glass,
+html[data-theme="dark"] .home-hero-glass {
+  background-color: rgba(15, 23, 42, .56) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="dark"] .global-menu-glass,
+  html[data-theme="dark"] .home-hero-glass {
+    background-color: var(--surface) !important;
+  }
+}
