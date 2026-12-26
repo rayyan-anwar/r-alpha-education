@@ -140,14 +140,48 @@ def safe_link(base: str, href: str, allowed_host: str) -> str | None:
     return url
 
 
+def get_within_authority(
+    session: requests.Session,
+    url: str,
+    allowed_host: str,
+    timeout: tuple[int, int],
+    *,
+    stream: bool = False,
+) -> requests.Response:
+    """Follow only redirects that remain inside the approved HTTPS authority."""
+    current = url
+    for _ in range(6):
+        if not host_allowed(current, allowed_host):
+            raise ValueError(f"Request URL outside approved HTTPS authority: {current}")
+        response = session.get(
+            current, timeout=timeout, allow_redirects=False, stream=stream
+        )
+        if response.status_code in (301, 302, 303, 307, 308):
+            location = response.headers.get("location")
+            response.close()
+            if not location:
+                raise requests.TooManyRedirects(f"Redirect without Location header: {current}")
+            next_url = urljoin(current, location)
+            if not host_allowed(next_url, allowed_host):
+                raise ValueError(f"Redirect left approved authority domain: {next_url}")
+            current = next_url
+            continue
+        if 300 <= response.status_code < 400:
+            response.close()
+            raise requests.TooManyRedirects(f"Unsupported redirect status {response.status_code}: {current}")
+        if not host_allowed(response.url, allowed_host):
+            response.close()
+            raise ValueError(f"Response URL outside approved authority domain: {response.url}")
+        return response
+    raise requests.TooManyRedirects(f"Too many redirects while fetching {url}")
+
+
 def robots_allowed(session: requests.Session, url: str, allowed_host: str) -> bool:
     parsed = urlparse(url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
     if origin not in ROBOTS_CACHE:
         robots_url = origin + "/robots.txt"
-        response = session.get(robots_url, timeout=ROBOTS_TIMEOUT, allow_redirects=True)
-        if not host_allowed(response.url, allowed_host):
-            raise ValueError(f"robots.txt redirect left approved authority domain: {response.url}")
+        response = get_within_authority(session, robots_url, allowed_host, ROBOTS_TIMEOUT)
         if response.status_code in (404, 410):
             ROBOTS_CACHE[origin] = None
         elif response.status_code in (401, 403):
@@ -168,10 +202,8 @@ def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tu
     if not robots_allowed(session, url, allowed_host):
         raise PermissionError(f"robots.txt disallows this URL: {url}")
 
-    response = session.get(url, timeout=REQUEST_TIMEOUT, allow_redirects=True, stream=True)
+    response = get_within_authority(session, url, allowed_host, REQUEST_TIMEOUT, stream=True)
     response.raise_for_status()
-    if not host_allowed(response.url, allowed_host):
-        raise ValueError(f"Redirect left approved authority domain: {response.url}")
 
     length = response.headers.get("content-length")
     if length and int(length) > MAX_DOCUMENT_BYTES:
