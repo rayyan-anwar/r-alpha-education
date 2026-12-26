@@ -1955,3 +1955,34 @@ main>section.is-revealed,.page-hero.is-revealed,.content-section.is-revealed,.si
   .floating-header-actions .theme-toggle{min-width:32px;padding:7px 6px}
   .floating-header-actions .header-action{padding:7px 6px;font-size:8px}
 }
+
+/* Refined grow-open menu: expands and gently scales out from the three-dot trigger. */
+.global-menu-glass{
+  animation:ra-menu-grow .72s cubic-bezier(.16,1,.3,1) both!important;
+  transform-origin:calc(100% - 40px) 38px;
+  will-change:clip-path,transform;
+}
+@keyframes ra-menu-grow{
+  0%{clip-path:circle(0 at calc(100% - 40px) 38px);transform:scale(.94);opacity:.72}
+  58%{clip-path:circle(112vmax at calc(100% - 40px) 38px);transform:scale(1.008);opacity:1}
+  100%{clip-path:circle(160vmax at calc(100% - 40px) 38px);transform:scale(1);opacity:1}
+}
+.global-menu-panel .global-menu-heading,
+.global-menu-panel .global-menu-group,
+.global-menu-panel .global-menu-auth{
+  animation:ra-menu-content-grow .48s cubic-bezier(.2,.8,.2,1) both;
+}
+.global-menu-panel .global-menu-group:nth-of-type(2){animation-delay:.08s}
+.global-menu-panel .global-menu-group:nth-of-type(3){animation-delay:.14s}
+.global-menu-panel .global-menu-group:nth-of-type(4){animation-delay:.20s}
+.global-menu-panel .global-menu-group:nth-of-type(5){animation-delay:.26s}
+@keyframes ra-menu-content-grow{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .global-menu-glass,.global-menu-panel .global-menu-heading,
+  .global-menu-panel .global-menu-group,.global-menu-panel .global-menu-auth{
+    animation:none!important;transform:none!important;clip-path:none!important;opacity:1!important
+  }
+}
