@@ -322,7 +322,11 @@ def main() -> None:
                         "last_seen_at": utc_now(),
                     }
                     if existing and existing[0]["content_hash"] != digest:
+                        # Old review metadata must not make changed content look reviewed.
                         payload["verification_status"] = "pending_review"
+                        payload["reviewed_by"] = None
+                        payload["reviewed_at"] = None
+                        payload["review_note"] = None
                     rest(
                         session, api, service_key, "POST",
                         "/exam_notice_candidates",
