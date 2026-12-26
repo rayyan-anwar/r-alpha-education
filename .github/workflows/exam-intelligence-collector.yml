@@ -44,7 +44,17 @@ jobs:
         run: python -m unittest discover -s tests -p "test_exam_intelligence_collector.py" -v
 
       - name: Collect official exam notices
+        if: ${{ env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/exam_intelligence_collector.py
+
+      - name: Explain collector was skipped because credentials are not configured
+        if: ${{ env.SUPABASE_URL == '' || env.SUPABASE_SERVICE_ROLE_KEY == '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          echo "::warning::Collector tests passed, but database collection was skipped because SUPABASE_URL and/or SUPABASE_SERVICE_ROLE_KEY is not configured in GitHub Actions repository secrets."
+          echo "Add both secrets in repository Settings > Secrets and variables > Actions to enable live collection."
