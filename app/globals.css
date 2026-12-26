@@ -1783,3 +1783,71 @@ html[data-theme="dark"] .practice-section-tab.is-active{background:#d7b879;borde
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* Aceternity Liquid Glass integration */
+.global-menu-glass {
+  display: block;
+  width: min(430px, 92vw);
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+  border-radius: 0;
+  flex: 0 0 auto;
+}
+.global-menu-glass .global-menu-panel {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  box-shadow: none;
+  border-right: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+}
+.home-hero-glass {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 170px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 46%, transparent);
+  box-shadow: 0 18px 48px rgba(19, 35, 26, .10);
+}
+.home-hero-glass .hero-aside {
+  min-height: 170px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 42%, transparent);
+  backdrop-filter: blur(14px);
+}
+.home-hero-glass .hero-aside p {
+  color: var(--ink);
+}
+html[data-theme="dark"] .global-menu-glass .global-menu-panel {
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  border-right-color: rgba(255, 255, 255, .14);
+}
+html[data-theme="dark"] .home-hero-glass {
+  background: rgba(15, 23, 42, .38);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, .28);
+}
+html[data-theme="dark"] .home-hero-glass .hero-aside {
+  background: rgba(15, 23, 42, .30);
+  border-color: rgba(255, 255, 255, .16);
+}
+@media (max-width: 600px) {
+  .home-hero-glass,
+  .home-hero-glass .hero-aside {
+    min-height: 0;
+  }
+  .home-hero-glass .hero-aside {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .global-menu-glass .global-menu-panel,
+  .home-hero-glass .hero-aside {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
