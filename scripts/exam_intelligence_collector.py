@@ -269,6 +269,12 @@ def main() -> None:
                 )
             if not host_allowed(source["url"], configured_host):
                 raise ValueError(f"Source URL is not HTTPS on its approved host: {source['url']}")
+            registered_url = db["listing_url"].strip()
+            if registered_url.rstrip("/") != source["url"].strip().rstrip("/"):
+                raise ValueError(
+                    f"Source URL mismatch: config has {source['url']}, "
+                    f"Supabase registry has {registered_url}; reconcile before collecting."
+                )
 
             # Fetch once. The same checked response is used for both text and link extraction.
             listing_text, listing_final_url, listing_type, listing_status, listing_html = fetch_document(
