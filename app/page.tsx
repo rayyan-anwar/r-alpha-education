@@ -1,6 +1,7 @@
 import { SiteHeader } from "./components/site-header";
 import { SiteFooter } from "./components/site-footer";
 import { InfinityMark } from "./components/infinity-mark";
+import { LiquidGlass } from "@/components/ui/liquid-glass";
 
 const pathways = [
   { n: "01", title: "Learn", desc: "Find structured learning, subject guidance and teachers who make difficult ideas easier to understand.", href: "/learn", action: "Explore learning" },
@@ -23,7 +24,7 @@ export default function Home() {
         <h1>Make your next<br /><em>move count.</em></h1>
         <p className="hero-intro">A student-first place to explore learning resources, prepare for exams and follow education and career opportunities back to their original sources.</p>
         <div className="hero-actions"><a className="button button-dark" href="/learn">Start exploring <span>↗</span></a><a className="underlined-link" href="/library">Explore the student library ↗</a></div>
-      </div><aside className="hero-aside"><span className="aside-label">OUR PROMISE</span><p>Useful information should be easy to find. The original source should always be one click away.</p><div className="aside-bottom"><span>01</span><span>LEARN WITH PURPOSE</span></div></aside></div>
+      </div><LiquidGlass className="home-hero-glass" radius={22} scale={26} aberration={3} bevelDepth={10} frost={0.62} tint={0.12}><aside className="hero-aside"><span className="aside-label">OUR PROMISE</span><p>Useful information should be easy to find. The original source should always be one click away.</p><div className="aside-bottom"><span>01</span><span>LEARN WITH PURPOSE</span></div></aside></LiquidGlass></div>
       <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div><div className="overview-motion-note" aria-hidden="true"><span>LEARN</span><i /><span>PRACTISE</span><i /><span>PROGRESS</span></div>
     </section>
     <section className="pathway-section page-wrap"><div className="section-intro"><div><span className="eyebrow">THE STUDENT JOURNEY</span><h2>One step at a time.<br /><em>All the way forward.</em></h2></div><p>From choosing what to study to finding where it can take you, bring the important steps together.</p></div>
