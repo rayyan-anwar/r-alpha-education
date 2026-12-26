@@ -100,6 +100,7 @@ export function ScrollProgress() {
     return () => { observer.disconnect(); mutations.disconnect(); };
   }, [pathname]);
 
+  useEffect(() => {
     let frame = 0;
     const update = () => {
       if (frame) window.cancelAnimationFrame(frame);
