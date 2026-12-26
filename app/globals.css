@@ -1946,3 +1946,12 @@ main>section.is-revealed,.page-hero.is-revealed,.content-section.is-revealed,.si
 @media(prefers-reduced-motion:reduce){
  .global-menu-backdrop,.global-menu-glass,#main-content,main>section,.page-hero,.content-section,.site-footer{animation:none!important;transition:none!important;transform:none!important;opacity:1!important;clip-path:none!important}
 }
+
+/* Final navigation motion correction: the drawer itself expands from the menu trigger.
+   Do not also translate its inner page from the left. */
+.global-menu-panel{animation:none!important;transform:none!important}
+@media(max-width:390px){
+  .floating-header-actions{right:54px;gap:3px}
+  .floating-header-actions .theme-toggle{min-width:32px;padding:7px 6px}
+  .floating-header-actions .header-action{padding:7px 6px;font-size:8px}
+}
