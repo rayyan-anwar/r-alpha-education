@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Discover official exam notices and queue evidence for editorial verification.
 
-This collector never publishes exam dates. It only stores source-linked candidates
-with extracted date mentions and a content hash for change detection.
+This collector never publishes exam dates. It stores source-linked candidates,
+unverified date mentions and hashes for change detection.
 """
 from __future__ import annotations
 
@@ -12,53 +12,104 @@ import os
 import re
 import sys
 import time
-from urllib.robotparser import RobotFileParser
-from urllib.parse import quote
 from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
 from urllib.parse import urljoin, urlparse, urldefrag
+from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
-from io import BytesIO
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
-API = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1"
-KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-HEADERS = {
-    "apikey": KEY,
-    "Authorization": f"Bearer {KEY}",
-    "Content-Type": "application/json",
-    "Prefer": "resolution=merge-duplicates,return=minimal",
-}
-SESSION = requests.Session()
-SESSION.headers.update({
-    "User-Agent": "RAlphaExamIntelligence/1.0 (+https://r-alpha-education.vercel.app; official-notice-monitor)",
-    "Accept": "text/html,application/pdf,application/rss+xml,application/xml;q=0.9,*/*;q=0.8",
-})
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = ROOT / "config" / "exam-sources.json"
+USER_AGENT = "RAlphaExamIntelligence/1.1 (+https://r-alpha-education.vercel.app; official-notice-monitor)"
+REQUEST_TIMEOUT = (8, 22)
+ROBOTS_TIMEOUT = (6, 10)
+MAX_DOCUMENT_BYTES = 15 * 1024 * 1024
+MAX_TEXT_CHARS = 120_000
+MAX_PDF_PAGES = 30
+MAX_LINKS_PER_SOURCE = 100
+MAX_DOCUMENTS_PER_SOURCE = 12
+RUN_BUDGET_SECONDS = 24 * 60
 KEYWORDS = re.compile(
     r"(exam|examination|recruitment|notification|calendar|admit.?card|answer.?key|"
     r"result|application|registration|corrigendum|postpon|schedule|vacan|"
     r"jee|neet|cuet|ugc.?net|ctet|nda|cds|cgl|chsl|rrb|ibps|po/mt|"
-    r"preliminary|mains|civil services)", re.I
+    r"preliminary|mains|civil services|notice board)", re.I
 )
 DATE_PATTERNS = [
-    re.compile(r"\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:20)?\d{2}\b"),
-    re.compile(r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}\b", re.I),
-    re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+20\d{2}\b", re.I),
+    re.compile(r"\\b(?:0?[1-9]|[12]\\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:20)?\\d{2}\\b"),
+    re.compile(r"\\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{1,2},?\\s+20\\d{2}\\b", re.I),
+    re.compile(r"\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+20\\d{2}\\b", re.I),
 ]
 TYPE_RULES = [
-    ("admit_card", r"admit.?card|hall.?ticket"),
+    ("admit_card", r"admit.?card|hall.?ticket|call.?letter"),
     ("answer_key", r"answer.?key|response.?sheet"),
-    ("result", r"\bresult\b|merit.?list|score.?card"),
+    ("result", r"\\bresult\\b|merit.?list|score.?card"),
     ("application", r"application|registration|apply.?online|last.?date"),
     ("exam_schedule", r"exam|examination|calendar|schedule|postpon"),
     ("recruitment", r"recruitment|vacan|selection|advertisement"),
 ]
+ROBOTS_CACHE: dict[str, RobotFileParser | None] = {}
 
-def rest(method: str, path: str, **kwargs):
-    response = SESSION.request(method, API + path, headers=HEADERS, timeout=35, **kwargs)
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def make_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(
+        total=3,
+        connect=3,
+        read=2,
+        status=3,
+        backoff_factor=0.7,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset({"GET", "HEAD"}),
+        respect_retry_after_header=True,
+    )
+    adapter = HTTPAdapter(max_retries=retry, pool_connections=10, pool_maxsize=10)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/pdf,application/rss+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-IN,en;q=0.9",
+    })
+    return session
+
+
+def rest(session: requests.Session, api: str, key: str, method: str, path: str, **kwargs):
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+    }
+    if method.upper() == "POST":
+        headers["Prefer"] = "resolution=merge-duplicates,return=minimal"
+    response = session.request(method, api + path, headers=headers, timeout=REQUEST_TIMEOUT, **kwargs)
     response.raise_for_status()
     return response
+
+
+def host_allowed(url: str, allowed_host: str) -> bool:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    allowed = allowed_host.lower().rstrip(".")
+    return (
+        parsed.scheme == "https"
+        and bool(host)
+        and parsed.username is None
+        and parsed.password is None
+        and (parsed.port is None or parsed.port == 443)
+        and (host == allowed or host.endswith("." + allowed))
+    )
+
 
 def classify(title: str, text: str) -> str:
     value = title + " " + text[:3000]
@@ -67,8 +118,9 @@ def classify(title: str, text: str) -> str:
             return kind
     return "other"
 
-def dates_in(text: str):
-    found = []
+
+def dates_in(text: str) -> list[dict[str, str]]:
+    found: list[str] = []
     for pattern in DATE_PATTERNS:
         for match in pattern.finditer(text):
             value = match.group(0).strip()
@@ -76,136 +128,260 @@ def dates_in(text: str):
                 found.append(value)
     return [{"mention": value, "status": "unverified"} for value in found[:40]]
 
-def safe_link(base: str, href: str, allowed_host: str):
+
+def safe_link(base: str, href: str, allowed_host: str) -> str | None:
     url = urldefrag(urljoin(base, href))[0]
-    parsed = urlparse(url)
-    host = (parsed.hostname or "").lower()
-    if parsed.scheme not in ("http", "https"):
+    if not host_allowed(url, allowed_host):
         return None
-    if not (host == allowed_host or host.endswith("." + allowed_host)):
-        return None
-    if parsed.path.lower().endswith((".jpg", ".jpeg", ".png", ".gif", ".zip", ".xlsx", ".docx")):
+    path = urlparse(url).path.lower()
+    if path.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".zip",
+                      ".xlsx", ".xls", ".docx", ".doc", ".pptx", ".ppt")):
         return None
     return url
 
-def fetch_text(url: str, allowed_host: str):
-    parsed = urlparse(url)
-    host = (parsed.hostname or "").lower()
-    if not (host == allowed_host or host.endswith("." + allowed_host)):
-        raise ValueError(f"URL outside approved authority domain: {url}")
-    robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
-    robots_response = SESSION.get(robots_url, timeout=15)
-    if robots_response.status_code not in (404, 410):
-        robots_response.raise_for_status()
-        parser = RobotFileParser()
-        parser.set_url(robots_url)
-        parser.parse(robots_response.text.splitlines())
-        if not parser.can_fetch(SESSION.headers["User-Agent"], url):
-            raise PermissionError(f"robots.txt disallows this URL: {url}")
-    response = SESSION.get(url, timeout=45, allow_redirects=True)
-    response.raise_for_status()
-    final_host = (urlparse(response.url).hostname or "").lower()
-    if not (final_host == allowed_host or final_host.endswith("." + allowed_host)):
-        raise ValueError(f"Redirect left approved authority domain: {response.url}")
-    content_type = response.headers.get("content-type", "").lower()
-    if "pdf" in content_type or response.content[:4] == b"%PDF":
-        reader = PdfReader(BytesIO(response.content))
-        text = "\n".join((page.extract_text() or "") for page in reader.pages[:30])
-        return text[:120000], response.url, response.status_code
-    soup = BeautifulSoup(response.text, "html.parser")
-    for node in soup(["script", "style", "noscript", "nav", "footer"]):
-        node.decompose()
-    return soup.get_text(" ", strip=True)[:120000], response.url, response.status_code
 
-def main():
-    config_path = os.path.join(os.path.dirname(__file__), "..", "config", "exam-sources.json")
-    with open(config_path, encoding="utf-8") as handle:
-        config = json.load(handle)
-    db_sources = rest("GET", "/exam_source_registry?select=id,source_key,listing_url,allowed_host,enabled").json()
-    by_key = {item["source_key"]: item for item in db_sources}
-    run_summary = []
-    for source in config["sources"]:
-        db = by_key.get(source["key"])
-        if not db or not db["enabled"]:
+def robots_allowed(session: requests.Session, url: str, allowed_host: str) -> bool:
+    parsed = urlparse(url)
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    if origin not in ROBOTS_CACHE:
+        robots_url = origin + "/robots.txt"
+        response = session.get(robots_url, timeout=ROBOTS_TIMEOUT, allow_redirects=True)
+        if not host_allowed(response.url, allowed_host):
+            raise ValueError(f"robots.txt redirect left approved authority domain: {response.url}")
+        if response.status_code in (404, 410):
+            ROBOTS_CACHE[origin] = None
+        elif response.status_code in (401, 403):
+            raise PermissionError(f"robots.txt denies automated access for {origin}")
+        else:
+            response.raise_for_status()
+            parser = RobotFileParser()
+            parser.set_url(robots_url)
+            parser.parse(response.text.splitlines())
+            ROBOTS_CACHE[origin] = parser
+    parser = ROBOTS_CACHE[origin]
+    return parser is None or parser.can_fetch(USER_AGENT, url)
+
+
+def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tuple[str, str, str, int]:
+    if not host_allowed(url, allowed_host):
+        raise ValueError(f"URL outside approved HTTPS authority domain: {url}")
+    if not robots_allowed(session, url, allowed_host):
+        raise PermissionError(f"robots.txt disallows this URL: {url}")
+
+    response = session.get(url, timeout=REQUEST_TIMEOUT, allow_redirects=True, stream=True)
+    response.raise_for_status()
+    if not host_allowed(response.url, allowed_host):
+        raise ValueError(f"Redirect left approved authority domain: {response.url}")
+
+    length = response.headers.get("content-length")
+    if length and int(length) > MAX_DOCUMENT_BYTES:
+        raise ValueError(f"Document exceeds {MAX_DOCUMENT_BYTES // (1024 * 1024)} MB limit")
+
+    chunks = []
+    size = 0
+    for chunk in response.iter_content(chunk_size=64 * 1024):
+        if not chunk:
             continue
+        size += len(chunk)
+        if size > MAX_DOCUMENT_BYTES:
+            response.close()
+            raise ValueError(f"Document exceeds {MAX_DOCUMENT_BYTES // (1024 * 1024)} MB limit")
+        chunks.append(chunk)
+    content = b"".join(chunks)
+    content_type = response.headers.get("content-type", "").lower()
+    status = response.status_code
+    final_url = response.url
+    response.close()
+
+    if "pdf" in content_type or content.startswith(b"%PDF"):
+        reader = PdfReader(BytesIO(content), strict=False)
+        pages = reader.pages[:MAX_PDF_PAGES]
+        text = "\\n".join((page.extract_text() or "") for page in pages)
+    else:
+        encoding = response.encoding or "utf-8"
+        html = content.decode(encoding, errors="replace")
+        soup = BeautifulSoup(html, "html.parser")
+        for node in soup(["script", "style", "noscript", "nav", "footer", "header"]):
+            node.decompose()
+        text = soup.get_text(" ", strip=True)
+    return text[:MAX_TEXT_CHARS], final_url, content_type, status
+
+
+def discover_links(html_text: str, listing_url: str, allowed_host: str) -> dict[str, str]:
+    # The listing text has already been downloaded once and checked against robots.txt.
+    soup = BeautifulSoup(html_text, "html.parser")
+    candidates: dict[str, str] = {}
+    for anchor in soup.find_all("a", href=True):
+        title = anchor.get_text(" ", strip=True)
+        url = safe_link(listing_url, anchor["href"], allowed_host)
+        if not url or not title or not KEYWORDS.search(title + " " + url):
+            continue
+        candidates[url] = title[:500]
+        if len(candidates) >= MAX_LINKS_PER_SOURCE:
+            break
+    return candidates
+
+
+def main() -> None:
+    supabase_url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not supabase_url or not service_key:
+        raise SystemExit(
+            "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY. "
+            "Add both as GitHub Actions repository secrets; never commit them."
+        )
+    if not supabase_url.startswith("https://"):
+        raise SystemExit("SUPABASE_URL must use HTTPS.")
+
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    session = make_session()
+    api = supabase_url + "/rest/v1"
+    db_sources = rest(
+        session, api, service_key, "GET",
+        "/exam_source_registry",
+        params={"select": "id,source_key,listing_url,allowed_host,enabled"},
+    ).json()
+    by_key = {item["source_key"]: item for item in db_sources}
+    deadline = time.monotonic() + RUN_BUDGET_SECONDS
+    run_summary: list[dict[str, object]] = []
+
+    for source in config.get("sources", []):
+        if time.monotonic() >= deadline:
+            run_summary.append({"source": source.get("key", "unknown"), "status": "skipped", "error": "run time budget reached"})
+            continue
+        source_key = source["key"]
+        db = by_key.get(source_key)
+        if not db or not db["enabled"]:
+            run_summary.append({"source": source_key, "status": "skipped", "error": "not registered or disabled in Supabase"})
+            continue
+
         source_id = db["id"]
-        started = datetime.now(timezone.utc).isoformat()
+        started = utc_now()
         seen = 0
+        item_errors: list[str] = []
         try:
-            listing_text, final_url, status = fetch_text(source["url"], source["host"])
-            # Parse the listing separately to discover notice/document links.
-            listing_response = SESSION.get(source["url"], timeout=45)
-            listing_response.raise_for_status()
-            soup = BeautifulSoup(listing_response.text, "html.parser")
-            candidates = {}
-            for anchor in soup.find_all("a", href=True):
-                title = anchor.get_text(" ", strip=True)
-                url = safe_link(source["url"], anchor["href"], source["host"])
-                if not url or not title or not KEYWORDS.search(title + " " + url):
-                    continue
-                candidates[url] = title[:500]
-            # If the landing page itself is a calendar or notice document, include it.
-            if KEYWORDS.search(source["url"]):
-                candidates.setdefault(source["url"], source["name"] + " official exam calendar/notices")
-            for url, title in list(candidates.items())[:80]:
+            configured_host = source["host"].lower().rstrip(".")
+            registered_host = db["allowed_host"].lower().rstrip(".")
+            if configured_host != registered_host:
+                raise ValueError(
+                    f"Configured host {configured_host} does not match database allowlist {registered_host}"
+                )
+            if not host_allowed(source["url"], configured_host):
+                raise ValueError(f"Source URL is not HTTPS on its approved host: {source['url']}")
+
+            # Fetch once. The same checked response is used for both text and link extraction.
+            listing_text, listing_final_url, listing_type, listing_status = fetch_document(
+                session, source["url"], configured_host
+            )
+            candidates: dict[str, str] = {}
+            if "html" in listing_type or "xml" in listing_type or not listing_type:
+                candidates = discover_links(listing_text, listing_final_url, configured_host)
+            if not candidates and KEYWORDS.search(listing_text[:6000]):
+                # Some official portals expose the notice content directly on the landing page.
+                candidates[listing_final_url] = source["name"] + " official notices listing"
+
+            for url, title in list(candidates.items())[:MAX_DOCUMENTS_PER_SOURCE]:
+                if time.monotonic() >= deadline - 20:
+                    item_errors.append("run time budget reached; remaining links deferred")
+                    break
                 try:
-                    body, canonical, item_status = fetch_text(url, source["host"])
+                    body, canonical, _content_type, _status = fetch_document(
+                        session, url, configured_host
+                    )
                     if not KEYWORDS.search(title + " " + body[:5000]):
                         continue
-                    combined = (title + "\n" + body).strip()
+                    combined = (title + "\\n" + body).strip()
                     digest = hashlib.sha256(combined.encode("utf-8", "ignore")).hexdigest()
                     existing = rest(
-                        "GET",
-                        "/exam_notice_candidates?select=id,content_hash,verification_status,publication_status"
-                        f"&source_id=eq.{source_id}&canonical_url=eq.{quote(canonical, safe='')}"
+                        session, api, service_key, "GET",
+                        "/exam_notice_candidates",
+                        params={
+                            "select": "id,content_hash,verification_status,publication_status",
+                            "source_id": f"eq.{source_id}",
+                            "canonical_url": f"eq.{canonical}",
+                            "limit": "1",
+                        },
                     ).json()
                     payload = {
                         "source_id": source_id,
                         "canonical_url": canonical,
-                        "title": title,
+                        "title": title[:500],
                         "notice_type": classify(title, body),
                         "exam_name": source["name"],
                         "extracted_dates": dates_in(body),
                         "source_excerpt": body[:6000],
                         "content_hash": digest,
                         "confidence": 0.0,
-                        "last_seen_at": datetime.now(timezone.utc).isoformat(),
+                        "last_seen_at": utc_now(),
                     }
                     if existing and existing[0]["content_hash"] != digest:
-                        # Changed source content must be re-reviewed before it can be trusted.
                         payload["verification_status"] = "pending_review"
-                    rest("POST", "/exam_notice_candidates?on_conflict=source_id,canonical_url", json=payload)
+                    rest(
+                        session, api, service_key, "POST",
+                        "/exam_notice_candidates",
+                        params={"on_conflict": "source_id,canonical_url"},
+                        json=payload,
+                    )
                     seen += 1
-                    time.sleep(0.25)
-                except Exception as item_error:
-                    print(f"NOTICE_ERROR {source['key']} {url}: {item_error}", file=sys.stderr)
-            rest("PATCH", f"/exam_source_registry?id=eq.{source_id}", json={
-                "last_checked_at": datetime.now(timezone.utc).isoformat(),
-                "last_success_at": datetime.now(timezone.utc).isoformat(),
-                "last_http_status": status,
-                "last_error": None,
+                    time.sleep(0.2)
+                except Exception as item_error:  # one bad notice must not stop its authority
+                    item_errors.append(f"{url}: {str(item_error)[:350]}")
+
+            now = utc_now()
+            warning = "; ".join(item_errors[:5])[:1500] or None
+            rest(
+                session, api, service_key, "PATCH",
+                "/exam_source_registry",
+                params={"id": f"eq.{source_id}"},
+                json={
+                    "last_checked_at": now,
+                    "last_success_at": now,
+                    "last_http_status": listing_status,
+                    "last_error": warning,
+                },
+            )
+            rest(
+                session, api, service_key, "POST", "/collector_runs",
+                json={
+                    "source_name": source["name"],
+                    "authority_type": "official",
+                    "status": "success",
+                    "items_seen": seen,
+                    "started_at": started,
+                    "finished_at": now,
+                    "error_message": warning,
+                },
+            )
+            status_label = "partial" if item_errors else ("success" if seen else "empty")
+            run_summary.append({
+                "source": source_key, "status": status_label,
+                "items_seen": seen, "listing_http_status": listing_status,
+                "listing_url": listing_final_url, "item_errors": len(item_errors),
             })
-            rest("POST", "/collector_runs", json={
-                "source_name": source["name"], "authority_type": "official",
-                "status": "success", "items_seen": seen,
-                "started_at": started, "finished_at": datetime.now(timezone.utc).isoformat()
-            })
-            run_summary.append({"source": source["key"], "status": "success", "items_seen": seen})
         except Exception as error:
             message = str(error)[:1500]
-            rest("PATCH", f"/exam_source_registry?id=eq.{source_id}", json={
-                "last_checked_at": datetime.now(timezone.utc).isoformat(),
-                "last_error": message,
-            })
-            rest("POST", "/collector_runs", json={
-                "source_name": source["name"], "authority_type": "official",
-                "status": "failed", "items_seen": seen, "error_message": message,
-                "started_at": started, "finished_at": datetime.now(timezone.utc).isoformat()
-            })
-            run_summary.append({"source": source["key"], "status": "failed", "error": message})
+            now = utc_now()
+            rest(
+                session, api, service_key, "PATCH",
+                "/exam_source_registry",
+                params={"id": f"eq.{source_id}"},
+                json={"last_checked_at": now, "last_error": message},
+            )
+            rest(
+                session, api, service_key, "POST", "/collector_runs",
+                json={
+                    "source_name": source["name"], "authority_type": "official",
+                    "status": "failed", "items_seen": seen, "error_message": message,
+                    "started_at": started, "finished_at": now,
+                },
+            )
+            run_summary.append({"source": source_key, "status": "failed", "error": message})
+
     print(json.dumps({"sources": run_summary}, indent=2))
-    if not run_summary or all(item["status"] == "failed" for item in run_summary):
-        raise SystemExit("No source completed successfully")
+    successful = [item for item in run_summary if item["status"] in ("success", "partial", "empty")]
+    if not successful:
+        raise SystemExit("No official source completed successfully; inspect the per-source errors above.")
+
 
 if __name__ == "__main__":
     main()
