@@ -1920,7 +1920,7 @@ html[data-theme="dark"] .floating-header-actions .header-signup{background:#d7b8
 main>section,.page-hero,.content-section,.site-footer{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.25,1)}
 main>section.is-revealed,.page-hero.is-revealed,.content-section.is-revealed,.site-footer.is-revealed{opacity:1;transform:translateY(0)}
 @keyframes ra-menu-backdrop{from{opacity:0}to{opacity:1}}
-@keyframes ra-menu-from-dots{0%{clip-path:circle(0 at calc(100% - 40px) 38px);opacity:.8}100%{clip-path:circle(150% at calc(100% - 40px) 38px);opacity:1}}
+@keyframes ra-menu-from-dots{0%{clip-path:circle(0 at calc(100% - 40px) 38px);opacity:.8}100%{clip-path:circle(160vmax at calc(100% - 40px) 38px);opacity:1}}
 @keyframes ra-fullpage-enter{from{opacity:.5;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){
  .floating-brand{top:13px!important;left:12px!important}
