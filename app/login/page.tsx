@@ -16,15 +16,21 @@ export default async function LoginPage({ searchParams }: Props) {
       <h1>Choose your<br /><em>workspace.</em></h1>
       <p className="auth-lead">{isSignup ? "Choose the account you want to create." : "Select how you want to use R-Alpha Education."} Browse public learning resources without signing in.</p>
       <div className="auth-role-grid">
-        <Link className="auth-role-card" href={"/login?role=student" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">01</span><strong>R-Scholar <span>(Student)</span></strong><span>Learn, practise, track progress and explore opportunities.</span><b>{isSignup ? "Join as R-Scholar ↗" : "R-Scholar login ↗"}</b></Link>
-        <Link className="auth-role-card" href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">02</span><strong>R-Mentor <span>(Teacher)</span></strong><span>Teach, publish reviewed courses and build your educator profile.</span><b>{isSignup ? "Join as R-Mentor ↗" : "R-Mentor login ↗"}</b></Link>
+        <Link className="auth-role-card" href={"/login?role=student" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">01</span><strong>R-Scholar <span>(Student)</span></strong><span>Learn, practise, track progress and explore opportunities.</span><b>{isSignup ? "Join as student ↗" : "Student login ↗"}</b></Link>
+        <Link className="auth-role-card" href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">02</span><strong>R-Mentor <span>(Teacher)</span></strong><span>Teach, publish reviewed courses and build your educator profile.</span><b>{isSignup ? "Join as teacher ↗" : "Teacher login ↗"}</b></Link>
+        <Link className="auth-role-card" href={"/login?role=coaching_owner" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">03</span><strong>Coaching partner <span>(Centre owner)</span></strong><span>Register your institute, manage batches, students and learning resources.</span><b>{isSignup ? "Register a centre ↗" : "Centre login ↗"}</b></Link>
+        <Link className="auth-role-card" href="/login?role=admin"><span className="auth-role-icon">04</span><strong>R-Alpha Admin <span>(Restricted)</span></strong><span>Secure administration and coaching verification access.</span><b>Admin login ↗</b></Link>
       </div>
       <p className="auth-footnote">{isSignup ? "Already registered?" : "New to R-Alpha Education?"} <Link className="underlined-link" href={isSignup ? "/login" : "/login?mode=signup"}>{isSignup ? "Sign in" : "Create an account"}</Link></p>
       <Link className="underlined-link" href="/">Continue as a guest</Link>
     </section></main><SiteFooter />
   </>;
 
-  const isTeacher = role === "teacher";\n  const isOwner = role === "coaching_owner";\n  const isAdmin = role === "admin";\n  const roleTitle = isTeacher ? "R-Mentor" : isOwner ? "Coaching Partner" : isAdmin ? "R-Alpha Admin" : "R-Scholar";\n  const destination = isTeacher ? "/teach/apply" : isOwner ? "/coaching/register" : isAdmin ? "/admin" : "/dashboard";
+  const isTeacher = role === "teacher";
+  const isOwner = role === "coaching_owner";
+  const isAdmin = role === "admin";
+  const roleTitle = isTeacher ? "R-Mentor" : isOwner ? "Coaching Partner" : isAdmin ? "R-Alpha Admin" : "R-Scholar";
+  const destination = isTeacher ? "/teach/apply" : isOwner ? "/coaching/register" : isAdmin ? "/admin" : "/dashboard";
   return <>
     <SiteHeader />
     <main id="main-content" className="page-wrap auth-page"><section className="auth-card">
