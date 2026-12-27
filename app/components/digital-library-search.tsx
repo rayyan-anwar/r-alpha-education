@@ -98,10 +98,11 @@ export function DigitalLibrarySearch() {
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
-      const cse = (window as Window & { google?: { search?: { cse?: { element?: {
+      type GoogleCSEWindow = Window & { google?: { search?: { cse?: { element?: {
         getElement?: (name: string) => { execute: (query: string) => void } | null;
         render?: (config: { div: string; tag: string; gname: string; attributes: { as_sitesearch: string } }) => void;
-      } } } }).google?.search?.cse?.element;
+      } } } } };
+      const cse = (window as GoogleCSEWindow).google?.search?.cse?.element;
       if (cse) {
         let element = cse.getElement?.("ndliResults");
         if (!element) {
