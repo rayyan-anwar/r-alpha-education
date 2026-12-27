@@ -146,3 +146,119 @@ export async function reviewCoachingCourse(form: FormData) {
   revalidatePath("/coaching");
   revalidatePath("/admin/coaching");
 }
+
+async function ownedCentre(form: FormData, supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const centreId = text(form, "centre_id", 80);
+  if (!centreId) redirect("/coaching/dashboard");
+  const { data } = await supabase.from("coaching_centres").select("id,verification_status").eq("id", centreId).eq("owner_id", userId).maybeSingle();
+  if (!data) redirect("/coaching/dashboard?error=Centre+access+could+not+be+verified");
+  return data;
+}
+
+export async function addCoachingBatch(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const title = text(form, "title", 160);
+  const start = text(form, "start_date", 10) || null;
+  const end = text(form, "end_date", 10) || null;
+  const capacity = Number(text(form, "capacity", 8)) || null;
+  if (title.length < 2 || (start && end && end < start) || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1))) redirect("/coaching/dashboard?error=Check+the+batch+details");
+  const { error } = await supabase.from("coaching_batches").insert({ centre_id: centre.id, title, start_date: start, end_date: end, capacity, timetable: text(form, "timetable", 1200), status: "active" });
+  if (error) redirect("/coaching/dashboard?error=Batch+could+not+be+created");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function addCoachingStudent(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const fullName = text(form, "full_name", 120);
+  const email = text(form, "email", 254).toLowerCase();
+  const phone = text(form, "phone", 24);
+  const batchId = text(form, "batch_id", 80) || null;
+  if (fullName.length < 2 || !email.includes("@") || phone.length < 7) redirect("/coaching/dashboard?error=Check+the+student+details");
+  if (batchId) {
+    const { data: batch } = await supabase.from("coaching_batches").select("id").eq("id", batchId).eq("centre_id", centre.id).maybeSingle();
+    if (!batch) redirect("/coaching/dashboard?error=Selected+batch+does+not+belong+to+your+centre");
+  }
+  const { error } = await supabase.from("coaching_students").insert({ centre_id: centre.id, batch_id: batchId, full_name: fullName, email, phone });
+  if (error) redirect("/coaching/dashboard?error=Student+could+not+be+added.+Check+whether+the+email+is+already+registered.");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function addCoachingStaff(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const fullName = text(form, "full_name", 120);
+  const email = text(form, "email", 254).toLowerCase();
+  if (fullName.length < 2 || !email.includes("@")) redirect("/coaching/dashboard?error=Check+the+staff+details");
+  const { error } = await supabase.from("coaching_staff").insert({ centre_id: centre.id, full_name: fullName, email, phone: text(form, "phone", 24) || null, designation: text(form, "designation", 100) || "Faculty" });
+  if (error) redirect("/coaching/dashboard?error=Staff+record+could+not+be+added");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function markCoachingAttendance(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const studentId = text(form, "student_id", 80);
+  const date = text(form, "session_date", 10);
+  const status = text(form, "status", 20);
+  if (!studentId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !["present", "absent", "late", "excused"].includes(status)) redirect("/coaching/dashboard?error=Invalid+attendance+entry");
+  const { data: student } = await supabase.from("coaching_students").select("id,batch_id").eq("id", studentId).eq("centre_id", centre.id).maybeSingle();
+  if (!student) redirect("/coaching/dashboard?error=Student+not+found");
+  const { error } = await supabase.from("coaching_attendance").upsert({ centre_id: centre.id, batch_id: student.batch_id, student_id: student.id, session_date: date, status, marked_by: userId, marked_at: new Date().toISOString() }, { onConflict: "student_id,session_date" });
+  if (error) redirect("/coaching/dashboard?error=Attendance+could+not+be+saved");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function addCoachingFee(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const studentId = text(form, "student_id", 80);
+  const amount = Number(text(form, "amount_inr", 12));
+  if (!studentId || !Number.isInteger(amount) || amount <= 0 || amount > 10000000) redirect("/coaching/dashboard?error=Enter+a+valid+fee+amount");
+  const { data: student } = await supabase.from("coaching_students").select("id").eq("id", studentId).eq("centre_id", centre.id).maybeSingle();
+  if (!student) redirect("/coaching/dashboard?error=Student+not+found");
+  const { error } = await supabase.from("coaching_fee_records").insert({ centre_id: centre.id, student_id: student.id, amount_inr: amount, due_date: text(form, "due_date", 10) || null, notes: text(form, "notes", 500) });
+  if (error) redirect("/coaching/dashboard?error=Fee+record+could+not+be+created");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function updateCoachingFeeStatus(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const id = text(form, "fee_id", 80);
+  const status = text(form, "status", 20);
+  if (!id || !["due", "paid", "waived"].includes(status)) redirect("/coaching/dashboard");
+  const { error } = await supabase.from("coaching_fee_records").update({ status, paid_at: status === "paid" ? new Date().toISOString() : null, payment_reference: text(form, "payment_reference", 180) || null }).eq("id", id).eq("centre_id", centre.id);
+  if (error) redirect("/coaching/dashboard?error=Fee+status+could+not+be+updated");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function publishCoachingAnnouncement(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const title = text(form, "title", 160);
+  const body = text(form, "body", 3000);
+  if (title.length < 3 || body.length < 3) redirect("/coaching/dashboard?error=Announcement+needs+a+title+and+message");
+  const { error } = await supabase.from("coaching_announcements").insert({ centre_id: centre.id, title, body, audience: "students", published_at: new Date().toISOString(), created_by: userId });
+  if (error) redirect("/coaching/dashboard?error=Announcement+could+not+be+published");
+  revalidatePath("/coaching/dashboard");
+}
+
+export async function addCoachingLiveSession(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const title = text(form, "title", 180);
+  const start = new Date(text(form, "starts_at", 40));
+  const end = new Date(text(form, "ends_at", 40));
+  const meetingUrl = text(form, "meeting_url", 500);
+  const batchId = text(form, "batch_id", 80) || null;
+  if (title.length < 3 || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start || !meetingUrl.startsWith("https://")) redirect("/coaching/dashboard?error=Check+the+live+session+details");
+  if (batchId) {
+    const { data: batch } = await supabase.from("coaching_batches").select("id").eq("id", batchId).eq("centre_id", centre.id).maybeSingle();
+    if (!batch) redirect("/coaching/dashboard?error=Selected+batch+does+not+belong+to+your+centre");
+  }
+  const { error } = await supabase.from("coaching_live_sessions").insert({ centre_id: centre.id, batch_id: batchId, title, starts_at: start.toISOString(), ends_at: end.toISOString(), meeting_url: meetingUrl, status: "scheduled" });
+  if (error) redirect("/coaching/dashboard?error=Live+session+could+not+be+scheduled");
+  revalidatePath("/coaching/dashboard");
+}
