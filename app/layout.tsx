@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { ScrollProgress } from "./components/site-effects";
 
@@ -27,5 +28,5 @@ export const metadata: Metadata = {
 const themeInit = `(function(){try{var t=localStorage.getItem("r-alpha-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head><body><ScrollProgress />{children}</body></html>;
+  return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head><body><ScrollProgress />{children}<Link className="floating-feedback-link" href="/feedback" aria-label="Send feedback to R-Alpha Education">Feedback <span aria-hidden="true">↗</span></Link></body></html>;
 }
