@@ -2095,7 +2095,7 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 .coaching-content{padding-top:1rem}
 .coaching-filter{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:1rem;align-items:end;padding:1.25rem;border:1px solid var(--line);border-radius:1.25rem;background:var(--surface)}
 .coaching-filter label,.coaching-form label,.coaching-enquiry-details label,.coaching-review-form label{display:grid;gap:.45rem;font-size:.78rem;letter-spacing:.02em;color:var(--muted)}
-.coaching-filter input,.coaching-filter select,.coaching-form input,.coaching-form select,.coaching-form textarea,.coaching-enquiry-details input,.coaching-enquiry-details textarea,.coaching-review-form textarea,.coaching-workspace-panel select{width:100%;min-height:2.8rem;border:1px solid var(--line);border-radius:.65rem;padding:.7rem .8rem;background:var(--surface);color:var(--foreground);font:inherit}
+.coaching-filter input,.coaching-filter select,.coaching-form input,.coaching-form select,.coaching-form textarea,.coaching-enquiry-details input,.coaching-enquiry-details textarea,.coaching-review-form textarea,.coaching-workspace-panel select{width:100%;min-height:2.8rem;border:1px solid var(--line);border-radius:.65rem;padding:.7rem .8rem;background:var(--surface);color:var(--ink);font:inherit}
 .coaching-list-heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin:3.5rem 0 1.4rem}
 .coaching-list-heading h2{font-size:clamp(1.8rem,4vw,3rem);margin:.35rem 0}
 .coaching-list-heading>span{font-size:.78rem;color:var(--muted)}
@@ -2103,7 +2103,7 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 .coaching-centre-card,.coaching-workspace-panel,.coaching-admin-card{min-width:0;padding:1.4rem;border:1px solid var(--line);border-radius:1.1rem;background:var(--surface)}
 .coaching-card-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem}
 .coaching-card-top img,.coaching-monogram{width:3.2rem;height:3.2rem;border-radius:.8rem;object-fit:cover}
-.coaching-monogram{display:grid;place-items:center;background:var(--foreground);color:var(--background);font-size:1.4rem;font-weight:700}
+.coaching-monogram{display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:1.4rem;font-weight:700}
 .coaching-verified,.coaching-tags span{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .coaching-centre-card h3{font-size:1.45rem;margin:.2rem 0}
 .coaching-centre-card>p{color:var(--muted);font-size:.88rem}
@@ -2126,13 +2126,13 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 .coaching-form legend{padding:0 .4rem;font-size:.8rem;font-weight:700}
 .coaching-checks{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem}
 .coaching-checks label{display:flex;align-items:center;gap:.5rem;font-size:.82rem}
-.coaching-checks input{width:1rem;min-height:1rem;accent-color:var(--foreground)}
+.coaching-checks input{width:1rem;min-height:1rem;accent-color:var(--ink)}
 .coaching-form button{justify-self:start}
 .coaching-alert,.coaching-success{padding:.85rem 1rem;border-radius:.7rem;font-size:.85rem;background:var(--surface);border:1px solid var(--line)}
 .coaching-alert{border-color:#b66b55;color:#a64c36}
 .coaching-success{border-color:#4d9973;color:#28744f}
 .coaching-status-line{display:flex;flex-wrap:wrap;gap:1rem;font-size:.82rem;color:var(--muted)}
-.coaching-status-line strong{text-transform:capitalize;color:var(--foreground)}
+.coaching-status-line strong{text-transform:capitalize;color:var(--ink)}
 .coaching-workspace-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
 .coaching-workspace-panel h2{font-size:1.6rem;margin:.35rem 0}
 .coaching-workspace-panel>p{font-size:.86rem;color:var(--muted)}
@@ -2143,12 +2143,12 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 .coaching-enquiry-row p{margin:.2rem 0;font-size:.85rem}
 .coaching-enquiry-row form{display:flex;gap:.5rem;align-items:center;margin-top:.4rem}
 .coaching-enquiry-row form select{max-width:10rem;min-height:2.3rem}
-.coaching-enquiry-row form button{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;background:transparent;color:var(--foreground)}
+.coaching-enquiry-row form button{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;background:transparent;color:var(--ink)}
 .coaching-admin-list{display:grid;gap:1rem}
 .coaching-admin-card h2{margin:.5rem 0}
 .coaching-admin-card p{font-size:.88rem;color:var(--muted)}
 .coaching-review-form{display:grid;gap:.8rem;margin-top:1rem}
 .coaching-review-form button{justify-self:start}
-.button-outline{border:1px solid var(--line);background:transparent;color:var(--foreground);border-radius:999px;padding:.75rem 1.2rem}
+.button-outline{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.75rem 1.2rem}
 @media(max-width:900px){.coaching-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.coaching-filter button{grid-column:1/-1}.coaching-centre-grid,.coaching-workspace-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.coaching-filter,.coaching-form-grid{grid-template-columns:1fr}.coaching-form .coaching-span{grid-column:auto}.coaching-list-heading{align-items:start;flex-direction:column}.coaching-centre-card,.coaching-workspace-panel{padding:1rem}.coaching-hero .hero-actions{align-items:flex-start;flex-direction:column}.coaching-enquiry-details form{gap:.65rem}}
