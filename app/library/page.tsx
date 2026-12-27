@@ -14,7 +14,8 @@ const resourceTypes = [
   ["03", "Open research", "Explore scholarly works and identify publisher-provided open-access copies."],
   ["04", "PDF reading", "Preview PDFs when a repository explicitly identifies an open-access file."],
   ["05", "Official learning portals", "Search DIKSHA, SWAYAM, NCERT, NROER and other original providers."],
-  ["06", "NDLI discovery", "Search NDLI’s learning collection through its official portal, with links back to the original resource providers."],
+  ["06", "NDLI learning collection", "Use NDLI resources on R-Alpha with NDLI attribution under the permission confirmed to our platform."],
+  ["07", "Open-licensed learning", "Discover reusable textbooks, open courses and media from DIKSHA, OER Commons, Wikibooks and other repositories, subject to each item’s licence."],
 ];
 
 export default function LibraryPage() {
@@ -32,7 +33,7 @@ export default function LibraryPage() {
       <DigitalLibrarySearch />
       <div className="section-intro compact library-resource-intro">
         <div><span className="eyebrow">WHAT YOU CAN DISCOVER</span><h2>One search.<br /><em>Different formats.</em></h2></div>
-        <p>Search availability depends on each catalogue, NDLI access rules and the original publisher&apos;s access conditions.</p>
+        <p>NDLI resources are presented with NDLI attribution under the permission confirmed to R-Alpha. Other repositories are subject to their item-level licences and original publisher conditions.</p>
       </div>
       <div className="question-source-grid">
         {resourceTypes.map(([number, title, detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">LEARNING RESOURCE</span></div><h4>{title}</h4><p>{detail}</p></article>)}
@@ -40,7 +41,7 @@ export default function LibraryPage() {
       <div className="verification-panel library-ndli-panel">
         <span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span>
         <h3>NDLI access permission received.</h3>
-        <p>NDLI has confirmed by email that R-Alpha may access its website and use its content. Students can search the official NDLI collection from the link below and open resources at NDLI or their original provider. We preserve source attribution and respect registration, access and copyright conditions attached to individual resources.</p>
+        <p>NDLI has confirmed by email that R-Alpha may access its website and use its content. NDLI resources are attributed to NDLI. Students can explore the official collection and use its learning material through R-Alpha while respecting any access or registration requirements that apply to individual resources.</p>
         <p><a className="underlined-link" href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Search the official NDLI collection ↗</a></p>
       </div>
       <div className="section-intro compact source-section-heading">
@@ -53,7 +54,7 @@ export default function LibraryPage() {
         <Link href="/roadmap"><span className="directory-number">03</span><span><strong>Study roadmap</strong><small>Organise your weekly learning routine.</small></span><b>↗</b></Link>
         <Link href="/analytics"><span className="directory-number">04</span><span><strong>Learning analytics</strong><small>Review your practice and progress.</small></span><b>↗</b></Link>
       </div>
-      <p className="roadmap-footnote">Search metadata comes from OpenAlex and Open Library; video discovery uses the existing YouTube API route when configured. Third-party materials remain under their original owners&apos; licences. R-Alpha does not claim ownership or redistribute content.</p>
+      <p className="roadmap-footnote">Search metadata comes from OpenAlex and Open Library; video discovery uses the existing YouTube API route when configured. Additional open-education sources are surfaced with item-level licence checks. R-Alpha credits original creators and does not imply ownership of third-party works.</p>
     </section>
   </main><SiteFooter /></>;
 }
