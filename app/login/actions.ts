@@ -4,10 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: FormDataEntryValue | string | null) {
   const candidate = String(value ?? "");
-  const allowed = ["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/courses", "/opportunities", "/scholarships", "/calendar", "/teach", "/teacher", "/teachers", "/teach/apply", "/assignments", "/classroom", "/messages", "/notifications", "/library", "/student", "/certificates"];
+  const allowed = ["/dashboard", "/account", "/passport", "/roadmap", "/practice", "/courses", "/opportunities", "/scholarships", "/calendar", "/teach", "/teacher", "/teachers", "/teach/apply", "/assignments", "/classroom", "/messages", "/notifications", "/library", "/student", "/certificates", "/coaching", "/coaching/register", "/coaching/dashboard", "/coaching/student", "/coaching/staff", "/admin", "/admin/coaching"];
   return allowed.some((path) => candidate === path || candidate.startsWith(path + "/")) ? candidate : "/dashboard";
 }
-function selectedRole(value: FormDataEntryValue | null) { return value === "teacher" ? "teacher" : "student"; }
+function selectedRole(value: FormDataEntryValue | null) { return ["teacher", "coaching_owner", "admin"].includes(String(value)) ? String(value) : "student"; }
 function callbackUrl(next: string) {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://r-alpha-education.vercel.app";
   return site + "/auth/callback?next=" + encodeURIComponent(next);
@@ -18,7 +18,7 @@ export async function signUpWithEmail(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const role = selectedRole(formData.get("role"));
-  const next = role === "teacher" ? "/teach/apply" : "/dashboard";
+  const next = role === "teacher" ? "/teach/apply" : role === "coaching_owner" ? "/coaching/register" : role === "admin" ? "/admin" : "/dashboard";
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) redirect("/login?mode=signup&role=" + role + "&error=signup");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: callbackUrl(next), data: { full_name: name, name } } });
@@ -36,7 +36,7 @@ export async function signInWithPassword(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?role=" + role + "&error=credentials");
-  if (role === "teacher") {
+  if (role === "admin") {\n    const { data: claims } = await supabase.auth.getClaims();\n    const userId = String(claims?.claims?.sub ?? "");\n    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);\n    if ((roles ?? []).some((item) => item.role === "admin")) redirect("/admin");\n    await supabase.auth.signOut();\n    redirect("/login?role=admin&error=credentials");\n  }\n  if (role === "coaching_owner") {\n    const { data: claims } = await supabase.auth.getClaims();\n    const userId = String(claims?.claims?.sub ?? "");\n    const { data: centre } = await supabase.from("coaching_centres").select("id").eq("owner_id", userId).limit(1).maybeSingle();\n    redirect(centre ? "/coaching/dashboard" : "/coaching/register");\n  }\n  if (role === "teacher") {
     const { data: claims } = await supabase.auth.getClaims();
     const userId = String(claims?.claims?.sub ?? "");
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
@@ -52,7 +52,7 @@ export async function signInWithPassword(formData: FormData) {
 export async function sendMagicLink(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role = selectedRole(formData.get("role"));
-  const next = role === "teacher" ? "/teach/apply" : safeNext(formData.get("next"));
+  const next = role === "teacher" ? "/teach/apply" : role === "coaching_owner" ? "/coaching/register" : role === "admin" ? "/admin" : safeNext(formData.get("next"));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/login?role=" + role + "&error=email");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl(next), shouldCreateUser: true } });
