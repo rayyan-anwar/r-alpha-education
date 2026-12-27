@@ -214,6 +214,7 @@ export function DigitalLibrarySearch() {
           <div className="digital-library-card-title"><h4>{video.title}</h4><button className={`library-heart${favourites.includes("video:" + video.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("video:" + video.id) ? "Remove video from favourites" : "Save video to favourites"} aria-pressed={favourites.includes("video:" + video.id)} onClick={() => toggleFavourite("video:" + video.id)}>♥</button></div><p>{video.channel}</p>
         </article>)}
       </div></section>}
+      {providerIs("youtube") && filtered.videos.length === 0 && !busy && <section className="digital-library-group digital-library-youtube-fallback"><h3>YouTube lesson search</h3><p>Direct video search is available even when the YouTube Data API is not configured. Results open on YouTube and are provided by the original creators.</p><a href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(submitted)} target="_blank" rel="noopener noreferrer">Open YouTube results for this topic ↗</a></section>}
       {providerIs("openlibrary") && show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span><CountUp value={filtered.books.length} /></span></h3><div className="digital-library-list">
         {filtered.books.map((book) => <article className="digital-library-item reveal-on-scroll" key={book.key}>
           {book.cover ? <img src={book.cover} alt="" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
