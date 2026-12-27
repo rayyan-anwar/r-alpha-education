@@ -6,7 +6,7 @@ import { submitCoachingEnquiry } from "./actions";
 
 export const metadata = { title: "Coaching centres", description: "Discover reviewed coaching centres, courses and exam preparation programmes across India." };
 
-type Search = { q?: string; city?: string; exam?: string; mode?: string; maxFee?: string; error?: string; enquiry?: string };
+type CoachingCourseItem = { id: string; title: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; duration: string };\ntype CoachingCentreItem = { id: string; name: string; slug: string; description: string; logo_url: string | null; phone: string; contact_email: string; website_url: string | null; address: string; city: string; state: string; delivery_modes: string[]; exam_categories: string[]; coaching_courses: CoachingCourseItem[] };\ntype Search = { q?: string; city?: string; exam?: string; mode?: string; maxFee?: string; error?: string; enquiry?: string };
 export default async function CoachingPage({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -17,8 +17,8 @@ export default async function CoachingPage({ searchParams }: { searchParams: Pro
   const { data: rawCentres } = await query;
   const term = (params.q ?? "").trim().toLowerCase().slice(0, 80);
   const maxFee = params.maxFee && Number.isFinite(Number(params.maxFee)) ? Number(params.maxFee) : null;
-  const centres = (rawCentres ?? []).filter((centre: any) => {
-    const matchesTerm = !term || centre.name.toLowerCase().includes(term) || (centre.description ?? "").toLowerCase().includes(term) || (centre.coaching_courses ?? []).some((course: any) => course.title.toLowerCase().includes(term) || course.exam_category.toLowerCase().includes(term));
+  const centres = (rawCentres ?? []).filter((centre: CoachingCentreItem) => {
+    const matchesTerm = !term || centre.name.toLowerCase().includes(term) || (centre.description ?? "").toLowerCase().includes(term) || (centre.coaching_courses ?? []).some((course: CoachingCourseItem) => course.title.toLowerCase().includes(term) || course.exam_category.toLowerCase().includes(term));
     const matchesFee = maxFee === null || (centre.coaching_courses ?? []).some((course: any) => course.fee_inr > 0 && course.fee_inr <= maxFee);
     return matchesTerm && matchesFee;
   });
