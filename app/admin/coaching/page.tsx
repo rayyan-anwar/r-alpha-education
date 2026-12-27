@@ -1,0 +1,19 @@
+import { redirect } from "next/navigation";
+import { SiteHeader } from "@/app/components/site-header";
+import { SiteFooter } from "@/app/components/site-footer";
+import { createClient } from "@/lib/supabase/server";
+import { reviewCoachingCentre } from "@/app/coaching/actions";
+
+export const metadata = { title: "Coaching centre review queue" };
+export default async function AdminCoachingPage() {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub ? String(claims.claims.sub) : null;
+  if (!userId) redirect("/login?next=%2Fadmin%2Fcoaching");
+  const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  if (!role) redirect("/admin");
+  const { data: centres } = await supabase.from("coaching_centres").select("*").eq("verification_status", "pending_review").order("created_at");
+  return <><SiteHeader/><main id="main-content" className="page-wrap content-section"><section className="page-hero"><span className="eyebrow">ADMIN / PARTNER QUALITY</span><h1>Coaching centre<br/><em>review queue.</em></h1><p className="page-lead">Check identity, contact details and the submitted profile before publishing a centre. Approval is a platform review, not government accreditation.</p></section>
+    {(centres ?? []).length===0 ? <div className="calendar-empty"><h2>Queue is clear.</h2><p>No coaching centre applications are waiting for review.</p></div> : <div className="coaching-admin-list">{(centres ?? []).map((centre:any)=><article className="coaching-admin-card" key={centre.id}><span className="eyebrow">APPLICATION · {new Date(centre.created_at).toLocaleDateString("en-IN")}</span><h2>{centre.name}</h2><p>{centre.address}, {centre.city}, {centre.state} {centre.pincode}</p><p>{centre.contact_email} · {centre.phone}</p><p>{centre.description}</p><p>Modes: {centre.delivery_modes.join(", ")} · Focus: {centre.exam_categories.join(", ") || "Not specified"}</p>{centre.website_url && <a href={centre.website_url} target="_blank" rel="noopener noreferrer">Centre website ↗</a>}<form action={reviewCoachingCentre} className="coaching-review-form"><input type="hidden" name="centre_id" value={centre.id}/><label>Review note<textarea name="reviewer_note" rows={2} maxLength={1000}/></label><button className="button button-dark" name="decision" value="verified">Verify & publish</button><button className="button button-outline" name="decision" value="rejected">Reject</button></form></article>)}</div>}
+  </main><SiteFooter/></>;
+}
