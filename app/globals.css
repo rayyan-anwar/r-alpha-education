@@ -2077,3 +2077,15 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 @media(prefers-reduced-motion:reduce){
  .digital-library-form,.digital-library-form button,.digital-library-official>div a{transition:none!important}
 }
+
+/* Unified topic search: NDLI-indexed records appear inline with the same query. */
+.digital-library-ndli-results{margin:28px 0;padding:clamp(18px,3vw,28px);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--surface) 94%,transparent)}
+.digital-library-ndli-results .digital-library-result-head{margin-bottom:8px}
+.digital-library-ndli-results .digital-library-result-head strong{font-size:clamp(20px,3vw,27px)}
+.digital-library-ndli-results .digital-library-small-note{max-width:850px;color:var(--muted);font-size:10px;line-height:1.7}
+.digital-library-ndli-results .gsc-control-cse{padding:0!important;border:0!important;background:transparent!important}
+.digital-library-ndli-results .gsc-webResult.gsc-result{border-color:var(--line)!important;background:transparent!important}
+.digital-library-ndli-results .gsc-webResult.gsc-result:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--surface) 75%,transparent)!important}
+.digital-library-ndli-results .gs-title,.digital-library-ndli-results .gs-title *{color:var(--ink)!important}
+.digital-library-ndli-results .gs-snippet,.digital-library-ndli-results .gs-visibleUrl{color:var(--muted)!important}
+.digital-library-ndli-results .gsc-cursor-box{border-color:var(--line)!important}

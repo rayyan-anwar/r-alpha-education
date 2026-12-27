@@ -94,6 +94,32 @@ export function DigitalLibrarySearch() {
   }
 
   useEffect(() => {
+    if (!submitted) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      type GoogleCSEWindow = Window & { google?: { search?: { cse?: { element?: {
+        getElement?: (name: string) => { execute: (query: string) => void } | null;
+        render?: (config: { div: string; tag: string; gname: string; attributes: { as_sitesearch: string } }) => void;
+      } } } } };
+      const cse = (window as GoogleCSEWindow).google?.search?.cse?.element;
+      if (cse) {
+        let element = cse.getElement?.("ndliResults");
+        if (!element) {
+          cse.render?.({ div: "ndli-results", tag: "searchresults-only", gname: "ndliResults", attributes: { as_sitesearch: "ndl.iitkgp.ac.in" } });
+          element = cse.getElement?.("ndliResults");
+        }
+        if (element) {
+          element.execute(submitted);
+          window.clearInterval(timer);
+        }
+      }
+      if (attempts >= 24) window.clearInterval(timer);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [submitted]);
+
+  useEffect(() => {
     const scriptId = "r-alpha-google-cse-script";
     if (document.getElementById(scriptId)) return;
     const script = document.createElement("script");
@@ -158,6 +184,13 @@ export function DigitalLibrarySearch() {
     <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
+      <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
+        <div className="digital-library-result-head"><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong id="ndli-search-results-title">NDLI resources for “{submitted}”</strong></div>
+        <p className="digital-library-small-note">Showing NDLI pages indexed by the connected Google Programmable Search Engine. Open each record at NDLI to view its resource type, education level, provider and access details.</p>
+        <div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" />
+        <p className="digital-library-small-note">NDLI attribution is retained. Resource access may depend on the original provider and NDLI registration.</p>
+      </section>
+
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
         {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</button>)}
       </div>
@@ -197,9 +230,9 @@ export function DigitalLibrarySearch() {
     </section>
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
-      <div>{[["DIKSHA","site:diksha.gov.in"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
-      <p>NDLI discovery is linked to its official search portal. Open each result at NDLI or the original content provider and follow the access, registration and reuse conditions shown there.</p>
+      <div>{[["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
+      <p>NDLI content is presented with NDLI attribution under the permission confirmed to R-Alpha. For other repositories, check each item’s licence before reuse. Commercial reuse is limited to public-domain, CC BY and CC BY-SA materials unless the rights holder grants additional permission. NC content is excluded from commercial reuse; ND content must remain unmodified.</p>
     </div>
-    <p className="digital-library-disclaimer">R-Alpha does not copy or redistribute third-party material. PDF previews are shown only for records identified as open access; verify the individual licence before reuse. NDLI resources are discovered through the official portal; access restrictions and the rights of original content providers are respected.</p>
+    <p className="digital-library-disclaimer">NDLI resources are attributed to NDLI under the permission confirmed to R-Alpha. Other third-party resources remain governed by their individual rights and licences. Open-access status alone does not grant redistribution rights. For commercial reuse, use public-domain, CC BY or CC BY-SA items only unless separate permission is obtained. Respect attribution, share-alike and no-derivatives conditions.</p>
   </section>;
 }
