@@ -12,10 +12,16 @@ export default async function CoachingPage({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
   let query = supabase.from("coaching_centres").select("id,name,slug,description,logo_url,phone,contact_email,website_url,address,city,state,delivery_modes,exam_categories,coaching_courses(id,title,exam_category,subject,level,delivery_mode,fee_inr,duration)").eq("verification_status", "verified").eq("publication_status", "published").order("name").limit(60);
   if (params.city) query = query.ilike("city", "%" + params.city.slice(0, 80) + "%");
-  if (params.q) query = query.or("name.ilike.%" + params.q.replace(/[,%()]/g, " ").slice(0, 80) + "%,description.ilike.%" + params.q.replace(/[,%()]/g, " ").slice(0, 80) + "%");
   if (params.exam) query = query.contains("exam_categories", [params.exam.slice(0, 60)]);
   if (params.mode && ["online", "offline", "hybrid"].includes(params.mode)) query = query.contains("delivery_modes", [params.mode]);
-  const { data: rawCentres } = await query;\n  const term = (params.q ?? "").trim().toLowerCase().slice(0, 80);\n  const maxFee = params.maxFee && Number.isFinite(Number(params.maxFee)) ? Number(params.maxFee) : null;\n  const centres = (rawCentres ?? []).filter((centre: any) => {\n    const matchesTerm = !term || centre.name.toLowerCase().includes(term) || (centre.description ?? "").toLowerCase().includes(term) || (centre.coaching_courses ?? []).some((course: any) => course.title.toLowerCase().includes(term) || course.exam_category.toLowerCase().includes(term));\n    const matchesFee = maxFee === null || (centre.coaching_courses ?? []).some((course: any) => course.fee_inr <= maxFee);\n    return matchesTerm && matchesFee;\n  });
+  const { data: rawCentres } = await query;
+  const term = (params.q ?? "").trim().toLowerCase().slice(0, 80);
+  const maxFee = params.maxFee && Number.isFinite(Number(params.maxFee)) ? Number(params.maxFee) : null;
+  const centres = (rawCentres ?? []).filter((centre: any) => {
+    const matchesTerm = !term || centre.name.toLowerCase().includes(term) || (centre.description ?? "").toLowerCase().includes(term) || (centre.coaching_courses ?? []).some((course: any) => course.title.toLowerCase().includes(term) || course.exam_category.toLowerCase().includes(term));
+    const matchesFee = maxFee === null || (centre.coaching_courses ?? []).some((course: any) => course.fee_inr > 0 && course.fee_inr <= maxFee);
+    return matchesTerm && matchesFee;
+  });
   const { data: claims } = await supabase.auth.getClaims();
   const signedIn = Boolean(claims?.claims?.sub);
   return <><SiteHeader /><main id="main-content"><section className="page-hero page-wrap coaching-hero">
