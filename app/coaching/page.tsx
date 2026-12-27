@@ -6,7 +6,9 @@ import { submitCoachingEnquiry } from "./actions";
 
 export const metadata = { title: "Coaching centres", description: "Discover reviewed coaching centres, courses and exam preparation programmes across India." };
 
-type CoachingCourseItem = { id: string; title: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; duration: string };\ntype CoachingCentreItem = { id: string; name: string; slug: string; description: string; logo_url: string | null; phone: string; contact_email: string; website_url: string | null; address: string; city: string; state: string; delivery_modes: string[]; exam_categories: string[]; coaching_courses: CoachingCourseItem[] };\ntype Search = { q?: string; city?: string; exam?: string; mode?: string; maxFee?: string; error?: string; enquiry?: string };
+type CoachingCourseItem = { id: string; title: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; duration: string };
+type CoachingCentreItem = { id: string; name: string; slug: string; description: string; logo_url: string | null; phone: string; contact_email: string; website_url: string | null; address: string; city: string; state: string; delivery_modes: string[]; exam_categories: string[]; coaching_courses: CoachingCourseItem[] };
+type Search = { q?: string; city?: string; exam?: string; mode?: string; maxFee?: string; error?: string; enquiry?: string };
 export default async function CoachingPage({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
   const supabase = await createClient();
