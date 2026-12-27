@@ -30,7 +30,7 @@ export default function LibraryPage() {
       </div>
       <div className="library-search-hero-anchor"><DigitalLibrarySearch /></div>
     </section>
-    <section className="content-section page-wrap" id="smart-library-search">
+    <section className="content-section page-wrap">
       <div className="section-intro compact library-resource-intro">
         <div><span className="eyebrow">WHAT YOU CAN DISCOVER</span><h2>One search.<br /><em>Different formats.</em></h2></div>
         <p>NDLI resources are presented with NDLI attribution under the permission confirmed to R-Alpha. Other repositories are subject to their item-level licences and original publisher conditions.</p>
