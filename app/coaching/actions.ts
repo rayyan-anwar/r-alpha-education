@@ -20,6 +20,8 @@ async function signedIn() {
 
 export async function registerCoachingCentre(form: FormData) {
   const { supabase, userId } = await signedIn();
+  const { data: existingCentre } = await supabase.from("coaching_centres").select("id").eq("owner_id", userId).limit(1).maybeSingle();
+  if (existingCentre) redirect("/coaching/dashboard?error=This+account+already+manages+a+coaching+centre");
   const name = text(form, "name", 160);
   const email = text(form, "contact_email", 254).toLowerCase();
   const phone = text(form, "phone", 24);
