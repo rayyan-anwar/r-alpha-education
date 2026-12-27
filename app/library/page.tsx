@@ -14,7 +14,7 @@ const resourceTypes = [
   ["03", "Open research", "Explore scholarly works and identify publisher-provided open-access copies."],
   ["04", "PDF reading", "Preview PDFs when a repository explicitly identifies an open-access file."],
   ["05", "Official learning portals", "Search DIKSHA, SWAYAM, NCERT, NROER and other original providers."],
-  ["06", "NDLI discovery", "Continue to the official NDLI portal while formal integration permission is pending."],
+  ["06", "NDLI discovery", "Search NDLI’s learning collection through its official portal, with links back to the original resource providers."],
 ];
 
 export default function LibraryPage() {
@@ -32,16 +32,16 @@ export default function LibraryPage() {
       <DigitalLibrarySearch />
       <div className="section-intro compact library-resource-intro">
         <div><span className="eyebrow">WHAT YOU CAN DISCOVER</span><h2>One search.<br /><em>Different formats.</em></h2></div>
-        <p>Search availability depends on each catalogue and the original publisher&apos;s access conditions.</p>
+        <p>Search availability depends on each catalogue, NDLI access rules and the original publisher&apos;s access conditions.</p>
       </div>
       <div className="question-source-grid">
         {resourceTypes.map(([number, title, detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">LEARNING RESOURCE</span></div><h4>{title}</h4><p>{detail}</p></article>)}
       </div>
       <div className="verification-panel library-ndli-panel">
         <span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span>
-        <h3>NDLI integration is being handled through its official permission process.</h3>
-        <p>R-Alpha has requested guidance on authorised search integration, metadata display, previews and technical access. Until NDLI confirms the permitted method, students can use its official portal directly. We do not scrape or mirror NDLI content.</p>
-        <p><a className="underlined-link" href="https://ndl.iitkgp.ac.in/" target="_blank" rel="noopener noreferrer">Visit the official NDLI portal ↗</a></p>
+        <h3>NDLI access permission received.</h3>
+        <p>NDLI has confirmed by email that R-Alpha may access its website and use its content. Students can search the official NDLI collection from the link below and open resources at NDLI or their original provider. We preserve source attribution and respect registration, access and copyright conditions attached to individual resources.</p>
+        <p><a className="underlined-link" href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Search the official NDLI collection ↗</a></p>
       </div>
       <div className="section-intro compact source-section-heading">
         <div><span className="eyebrow">CONTINUE LEARNING ON R-ALPHA</span><h2>Your study tools<br /><em>stay connected.</em></h2></div>
