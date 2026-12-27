@@ -1,0 +1,16 @@
+create index if not exists coaching_announcements_created_by_idx on public.coaching_announcements (created_by);
+create index if not exists coaching_attendance_batch_id_idx on public.coaching_attendance (batch_id);
+create index if not exists coaching_attendance_marked_by_idx on public.coaching_attendance (marked_by);
+create index if not exists coaching_batches_course_id_idx on public.coaching_batches (course_id);
+create index if not exists coaching_centres_reviewed_by_idx on public.coaching_centres (reviewed_by);
+create index if not exists coaching_enquiries_course_id_idx on public.coaching_enquiries (course_id);
+create index if not exists coaching_enquiries_student_id_idx on public.coaching_enquiries (student_id);
+create index if not exists coaching_fee_records_student_id_idx on public.coaching_fee_records (student_id);
+create index if not exists coaching_learning_resources_batch_id_idx on public.coaching_learning_resources (batch_id);
+create index if not exists coaching_learning_resources_course_id_idx on public.coaching_learning_resources (course_id);
+create index if not exists coaching_learning_resources_created_by_idx on public.coaching_learning_resources (created_by);
+create index if not exists coaching_live_sessions_batch_id_idx on public.coaching_live_sessions (batch_id);
+create index if not exists coaching_promotion_requests_centre_id_idx on public.coaching_promotion_requests (centre_id);
+create index if not exists coaching_promotion_requests_reviewed_by_idx on public.coaching_promotion_requests (reviewed_by);
+create index if not exists coaching_students_batch_id_idx on public.coaching_students (batch_id);
+create index if not exists coaching_students_student_user_id_idx on public.coaching_students (student_user_id);
