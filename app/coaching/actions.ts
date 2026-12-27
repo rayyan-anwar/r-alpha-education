@@ -275,3 +275,37 @@ export async function linkCoachingStudent(form: FormData) {
   revalidatePath("/coaching/student");
   redirect("/coaching/student?linked=1");
 }
+
+export async function requestCoachingPromotion(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const packageName = text(form, "package", 30);
+  if (centre.verification_status !== "verified" || !["featured_7_days", "featured_30_days"].includes(packageName)) redirect("/coaching/dashboard?error=Featured+placement+is+available+after+verification");
+  const { error } = await supabase.from("coaching_promotion_requests").insert({ centre_id: centre.id, package: packageName, owner_note: text(form, "owner_note", 800), status: "pending" });
+  if (error) redirect("/coaching/dashboard?error=Featured+placement+request+could+not+be+submitted");
+  revalidatePath("/coaching/dashboard");
+  redirect("/coaching/dashboard?promotionRequested=1");
+}
+
+export async function reviewCoachingPromotion(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  if (!role) redirect("/admin");
+  const id = text(form, "request_id", 80);
+  const decision = text(form, "decision", 20);
+  const note = text(form, "admin_note", 800);
+  if (!id || !["approved", "rejected"].includes(decision)) redirect("/admin/coaching");
+  const { data: request } = await supabase.from("coaching_promotion_requests").select("id,centre_id,package").eq("id", id).eq("status", "pending").maybeSingle();
+  if (!request) redirect("/admin/coaching?error=Promotion+request+not+found");
+  const { error } = await supabase.from("coaching_promotion_requests").update({ status: decision, admin_note: note || null, reviewed_by: userId, reviewed_at: new Date().toISOString() }).eq("id", id);
+  if (error) redirect("/admin/coaching?error=Promotion+review+could+not+be+saved");
+  if (decision === "approved") {
+    const days = request.package === "featured_30_days" ? 30 : 7;
+    const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+    const { error: featureError } = await supabase.from("coaching_centres").update({ featured_until: until }).eq("id", request.centre_id);
+    if (featureError) redirect("/admin/coaching?error=Featured+placement+could+not+be+activated");
+  }
+  revalidatePath("/coaching");
+  revalidatePath("/coaching/dashboard");
+  revalidatePath("/admin/coaching");
+}
