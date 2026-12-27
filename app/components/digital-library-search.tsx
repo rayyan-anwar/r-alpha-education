@@ -98,14 +98,22 @@ export function DigitalLibrarySearch() {
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
-      const google = (window as Window & { google?: { search?: { cse?: { element?: { getElement?: (name: string) => { execute: (query: string) => void } | null } } } }).google;
-      const element = google?.search?.cse?.element?.getElement?.("ndliResults");
-      if (element) {
-        element.execute(submitted);
-        window.clearInterval(timer);
-      } else if (attempts >= 20) {
-        window.clearInterval(timer);
+      const cse = (window as Window & { google?: { search?: { cse?: { element?: {
+        getElement?: (name: string) => { execute: (query: string) => void } | null;
+        render?: (config: { div: string; tag: string; gname: string; attributes: { as_sitesearch: string } }) => void;
+      } } } }).google?.search?.cse?.element;
+      if (cse) {
+        let element = cse.getElement?.("ndliResults");
+        if (!element) {
+          cse.render?.({ div: "ndli-results", tag: "searchresults-only", gname: "ndliResults", attributes: { as_sitesearch: "ndl.iitkgp.ac.in" } });
+          element = cse.getElement?.("ndliResults");
+        }
+        if (element) {
+          element.execute(submitted);
+          window.clearInterval(timer);
+        }
       }
+      if (attempts >= 24) window.clearInterval(timer);
     }, 250);
     return () => window.clearInterval(timer);
   }, [submitted]);
