@@ -40,7 +40,7 @@ export async function signInWithPassword(formData: FormData) {
     const { data: claims } = await supabase.auth.getClaims();
     const userId = String(claims?.claims?.sub ?? "");
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-    if ((roles ?? []).some((item) => item.role === "admin")) redirect("/admin");
+    if ((roles ?? []).some((item) => (item.role === "admin" || item.role === "editor"))) redirect("/admin");
     await supabase.auth.signOut();
     redirect("/login?role=admin&error=credentials");
   }
