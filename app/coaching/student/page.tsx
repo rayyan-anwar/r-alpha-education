@@ -10,6 +10,7 @@ type AttendanceItem = { id: string; session_date: string; status: string; studen
 type FeeItem = { id: string; amount_inr: number; due_date: string | null; status: string };
 type AnnouncementItem = { id: string; title: string; body: string; published_at: string };
 type SessionItem = { id: string; title: string; starts_at: string; ends_at: string; meeting_url: string; status: string };
+type ResourceItem = { id: string; title: string; description: string; resource_type: string; resource_url: string; published_at: string };
 
 export default async function CoachingStudentPage({ searchParams }: { searchParams: Promise<{ centre?: string; error?: string; linked?: string }> }) {
   const params = await searchParams;
@@ -21,16 +22,18 @@ export default async function CoachingStudentPage({ searchParams }: { searchPara
   const students = (linkedRows ?? []) as StudentLink[];
   const studentIds = students.map((item) => item.id);
   const centreIds = [...new Set(students.map((item) => item.centre_id))];
-  const [{ data: attendance }, { data: fees }, { data: announcements }, { data: sessions }] = studentIds.length ? await Promise.all([
+  const [{ data: attendance }, { data: fees }, { data: announcements }, { data: sessions }, { data: resources }] = studentIds.length ? await Promise.all([
     supabase.from("coaching_attendance").select("id,session_date,status,student_id").in("student_id", studentIds).order("session_date", { ascending: false }).limit(100),
     supabase.from("coaching_fee_records").select("id,amount_inr,due_date,status").in("student_id", studentIds).order("created_at", { ascending: false }).limit(100),
     supabase.from("coaching_announcements").select("id,title,body,published_at").in("centre_id", centreIds).not("published_at", "is", null).order("published_at", { ascending: false }).limit(30),
     supabase.from("coaching_live_sessions").select("id,title,starts_at,ends_at,meeting_url,status").order("starts_at", { ascending: false }).limit(50),
+    supabase.from("coaching_learning_resources").select("id,title,description,resource_type,resource_url,published_at").in("centre_id", centreIds).order("published_at", { ascending: false }).limit(100),
   ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
   const attendanceRows = (attendance ?? []) as AttendanceItem[];
   const feeRows = (fees ?? []) as FeeItem[];
   const announcementRows = (announcements ?? []) as AnnouncementItem[];
   const sessionRows = (sessions ?? []) as SessionItem[];
+  const resourceRows = (resources ?? []) as ResourceItem[];
   return <><SiteHeader/><main id="main-content" className="page-wrap content-section">
     <section className="page-hero"><span className="eyebrow">STUDENT / COACHING WORKSPACE</span><h1>Your coaching<br/><em>progress, together.</em></h1><p className="page-lead">Link the student record created by your coaching centre using the same email address as your signed-in R-Alpha account.</p></section>
     {params.error && <p className="coaching-alert" role="alert">{params.error}</p>}{params.linked && <p className="coaching-success" role="status">Your coaching record is linked to this account.</p>}
@@ -38,7 +41,7 @@ export default async function CoachingStudentPage({ searchParams }: { searchPara
     {students.length === 0 ? <div className="calendar-empty"><h2>No linked coaching record yet.</h2><p>Ask your coaching centre to add your admission using the email on your R-Alpha account. Then return here and use the student access link on the centre listing.</p><a className="underlined-link" href="/coaching">Find coaching centres ↗</a></div> : <>
       <div className="coaching-student-centres">{students.map((student)=><article className="coaching-centre-card" key={student.id}><span className="eyebrow">STUDENT RECORD</span><h2>{student.coaching_centres?.name ?? "Coaching centre"}</h2><p>{student.coaching_centres?.city ?? ""} · {student.coaching_batches?.title ?? "No batch assigned"}</p><strong>{student.full_name}</strong><p>{student.email} · {student.status}</p><div className="coaching-student-stats"><span>{attendanceRows.filter((item)=>item.student_id===student.id).length} attendance records</span><span>{feeRows.filter((item)=>item.status==="due").length} fee items due</span></div></article>)}</div>
       <section className="coaching-workspace-grid"><article className="coaching-workspace-panel"><span className="eyebrow">ATTENDANCE</span><h2>Class record</h2>{attendanceRows.map((item)=><div className="coaching-workspace-row" key={item.id}><strong>{item.session_date}</strong><span>{item.status}</span></div>)}</article><article className="coaching-workspace-panel"><span className="eyebrow">FEES</span><h2>Fee status</h2>{feeRows.map((item)=><div className="coaching-workspace-row" key={item.id}><strong>₹{item.amount_inr}</strong><span>{item.due_date ?? "No due date"} · {item.status}</span></div>)}</article></section>
-      <section className="coaching-workspace-grid"><article className="coaching-workspace-panel"><span className="eyebrow">ANNOUNCEMENTS</span><h2>From your centre</h2>{announcementRows.map((item)=><div className="coaching-workspace-row" key={item.id}><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.published_at).toLocaleString("en-IN")}</small></div>)}</article><article className="coaching-workspace-panel"><span className="eyebrow">LIVE CLASSES</span><h2>Upcoming sessions</h2>{sessionRows.filter((item)=>item.status!=="cancelled").map((item)=><div className="coaching-workspace-row" key={item.id}><strong>{item.title}</strong><span>{new Date(item.starts_at).toLocaleString("en-IN")} · {item.status}</span><a href={item.meeting_url} target="_blank" rel="noopener noreferrer">Join / open meeting ↗</a></div>)}</article></section>
+      <section className="coaching-workspace-panel"><span className="eyebrow">LEARNING RESOURCES</span><h2>Lessons, notes & practice</h2>{resourceRows.map((item)=><div className="coaching-workspace-row" key={item.id}><strong>{item.title}</strong><span>{item.resource_type.replaceAll("_"," ")} · {new Date(item.published_at).toLocaleDateString("en-IN")}</span><p>{item.description}</p><a href={item.resource_url} target="_blank" rel="noopener noreferrer">Open learning material ↗</a></div>)}</section><section className="coaching-workspace-grid"><article className="coaching-workspace-panel"><span className="eyebrow">ANNOUNCEMENTS</span><h2>From your centre</h2>{announcementRows.map((item)=><div className="coaching-workspace-row" key={item.id}><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.published_at).toLocaleString("en-IN")}</small></div>)}</article><article className="coaching-workspace-panel"><span className="eyebrow">LIVE CLASSES</span><h2>Upcoming sessions</h2>{sessionRows.filter((item)=>item.status!=="cancelled").map((item)=><div className="coaching-workspace-row" key={item.id}><strong>{item.title}</strong><span>{new Date(item.starts_at).toLocaleString("en-IN")} · {item.status}</span><a href={item.meeting_url} target="_blank" rel="noopener noreferrer">Join / open meeting ↗</a></div>)}</article></section>
     </>}
   </main><SiteFooter/></>;
 }
