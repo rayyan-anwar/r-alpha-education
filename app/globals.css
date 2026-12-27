@@ -2169,3 +2169,19 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 .coaching-admin-section{margin:2rem 0}
 .coaching-review-actions{display:flex;flex-wrap:wrap;gap:.6rem}
 @media(max-width:900px){.coaching-operations-grid,.coaching-student-centres{grid-template-columns:1fr}}
+
+
+/* Persistent feedback access on every page */
+.floating-feedback-link{position:fixed;right:18px;bottom:18px;z-index:75;display:inline-flex;align-items:center;gap:13px;padding:13px 17px;border:1px solid var(--line);border-radius:999px;background:var(--forest);color:#fff;font:700 10px var(--sans,Arial,sans-serif);letter-spacing:.04em;box-shadow:0 8px 28px rgba(12,28,18,.2);transition:transform .18s,box-shadow .18s}
+.floating-feedback-link:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(12,28,18,.26)}
+.floating-feedback-link span{color:#d7e2cc;font-size:14px}
+html[data-theme="dark"] .floating-feedback-link{background:#d7b879;color:#17212b;border-color:#d7b879}
+html[data-theme="dark"] .floating-feedback-link span{color:#17212b}
+.daily-learning-note{display:grid;grid-template-columns:180px 1fr auto;gap:24px;align-items:center;margin-top:22px;padding:17px 20px;border:1px solid var(--line);background:var(--white);border-radius:14px}
+.daily-learning-note>div{display:grid;gap:7px}
+.daily-learning-note>div strong{font:14px var(--serif);font-weight:400;color:var(--ink)}
+.daily-learning-note>p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.daily-learning-action{font-size:10px;font-weight:700;white-space:nowrap;border-bottom:1px solid var(--moss);padding-bottom:5px}
+.daily-learning-action span{margin-left:8px;color:var(--moss)}
+html[data-theme="dark"] .daily-learning-note{background:var(--white)}
+@media(max-width:700px){.daily-learning-note{grid-template-columns:1fr;gap:10px;margin-top:16px;padding:16px}.daily-learning-action{justify-self:start}.floating-feedback-link{right:12px;bottom:12px;padding:12px 15px}}
