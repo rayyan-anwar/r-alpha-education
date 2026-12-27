@@ -50,6 +50,7 @@ export function DigitalLibrarySearch() {
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [provider, setProvider] = useState("all");
   const [submitted, setSubmitted] = useState("");
+  const [searchRun, setSearchRun] = useState(0);
   const [tab, setTab] = useState<Tab>("all");
   const [papers, setPapers] = useState<Paper[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
@@ -133,7 +134,7 @@ export function DigitalLibrarySearch() {
       if (attempts >= 24) window.clearInterval(timer);
     }, 250);
     return () => window.clearInterval(timer);
-  }, [submitted, provider]);
+  }, [submitted, provider, searchRun]);
 
   useEffect(() => {
     const scriptId = "r-alpha-google-cse-script";
@@ -151,6 +152,7 @@ export function DigitalLibrarySearch() {
     if (baseQuery.length < 2) return;
     const refinements = [selectedClass, selectedSubject, selectedLanguage].filter(Boolean);
     const q = [baseQuery, ...refinements].join(" ").slice(0, 180);
+    setSearchRun((current) => current + 1);
     setSubmitted(q); setBusy(true); setMessage(""); setActivePdf(null);
     setPapers([]); setBooks([]); setVideos([]);
     try {
