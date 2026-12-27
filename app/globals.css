@@ -2152,3 +2152,20 @@ html[data-theme="dark"] .digital-library-google .gsc-search-button-v2{background
 .button-outline{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.75rem 1.2rem}
 @media(max-width:900px){.coaching-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.coaching-filter button{grid-column:1/-1}.coaching-centre-grid,.coaching-workspace-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.coaching-filter,.coaching-form-grid{grid-template-columns:1fr}.coaching-form .coaching-span{grid-column:auto}.coaching-list-heading{align-items:start;flex-direction:column}.coaching-centre-card,.coaching-workspace-panel{padding:1rem}.coaching-hero .hero-actions{align-items:flex-start;flex-direction:column}.coaching-enquiry-details form{gap:.65rem}}
+
+
+.coaching-operations{margin-top:4rem}
+.coaching-operations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.coaching-operation-details{margin-top:1rem;border-top:1px solid var(--line);padding-top:.85rem}
+.coaching-operation-details summary{cursor:pointer;font-weight:650;font-size:.86rem}
+.coaching-inline-form{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.coaching-inline-form select,.coaching-inline-form input{min-width:0;max-width:100%;border:1px solid var(--line);border-radius:.5rem;padding:.45rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.75rem}
+.coaching-inline-form button{border:1px solid var(--line);border-radius:.5rem;padding:.45rem .65rem;background:var(--surface);color:var(--ink);font-size:.75rem}
+.coaching-student-link{margin:.8rem 0;font-size:.82rem;font-weight:650}
+.coaching-student-link a{text-decoration:underline;text-underline-offset:3px}
+.coaching-student-centres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:2rem 0}
+.coaching-student-stats{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.coaching-student-stats span{font-size:.72rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:99px}
+.coaching-admin-section{margin:2rem 0}
+.coaching-review-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+@media(max-width:900px){.coaching-operations-grid,.coaching-student-centres{grid-template-columns:1fr}}
