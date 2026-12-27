@@ -1,0 +1,4 @@
+drop policy if exists coaching_batches_student_read on public.coaching_batches;
+create policy coaching_batches_student_read on public.coaching_batches for select to authenticated using (exists (select 1 from public.coaching_students s where s.batch_id=public.coaching_batches.id and s.student_user_id=(select auth.uid())));
+drop policy if exists coaching_announcements_student_read on public.coaching_announcements;
+create policy coaching_announcements_student_read on public.coaching_announcements for select to authenticated using (published_at is not null and published_at<=now() and audience in ('students','everyone') and exists (select 1 from public.coaching_students s where s.centre_id=public.coaching_announcements.centre_id and s.student_user_id=(select auth.uid())));

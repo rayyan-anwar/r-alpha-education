@@ -1,0 +1,2 @@
+create unique index if not exists coaching_centres_owner_unique_idx on public.coaching_centres(owner_id);
+create index if not exists coaching_centres_featured_until_idx on public.coaching_centres(featured_until desc);
