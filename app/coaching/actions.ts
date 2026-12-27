@@ -29,6 +29,7 @@ export async function registerCoachingCentre(form: FormData) {
   const pincode = text(form, "pincode", 10);
   const description = text(form, "description", 4000);
   const website = text(form, "website_url", 300);
+  const logo = text(form, "logo_url", 500);
   const modes = form.getAll("delivery_modes").map(String).filter((v) => ["online", "offline", "hybrid"].includes(v));
   const exams = form.getAll("exam_categories").map(String).map((v) => v.slice(0, 60)).filter(Boolean).slice(0, 12);
   if (name.length < 2 || !email.includes("@") || phone.length < 7 || address.length < 5 || !city || !state || !/^\d{5,10}$/.test(pincode) || modes.length === 0) {
@@ -39,6 +40,7 @@ export async function registerCoachingCentre(form: FormData) {
     owner_id: userId, name, slug, description, contact_email: email, phone,
     address, city, state, pincode, delivery_modes: [...new Set(modes)], exam_categories: exams,
     website_url: website.startsWith("https://") ? website : null,
+    logo_url: logo.startsWith("https://") ? logo : null,
   });
   if (error) redirect("/coaching/register?error=" + encodeURIComponent(error.code === "23505" ? "A centre with a similar name is already registered. Contact support to resolve the listing." : "We could not submit this application. Please check the details and try again."));
   revalidatePath("/coaching");
@@ -127,6 +129,7 @@ export async function updateCoachingCentre(form: FormData) {
     name, contact_email: email, phone, address, city, state, pincode,
     description: text(form, "description", 4000),
     website_url: text(form, "website_url", 300).startsWith("https://") ? text(form, "website_url", 300) : null,
+    logo_url: text(form, "logo_url", 500).startsWith("https://") ? text(form, "logo_url", 500) : null,
   }).eq("id", id).eq("owner_id", userId);
   if (error) redirect("/coaching/dashboard?error=Profile+could+not+be+updated");
   revalidatePath("/coaching");
