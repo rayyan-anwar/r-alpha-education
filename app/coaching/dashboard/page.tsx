@@ -2,10 +2,17 @@ import Link from "next/link";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
-import { addCoachingCourse, updateCoachingEnquiry, updateCoachingCentre } from "../actions";
+import { addCoachingCourse, updateCoachingEnquiry, updateCoachingCentre, addCoachingBatch, addCoachingStudent, addCoachingStaff, markCoachingAttendance, addCoachingFee, updateCoachingFeeStatus, publishCoachingAnnouncement, addCoachingLiveSession } from "../actions";
 
 type CentreRecord = { id: string; name: string; city: string; state: string; delivery_modes: string[]; verification_status: string; publication_status: string; reviewer_note: string | null; contact_email: string; phone: string; website_url: string | null; address: string; pincode: string; description: string };
 type CourseRecord = { id: string; title: string; exam_category: string; status: string };
+type BatchRecord = { id: string; title: string; start_date: string | null; end_date: string | null; capacity: number | null; timetable: string; status: string };
+type StudentRecord = { id: string; full_name: string; email: string; phone: string; batch_id: string | null; status: string };
+type StaffRecord = { id: string; full_name: string; email: string; phone: string | null; designation: string; status: string };
+type AttendanceRecord = { id: string; student_id: string; session_date: string; status: string; coaching_students: { full_name: string } | null };
+type FeeRecord = { id: string; student_id: string; amount_inr: number; due_date: string | null; status: string; payment_reference: string | null; coaching_students: { full_name: string } | null };
+type AnnouncementRecord = { id: string; title: string; body: string; published_at: string | null };
+type LiveSessionRecord = { id: string; title: string; starts_at: string; ends_at: string; meeting_url: string; status: string; batch_id: string | null };
 type EnquiryRecord = { id: string; student_name: string; email: string; phone: string; message: string; created_at: string; status: string };
 
 export const metadata = { title: "Coaching partner workspace" };
