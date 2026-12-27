@@ -154,7 +154,8 @@ export function DigitalLibrarySearch() {
       <input id="digital-library-query" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
       <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
     </form>
-    <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>OpenAlex · Open Library · YouTube API (when configured)</span></div>
+    <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>NDLI · OpenAlex · Open Library · YouTube API (when configured)</span></div>
+    <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
@@ -197,8 +198,8 @@ export function DigitalLibrarySearch() {
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
       <div>{[["DIKSHA","site:diksha.gov.in"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
-      <p>These are searches on the publishers&apos; public websites, not a claim of an official API or NDLI integration. Open each result at its original source and follow its access terms.</p>
+      <p>NDLI discovery is linked to its official search portal. Open each result at NDLI or the original content provider and follow the access, registration and reuse conditions shown there.</p>
     </div>
-    <p className="digital-library-disclaimer">R-Alpha does not copy or redistribute third-party material. PDF previews are shown only for records identified as open access; verify the individual licence before reuse. NDLI results are not harvested or mirrored while permission is pending.</p>
+    <p className="digital-library-disclaimer">R-Alpha does not copy or redistribute third-party material. PDF previews are shown only for records identified as open access; verify the individual licence before reuse. NDLI resources are discovered through the official portal; access restrictions and the rights of original content providers are respected.</p>
   </section>;
 }

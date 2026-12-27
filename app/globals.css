@@ -1215,6 +1215,30 @@ body:has(.student-sidebar) .digital-library-source-line{
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
   gap:8px;margin:13px 0 0;color:#9eabc0;font-size:.72rem;line-height:1.5
 }
+body:has(.student-sidebar) .digital-library-ndli-search{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin-top:16px;padding:17px 18px;border:1px solid rgba(214,183,122,.24);
+  border-radius:14px;background:linear-gradient(110deg,rgba(214,183,122,.09),rgba(7,15,29,.68));
+}
+body:has(.student-sidebar) .digital-library-ndli-search>div{min-width:0}
+body:has(.student-sidebar) .digital-library-ndli-search strong{
+  display:block;margin-top:6px;color:#f2f4f8;font:1.1rem var(--serif);font-weight:400
+}
+body:has(.student-sidebar) .digital-library-ndli-search p{
+  margin:5px 0 0;color:#aeb9ca;font-size:.76rem;line-height:1.6
+}
+body:has(.student-sidebar) .digital-library-ndli-search>a{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;padding:10px 15px;border:1px solid rgba(214,183,122,.42);
+  border-radius:999px;color:#f0d7a5;font-size:.75rem;font-weight:750;text-decoration:none
+}
+body:has(.student-sidebar) .digital-library-ndli-search>a:hover{
+  background:rgba(214,183,122,.12);border-color:#d9bb82
+}
+@media(max-width:600px){
+  body:has(.student-sidebar) .digital-library-ndli-search{align-items:stretch;flex-direction:column;gap:12px;padding:14px}
+  body:has(.student-sidebar) .digital-library-ndli-search>a{width:100%}
+}
 body:has(.student-sidebar) .digital-library-source-line span:first-child{
   color:#d9bb82;font-size:.65rem;font-weight:800;letter-spacing:.14em
 }
