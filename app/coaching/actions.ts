@@ -311,3 +311,26 @@ export async function reviewCoachingPromotion(form: FormData) {
   revalidatePath("/coaching/dashboard");
   revalidatePath("/admin/coaching");
 }
+
+export async function addCoachingResource(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const centre = await ownedCentre(form, supabase, userId);
+  const title = text(form, "title", 180);
+  const resourceUrl = text(form, "resource_url", 800);
+  const type = text(form, "resource_type", 30);
+  const batchId = text(form, "batch_id", 80) || null;
+  const courseId = text(form, "course_id", 80) || null;
+  if (title.length < 3 || !resourceUrl.startsWith("https://") || !["recorded_video","study_notes","practice_test","other"].includes(type)) redirect("/coaching/dashboard?error=Check+the+learning+resource+details");
+  if (batchId) {
+    const { data } = await supabase.from("coaching_batches").select("id").eq("id", batchId).eq("centre_id", centre.id).maybeSingle();
+    if (!data) redirect("/coaching/dashboard?error=Selected+batch+does+not+belong+to+your+centre");
+  }
+  if (courseId) {
+    const { data } = await supabase.from("coaching_courses").select("id").eq("id", courseId).eq("centre_id", centre.id).maybeSingle();
+    if (!data) redirect("/coaching/dashboard?error=Selected+course+does+not+belong+to+your+centre");
+  }
+  const { error } = await supabase.from("coaching_learning_resources").insert({ centre_id: centre.id, batch_id: batchId, course_id: courseId, title, description: text(form, "description", 1500), resource_type: type, resource_url: resourceUrl, created_by: userId });
+  if (error) redirect("/coaching/dashboard?error=Learning+resource+could+not+be+published");
+  revalidatePath("/coaching/dashboard");
+  revalidatePath("/coaching/student");
+}
