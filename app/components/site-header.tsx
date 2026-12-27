@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
-import {useEffect,useMemo,useState,useSyncExternalStore,useRef} from "react";
+import {useCallback,useEffect,useMemo,useState,useSyncExternalStore,useRef} from "react";
 import {createBrowserClient} from "@supabase/ssr";
 import {InfinityMark} from "./infinity-mark";
 import {ThemeToggle} from "./site-effects";
@@ -19,8 +19,11 @@ export function SiteHeader(){
 const pathname=usePathname(),router=useRouter(),query=useSyncExternalStore(subscribe,getSearch,serverSearch);
 const hasSupabaseConfig=Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 const [auth,setAuth]=useState<{ready:boolean;signedIn:boolean;roles:string[]}>({ready:!hasSupabaseConfig,signedIn:false,roles:[]});
-const [menuOpen,setMenuOpen]=useState(false);const [menuMounted,setMenuMounted]=useState(false);\nconst closeMenu=()=>{setMenuOpen(false);window.setTimeout(()=>setMenuMounted(false),620)};
-useEffect(()=>{if(!menuMounted)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")closeMenu()};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previousOverflow;window.removeEventListener("keydown",onKeyDown)}},[menuMounted]);
+const [menuOpen,setMenuOpen]=useState(false);const [menuMounted,setMenuMounted]=useState(false);
+const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+const closeMenu=useCallback(()=>{setMenuOpen(false);if(closeTimer.current)window.clearTimeout(closeTimer.current);closeTimer.current=window.setTimeout(()=>{setMenuMounted(false);closeTimer.current=null},620)},[]);
+useEffect(()=>()=>{if(closeTimer.current)window.clearTimeout(closeTimer.current)},[]);
+useEffect(()=>{if(!menuMounted)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")closeMenu()};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previousOverflow;window.removeEventListener("keydown",onKeyDown)}},[menuMounted,closeMenu]);
 useEffect(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;if(!url||!key)return;const client=createBrowserClient(url,key);let alive=true;
 const sync=async()=>{try{const {data,error}=await client.auth.getClaims();if(error)throw error;const uid=data?.claims?.sub;if(!uid){if(alive)setAuth({ready:true,signedIn:false,roles:[]});return}const {data:rows,error:rolesError}=await client.from("user_roles").select("role").eq("user_id",String(uid));if(rolesError)throw rolesError;if(alive)setAuth({ready:true,signedIn:true,roles:(rows??[]).map(r=>r.role)})}catch{if(alive)setAuth({ready:true,signedIn:false,roles:[]})}};
 void sync();const {data:listener}=client.auth.onAuthStateChange(()=>{void sync()});return()=>{alive=false;listener.subscription.unsubscribe()}},[]);
