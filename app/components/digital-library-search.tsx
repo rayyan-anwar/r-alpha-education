@@ -157,7 +157,7 @@ export function DigitalLibrarySearch() {
       setVideos(videoData.videos ?? []);
       if (!(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length)) {
         setMessage("No matching resources were returned. Try a broader topic or use the official source searches below.");
-      } else if (videoData.configured === false) {
+      } else if (videoData.configured === false && (provider === "all" || provider === "youtube")) {
         setMessage("Video search needs the administrator's YouTube API key. Books and research discovery are available without it.");
       }
     } catch (error) {
@@ -197,7 +197,7 @@ export function DigitalLibrarySearch() {
     <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
-      {providerIs("ndli") && <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
+      {(providerIs("ndli") || provider === "all") && <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
         <div className="digital-library-result-head"><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong id="ndli-search-results-title">NDLI resources for “{submitted}”</strong></div>
         <p className="digital-library-small-note">Showing NDLI pages indexed by the connected Google Programmable Search Engine. Open each record at NDLI to view its resource type, education level, provider and access details.</p>
         <div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" />
@@ -234,7 +234,7 @@ export function DigitalLibrarySearch() {
       {!filtered.videos.length && !filtered.books.length && !filtered.papers.length && !busy && <p className="digital-library-empty">No results in connected catalogues for this search.</p>}
     </div>}
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
-    {providerIs("google") && <section className="digital-library-google" aria-labelledby="digital-library-google-title">
+    {(providerIs("google") || provider === "all") && <section className="digital-library-google" aria-labelledby="digital-library-google-title">
       <div className="eyebrow">GOOGLE WEB DISCOVERY</div>
       <h3 id="digital-library-google-title">Search across the web</h3>
       <p>Find additional learning material, reference pages and educational resources from across the web.</p>
