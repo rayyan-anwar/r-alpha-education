@@ -183,15 +183,17 @@ export function DigitalLibrarySearch() {
       <p>Search videos, books and open-access research together. Results link to their original publishers and repositories.</p>
     </div>
     <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
-      <label className="sr-only" htmlFor="digital-library-query">Search a subject or topic</label>
-      <input id="digital-library-query" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
+      <div className="digital-library-query-row">
+        <label className="sr-only" htmlFor="digital-library-query">Search a subject or topic</label>
+        <input id="digital-library-query" type="search" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
+        <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
+      </div>
       <div className="digital-library-filter-grid" aria-label="Refine learning search">
         <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Subject<select value={selectedSubject} onChange={(event) => setSelectedSubject(event.target.value)}><option value="">All subjects</option>{["Mathematics","Physics","Chemistry","Biology","Computer Science","English","History","Geography","Economics","General Knowledge"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Language<select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}><option value="">Any language</option>{["English","Hindi","Urdu","Bengali","Tamil","Telugu","Marathi","Malayalam","Gujarati","Punjabi"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Source<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All sources</option><option value="ndli">NDLI</option><option value="youtube">YouTube</option><option value="openlibrary">Open Library</option><option value="openalex">OpenAlex / research</option><option value="google">Google web search</option></select></label>
       </div>
-      <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
     </form>
     <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>NDLI · OpenAlex · Open Library · YouTube API (when configured)</span></div>
     <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
