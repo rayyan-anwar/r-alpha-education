@@ -249,8 +249,8 @@ export async function addCoachingLiveSession(form: FormData) {
   const { supabase, userId } = await signedIn();
   const centre = await ownedCentre(form, supabase, userId);
   const title = text(form, "title", 180);
-  const start = new Date(text(form, "starts_at", 40));
-  const end = new Date(text(form, "ends_at", 40));
+  const start = new Date(text(form, "starts_at", 40) + "+05:30");
+  const end = new Date(text(form, "ends_at", 40) + "+05:30");
   const meetingUrl = text(form, "meeting_url", 500);
   const batchId = text(form, "batch_id", 80) || null;
   if (title.length < 3 || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start || !meetingUrl.startsWith("https://")) redirect("/coaching/dashboard?error=Check+the+live+session+details");
@@ -261,4 +261,14 @@ export async function addCoachingLiveSession(form: FormData) {
   const { error } = await supabase.from("coaching_live_sessions").insert({ centre_id: centre.id, batch_id: batchId, title, starts_at: start.toISOString(), ends_at: end.toISOString(), meeting_url: meetingUrl, status: "scheduled" });
   if (error) redirect("/coaching/dashboard?error=Live+session+could+not+be+scheduled");
   revalidatePath("/coaching/dashboard");
+}
+
+export async function linkCoachingStudent(form: FormData) {
+  const { supabase } = await signedIn();
+  const centreId = text(form, "centre_id", 80);
+  if (!centreId) redirect("/coaching/student?error=Select+a+coaching+centre");
+  const { data, error } = await supabase.rpc("link_coaching_student", { p_centre_id: centreId });
+  if (error || data !== true) redirect("/coaching/student?error=No+matching+student+record+was+found+for+your+signed-in+email");
+  revalidatePath("/coaching/student");
+  redirect("/coaching/student?linked=1");
 }
