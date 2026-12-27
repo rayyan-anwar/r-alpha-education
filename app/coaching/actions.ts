@@ -111,3 +111,38 @@ export async function updateCoachingEnquiry(form: FormData) {
   await supabase.from("coaching_enquiries").update({ status }).eq("id", id).eq("centre_id", centre.id);
   revalidatePath("/coaching/dashboard");
 }
+
+export async function updateCoachingCentre(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const id = text(form, "centre_id", 80);
+  const name = text(form, "name", 160);
+  const email = text(form, "contact_email", 254).toLowerCase();
+  const phone = text(form, "phone", 24);
+  const address = text(form, "address", 500);
+  const city = text(form, "city", 100);
+  const state = text(form, "state", 100);
+  const pincode = text(form, "pincode", 10);
+  if (!id || name.length < 2 || !email.includes("@") || phone.length < 7 || address.length < 5 || !city || !state || !/^\\d{5,10}$/.test(pincode)) redirect("/coaching/dashboard?error=Please+check+the+centre+profile+fields");
+  const { error } = await supabase.from("coaching_centres").update({
+    name, contact_email: email, phone, address, city, state, pincode,
+    description: text(form, "description", 4000),
+    website_url: text(form, "website_url", 300).startsWith("https://") ? text(form, "website_url", 300) : null,
+  }).eq("id", id).eq("owner_id", userId);
+  if (error) redirect("/coaching/dashboard?error=Profile+could+not+be+updated");
+  revalidatePath("/coaching");
+  revalidatePath("/coaching/dashboard");
+  redirect("/coaching/dashboard?profileUpdated=1");
+}
+
+export async function reviewCoachingCourse(form: FormData) {
+  const { supabase, userId } = await signedIn();
+  const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  if (!role) redirect("/admin");
+  const id = text(form, "course_id", 80);
+  const decision = text(form, "decision", 20);
+  if (!id || !["published", "rejected"].includes(decision)) redirect("/admin/coaching");
+  const { error } = await supabase.from("coaching_courses").update({ status: decision }).eq("id", id);
+  if (error) redirect("/admin/coaching?error=Course+review+could+not+be+saved");
+  revalidatePath("/coaching");
+  revalidatePath("/admin/coaching");
+}
