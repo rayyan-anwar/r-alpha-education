@@ -99,29 +99,41 @@ export function DigitalLibrarySearch() {
 
   useEffect(() => {
     if (!submitted) return;
+    const needsNdli = provider === "all" || provider === "ndli";
+    const needsWeb = provider === "all" || provider === "google";
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
       type GoogleCSEWindow = Window & { google?: { search?: { cse?: { element?: {
         getElement?: (name: string) => { execute: (query: string) => void } | null;
-        render?: (config: { div: string; tag: string; gname: string; attributes: { as_sitesearch: string } }) => void;
+        render?: (config: { div: string; tag: string; gname: string; attributes?: { as_sitesearch?: string } }) => void;
       } } } } };
       const cse = (window as GoogleCSEWindow).google?.search?.cse?.element;
       if (cse) {
-        let element = cse.getElement?.("ndliResults");
-        if (!element) {
-          cse.render?.({ div: "ndli-results", tag: "searchresults-only", gname: "ndliResults", attributes: { as_sitesearch: "ndl.iitkgp.ac.in" } });
-          element = cse.getElement?.("ndliResults");
+        let ndliReady = !needsNdli;
+        let webReady = !needsWeb;
+        if (needsNdli) {
+          let ndliElement = cse.getElement?.("ndliResults");
+          if (!ndliElement) {
+            cse.render?.({ div: "ndli-results", tag: "searchresults-only", gname: "ndliResults", attributes: { as_sitesearch: "ndl.iitkgp.ac.in" } });
+            ndliElement = cse.getElement?.("ndliResults");
+          }
+          if (ndliElement) { ndliElement.execute(submitted); ndliReady = true; }
         }
-        if (element) {
-          element.execute(submitted);
-          window.clearInterval(timer);
+        if (needsWeb) {
+          let webElement = cse.getElement?.("webResults");
+          if (!webElement) {
+            cse.render?.({ div: "google-results", tag: "searchresults-only", gname: "webResults" });
+            webElement = cse.getElement?.("webResults");
+          }
+          if (webElement) { webElement.execute(submitted); webReady = true; }
         }
+        if (ndliReady && webReady) window.clearInterval(timer);
       }
       if (attempts >= 24) window.clearInterval(timer);
     }, 250);
     return () => window.clearInterval(timer);
-  }, [submitted]);
+  }, [submitted, provider]);
 
   useEffect(() => {
     const scriptId = "r-alpha-google-cse-script";
@@ -243,14 +255,14 @@ export function DigitalLibrarySearch() {
         {activePdf && <div className="digital-library-pdf-viewer"><div><strong>{activePdf.title}</strong><button type="button" onClick={() => setActivePdf(null)}>Close reader</button></div><iframe src={activePdf.pdf} title={"PDF preview: " + activePdf.title} loading="lazy" /><a href={activePdf.pdf} target="_blank" rel="noopener noreferrer">Open original PDF ↗</a></div>}
         <div className="digital-library-pdf-links">{filtered.pdfs.map((paper) => <button type="button" key={paper.id} onClick={() => setActivePdf(paper)}>{paper.title} <span>Read PDF</span></button>)}</div>
       </section>}
-      {!filtered.videos.length && !filtered.books.length && !filtered.papers.length && !busy && <p className="digital-library-empty">No results in connected catalogues for this search.</p>}
+      {(provider === "all" ? !filtered.videos.length && !filtered.books.length && !filtered.papers.length : provider === "openlibrary" ? !filtered.books.length : provider === "openalex" ? !filtered.papers.length : false) && !busy && <p className="digital-library-empty">No results in the selected catalogues for this search.</p>}
     </div>}
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
     {(providerIs("google") || provider === "all") && <section className="digital-library-google" aria-labelledby="digital-library-google-title">
       <div className="eyebrow">GOOGLE WEB DISCOVERY</div>
       <h3 id="digital-library-google-title">Search across the web</h3>
       <p>Find additional learning material, reference pages and educational resources from across the web.</p>
-      <div className="gcse-search" />
+      <div id="google-results" className="gcse-searchresults-only" data-gname="webResults" />
       <span className="digital-library-google-note">Google search results are provided by Google. Check the original publisher before relying on information.</span>
     </section>}
     <div className="digital-library-official">
