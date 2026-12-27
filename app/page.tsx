@@ -43,7 +43,7 @@ export default function Home() {
       <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div><div className="overview-motion-note" aria-hidden="true"><span>LEARN</span><i /><span>PRACTISE</span><i /><span>PROGRESS</span></div>
     </section>
     <aside className="daily-learning-note page-wrap" aria-label="Daily learning reminder">
-      <div><span className="eyebrow">TODAY'S LEARNING NOTE</span><strong>{todayLabel}</strong></div>
+      <div><span className="eyebrow">DAILY LEARNING NOTE</span><strong>{todayLabel}</strong></div>
       <p>{dailyNote}</p>
       <Link href="/practice" className="daily-learning-action">Put it into practice <span>↗</span></Link>
     </aside>
