@@ -1,10 +1,11 @@
+/* eslint-disable @next/next/no-img-element -- Centre logos are partner-hosted URLs and are not in the Next image allowlist. */
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { reviewCoachingCentre, reviewCoachingCourse } from "@/app/coaching/actions";
 
-export const metadata = { title: "Coaching centre review queue" };
+type CentreReview = { id: string; created_at: string; name: string; address: string; city: string; state: string; pincode: string; contact_email: string; phone: string; description: string; delivery_modes: string[]; exam_categories: string[]; website_url: string | null };\ntype CourseReview = { id: string; title: string; description: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; coaching_centres: { name: string; city: string; state: string } | null };\n\nexport const metadata = { title: "Coaching centre review queue" };
 
 export default async function AdminCoachingPage() {
   const supabase = await createClient();
@@ -20,13 +21,13 @@ export default async function AdminCoachingPage() {
   return <><SiteHeader/><main id="main-content" className="page-wrap content-section">
     <section className="page-hero"><span className="eyebrow">ADMIN / PARTNER QUALITY</span><h1>Coaching centre<br/><em>review queue.</em></h1><p className="page-lead">Review centre identity, contact details and course claims before publication. R-Alpha review is not government accreditation.</p></section>
     <section className="coaching-admin-section"><div className="coaching-list-heading"><div><span className="eyebrow">CENTRE APPLICATIONS</span><h2>{centres?.length ?? 0} waiting</h2></div></div>
-      {(centres ?? []).length === 0 ? <p>No centre applications are waiting for review.</p> : <div className="coaching-admin-list">{(centres ?? []).map((centre: any) => <article className="coaching-admin-card" key={centre.id}>
+      {(centres ?? []).length === 0 ? <p>No centre applications are waiting for review.</p> : <div className="coaching-admin-list">{(centres ?? []).map((centre: CentreReview) => <article className="coaching-admin-card" key={centre.id}>
         <span className="eyebrow">APPLICATION · {new Date(centre.created_at).toLocaleDateString("en-IN")}</span><h2>{centre.name}</h2><p>{centre.address}, {centre.city}, {centre.state} {centre.pincode}</p><p>{centre.contact_email} · {centre.phone}</p><p>{centre.description}</p><p>Modes: {centre.delivery_modes.join(", ")} · Focus: {centre.exam_categories.join(", ") || "Not specified"}</p>{centre.website_url && <a href={centre.website_url} target="_blank" rel="noopener noreferrer">Centre website ↗</a>}
         <form action={reviewCoachingCentre} className="coaching-review-form"><input type="hidden" name="centre_id" value={centre.id}/><label>Review note<textarea name="reviewer_note" rows={2} maxLength={1000}/></label><div className="coaching-review-actions"><button className="button button-dark" name="decision" value="verified">Verify & publish</button><button className="button button-outline" name="decision" value="rejected">Reject</button></div></form>
       </article>)}</div>}
     </section>
     <section className="coaching-admin-section"><div className="coaching-list-heading"><div><span className="eyebrow">COURSE SUBMISSIONS</span><h2>{courses?.length ?? 0} waiting</h2></div></div>
-      {(courses ?? []).length === 0 ? <p>No courses are waiting for review.</p> : <div className="coaching-admin-list">{(courses ?? []).map((course: any) => <article className="coaching-admin-card" key={course.id}>
+      {(courses ?? []).length === 0 ? <p>No courses are waiting for review.</p> : <div className="coaching-admin-list">{(courses ?? []).map((course: CourseReview) => <article className="coaching-admin-card" key={course.id}>
         <span className="eyebrow">{course.coaching_centres?.name ?? "Coaching centre"} · {course.coaching_centres?.city ?? ""}</span><h2>{course.title}</h2><p>{course.exam_category} · {course.subject} · {course.level} · {course.delivery_mode} · {course.fee_inr === 0 ? "Fee not stated" : "₹" + course.fee_inr}</p><p>{course.description}</p>
         <form action={reviewCoachingCourse} className="coaching-review-actions"><input type="hidden" name="course_id" value={course.id}/><button className="button button-dark" name="decision" value="published">Approve & publish</button><button className="button button-outline" name="decision" value="rejected">Reject</button></form>
       </article>)}</div>}
