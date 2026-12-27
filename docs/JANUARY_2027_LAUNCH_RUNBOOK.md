@@ -1,6 +1,6 @@
 # January 2027 controlled-beta launch runbook
 
-Updated: 24 December 2026
+Updated: 27 December 2026
 
 This runbook defines the release gates for R-Alpha Education. A checklist item is complete only when its acceptance evidence is recorded. Never publish unverified vacancies, exam dates, scholarship deadlines, teacher credentials or question-bank answers.
 
@@ -10,11 +10,11 @@ Launch a small, free controlled beta in January 2027. Keep paid enrolment, adver
 
 ## Gate 1: production deployment
 
-- [ ] Restore authorized Vercel access to the `r-alpha-education` project.
-- [ ] Confirm the Vercel project is linked to `rayyan-anwar/r-alpha-education`, branch `main`, and the expected production domain.
-- [ ] Verify production environment variable names and deployment scope without printing secret values.
-- [ ] Confirm the production Supabase URL and publishable key point to project `sgpikbtpcbrdgfwscsxx`.
-- [ ] Deploy the exact tested main commit and confirm Vercel reports READY.
+- [x] Restore authorized Vercel access to the `r-alpha-education` project.
+- [x] Confirm the Vercel project is linked to `rayyan-anwar/r-alpha-education`, branch `main`, and the expected production domain.
+- [x] Verify production environment variable names and deployment scope without printing secret values. Supabase URL and publishable key are present; YouTube key entries are blank.
+- [x] Confirm the production Supabase URL and publishable key point to project `sgpikbtpcbrdgfwscsxx`.
+- [x] Deploy main commit `f870fe8469f305d713d667abc3b11e8d6c66ba4c`; Vercel deployment `dpl_GJpDWx9UFNyerX4bWnsxt4XwBz9A` reports READY. GitHub Frontend quality workflow run 1015 completed successfully.
 - [ ] Smoke-test homepage, login, public calendar, opportunities, scholarships, practice, student workspace and teacher/editor/admin routes.
 - Evidence: deployment URL, commit SHA, deployment status, smoke-test record.
 
@@ -85,6 +85,15 @@ Do not announce a public launch if any of these remain true:
 - Backups cannot be restored.
 - Critical security findings remain unresolved.
 
-## Release record
+## Release record (27 December 2026)
 
-Record the final commit SHA, Vercel deployment ID/status, Supabase migration version, security-advisor output, reviewer account, content verification dates, test-account matrix and known limitations here before launch.
+- Production commit deployed and READY: `f870fe8469f305d713d667abc3b11e8d6c66ba4c`.
+- Vercel deployment: `dpl_GJpDWx9UFNyerX4bWnsxt4XwBz9A`; production alias `https://r-alpha-education.vercel.app`.
+- GitHub Frontend quality workflow: run `52103612468`, conclusion `success`.
+- Supabase latest migration: `20261227161713_add_coaching_foreign_key_indexes`.
+- Security advisor: no exposed public-table RLS gaps; eight informational findings concern RLS-protected internal/private or collector tables; leaked-password protection remains disabled.
+- Performance advisor: coaching foreign-key indexes added. Remaining warnings include policy overlap/init-plan findings; unused-index notices are expected while the database is mostly empty.
+- Live database content snapshot: one Auth user, zero approved teachers, zero published courses/opportunities/scholarships/exam events/question banks/items and zero coaching centres. Do not advertise populated content or full exam coverage.
+- Remaining evidence: full production route smoke test; independent editor and real student/teacher test accounts; OAuth/email delivery; reviewed content and question banks; backup restore; monitoring/accessibility/device QA; legal sign-off; payment and native video provider setup if included in the launch scope.
+
+A READY deployment and passing frontend workflow do not replace the outstanding account, content, provider and operational acceptance tests.
