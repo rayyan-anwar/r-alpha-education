@@ -42,10 +42,9 @@ export default function OpenGraphImage() {
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 920 }}>
-          <div style={{ fontSize: 66, lineHeight: 1.08, fontWeight: 700, letterSpacing: -2 }}>
-            Learn. Prepare.
-            <br />
-            Apply. Grow.
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 66, lineHeight: 1.08, fontWeight: 700, letterSpacing: -2 }}>
+            <span>Learn. Prepare.</span>
+            <span>Apply. Grow.</span>
           </div>
           <div style={{ fontSize: 27, lineHeight: 1.4, color: "#d7dfeb", maxWidth: 850 }}>
             Discover learning resources, prepare for exams and explore education and career opportunities.
