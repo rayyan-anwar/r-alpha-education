@@ -13,7 +13,7 @@ type Search = { q?: string; city?: string; exam?: string; mode?: string; maxFee?
 export default async function CoachingPage({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
   const supabase = await createClient();
-  let query = supabase.from("coaching_centres").select("id,name,slug,description,logo_url,phone,contact_email,website_url,address,city,state,delivery_modes,exam_categories,coaching_courses(id,title,exam_category,subject,level,delivery_mode,fee_inr,duration)").eq("verification_status", "verified").eq("publication_status", "published").or("featured_until.is.null,featured_until.gt." + new Date().toISOString()).order("featured_until", { ascending: false, nullsFirst: false }).order("name").limit(60);
+  let query = supabase.from("coaching_centres").select("id,name,slug,description,logo_url,phone,contact_email,website_url,featured_until,address,city,state,delivery_modes,exam_categories,coaching_courses(id,title,exam_category,subject,level,delivery_mode,fee_inr,duration)").eq("verification_status", "verified").eq("publication_status", "published").or("featured_until.is.null,featured_until.gt." + new Date().toISOString()).order("featured_until", { ascending: false, nullsFirst: false }).order("name").limit(60);
   if (params.city) query = query.ilike("city", "%" + params.city.slice(0, 80) + "%");
   if (params.exam) query = query.contains("exam_categories", [params.exam.slice(0, 60)]);
   if (params.mode && ["online", "offline", "hybrid"].includes(params.mode)) query = query.contains("delivery_modes", [params.mode]);
