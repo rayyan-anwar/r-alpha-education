@@ -142,23 +142,32 @@ export function DigitalLibrarySearch() {
     setSubmitted(q); setBusy(true); setMessage(""); setActivePdf(null);
     setPapers([]); setBooks([]); setVideos([]);
     try {
-      const [catalogueResponse, videoResponse] = await Promise.all([
-        fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store" }),
-        fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store" }),
+      const needsCatalogue = provider === "all" || provider === "openlibrary" || provider === "openalex";
+      const needsVideos = provider === "all" || provider === "youtube";
+      const [catalogueResult, videoResult] = await Promise.all([
+        needsCatalogue
+          ? fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => ({ ok: response.ok, data: await response.json() as SearchPayload }))
+          : Promise.resolve({ ok: true, data: { papers: [], books: [] } as SearchPayload }),
+        needsVideos
+          ? fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => ({ ok: response.ok, data: await response.json() as VideoPayload }))
+          : Promise.resolve({ ok: true, data: { videos: [] } as VideoPayload }),
       ]);
-      const [catalogue, videoData] = await Promise.all([
-        catalogueResponse.json() as Promise<SearchPayload>,
-        videoResponse.json() as Promise<VideoPayload>,
-      ]);
-      if (!catalogueResponse.ok) throw new Error("Book and research search is temporarily unavailable.");
-      if (!videoResponse.ok && videoData.error) setMessage(videoData.error);
+      if (!catalogueResult.ok) throw new Error("Book and research search is temporarily unavailable.");
+      const catalogue = catalogueResult.data;
+      const videoData = videoResult.data;
+      if (!videoResult.ok && videoData.error) setMessage(videoData.error);
       setPapers(catalogue.papers ?? []);
       setBooks(catalogue.books ?? []);
       setVideos(videoData.videos ?? []);
-      if (!(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length)) {
+      const hasApiResults = Boolean(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length);
+      if (provider === "all" && videoData.configured === false) {
+        setMessage(hasApiResults
+          ? "YouTube video search needs the administrator's API key. Book and research results are shown below."
+          : "No matching catalogue results were returned. YouTube video search also needs its API key. Try a broader topic or use the source links below.");
+      } else if (needsCatalogue && needsVideos && !hasApiResults) {
         setMessage("No matching resources were returned. Try a broader topic or use the official source searches below.");
-      } else if (videoData.configured === false && (provider === "all" || provider === "youtube")) {
-        setMessage("Video search needs the administrator's YouTube API key. Books and research discovery are available without it.");
+      } else if (provider === "youtube" && videoData.configured === false) {
+        setMessage("YouTube video search needs the administrator's API key. Direct YouTube search remains available below.");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Search could not be completed.");
@@ -176,7 +185,7 @@ export function DigitalLibrarySearch() {
   const providerIs = (name: string) => provider === "all" || provider === name;
   const externalSearch = (site: string) => "https://www.google.com/search?q=" + encodeURIComponent(submitted + " " + site);
 
-  return <section className="digital-library-search" aria-labelledby="digital-library-search-title">
+  return <section id="smart-library-search" className="digital-library-search" aria-labelledby="digital-library-search-title">
     <div className="digital-library-heading">
       <span className="eyebrow">R-ALPHA SMART LEARNING SEARCH</span>
       <h2 id="digital-library-search-title">One topic. <em>Many ways to learn.</em></h2>
