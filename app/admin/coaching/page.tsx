@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- Centre logos are partner-hosted URLs and are not in the Next image allowlist. */
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
