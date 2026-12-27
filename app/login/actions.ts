@@ -19,7 +19,7 @@ export async function signUpWithEmail(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const role = selectedRole(formData.get("role"));
   const next = role === "teacher" ? "/teach/apply" : role === "coaching_owner" ? "/coaching/register" : role === "admin" ? "/admin" : "/dashboard";
-  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) redirect("/login?mode=signup&role=" + role + "&error=signup");
+  if (role === "admin" || name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) redirect("/login?mode=signup&role=" + role + "&error=signup");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: callbackUrl(next), data: { full_name: name, name } } });
   if (error) redirect("/login?mode=signup&role=" + role + "&error=signup");
@@ -36,7 +36,21 @@ export async function signInWithPassword(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?role=" + role + "&error=credentials");
-  if (role === "admin") {\n    const { data: claims } = await supabase.auth.getClaims();\n    const userId = String(claims?.claims?.sub ?? "");\n    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);\n    if ((roles ?? []).some((item) => item.role === "admin")) redirect("/admin");\n    await supabase.auth.signOut();\n    redirect("/login?role=admin&error=credentials");\n  }\n  if (role === "coaching_owner") {\n    const { data: claims } = await supabase.auth.getClaims();\n    const userId = String(claims?.claims?.sub ?? "");\n    const { data: centre } = await supabase.from("coaching_centres").select("id").eq("owner_id", userId).limit(1).maybeSingle();\n    redirect(centre ? "/coaching/dashboard" : "/coaching/register");\n  }\n  if (role === "teacher") {
+  if (role === "admin") {
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = String(claims?.claims?.sub ?? "");
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    if ((roles ?? []).some((item) => item.role === "admin")) redirect("/admin");
+    await supabase.auth.signOut();
+    redirect("/login?role=admin&error=credentials");
+  }
+  if (role === "coaching_owner") {
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = String(claims?.claims?.sub ?? "");
+    const { data: centre } = await supabase.from("coaching_centres").select("id").eq("owner_id", userId).limit(1).maybeSingle();
+    redirect(centre ? "/coaching/dashboard" : "/coaching/register");
+  }
+  if (role === "teacher") {
     const { data: claims } = await supabase.auth.getClaims();
     const userId = String(claims?.claims?.sub ?? "");
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
