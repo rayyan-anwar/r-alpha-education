@@ -22,10 +22,12 @@ export default async function CoachingStudentPage({ searchParams }: { searchPara
   const students = (linkedRows ?? []) as StudentLink[];
   const studentIds = students.map((item) => item.id);
   const centreIds = [...new Set(students.map((item) => item.centre_id))];
+  const queryStudentIds = studentIds.length ? studentIds : ["00000000-0000-0000-0000-000000000000"];
+  const queryCentreIds = centreIds.length ? centreIds : ["00000000-0000-0000-0000-000000000000"];
   const [{ data: attendance }, { data: fees }, { data: announcements }, { data: sessions }, { data: resources }] = await Promise.all([
-    supabase.from("coaching_attendance").select("id,session_date,status,student_id").in("student_id", studentIds).order("session_date", { ascending: false }).limit(100),
+    supabase.from("coaching_attendance").select("id,session_date,status,student_id").in("student_id", queryStudentIds).order("session_date", { ascending: false }).limit(100),
     supabase.from("coaching_fee_records").select("id,student_id,amount_inr,due_date,status").in("student_id", studentIds).order("created_at", { ascending: false }).limit(100),
-    supabase.from("coaching_announcements").select("id,title,body,published_at").in("centre_id", centreIds).not("published_at", "is", null).order("published_at", { ascending: false }).limit(30),
+    supabase.from("coaching_announcements").select("id,title,body,published_at").in("centre_id", queryCentreIds).not("published_at", "is", null).order("published_at", { ascending: false }).limit(30),
     supabase.from("coaching_live_sessions").select("id,title,starts_at,ends_at,meeting_url,status").order("starts_at", { ascending: false }).limit(50),
     supabase.from("coaching_learning_resources").select("id,title,description,resource_type,resource_url,published_at").in("centre_id", centreIds).order("published_at", { ascending: false }).limit(100),
   ]);
