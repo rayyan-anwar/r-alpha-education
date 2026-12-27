@@ -3,6 +3,7 @@ import { InfinityMark } from "./infinity-mark";
 
 export function SiteFooter() {
   return (
+    <>
     <footer className="site-footer">
       <Link className="wordmark footer-wordmark" href="/">
         <InfinityMark />
@@ -13,5 +14,6 @@ export function SiteFooter() {
       <small>© {new Date().getFullYear()} R-Alpha Education</small>
     </footer>
     <Link className="floating-feedback-link" href="/feedback" aria-label="Send feedback to R-Alpha Education">Feedback <span aria-hidden="true">↗</span></Link>
+    </>
   );
 }
