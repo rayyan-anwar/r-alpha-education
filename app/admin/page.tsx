@@ -81,7 +81,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <main id="main-content" className="page-wrap content-section">
     <div className="teacher-control-actions"><Link className="button button-dark" href="/admin/payroll">Manage teacher payroll ↗</Link></div>
         <div className="admin-layout">
-          <span className="eyebrow">EDITORIAL CONTROL ROOM</span>
+          <span className="eyebrow">R-ALPHA AEGIS · KNOWLEDGE STEWARDSHIP</span>
           <h1 className="page-hero-title">Publish with <em>proof.</em></h1>
           <p className="page-lead">Create sourced drafts, verify the issuing authority and original notice, then publish only after a human review.</p>
           {["saved","published","exam-saved","exam-published","exam-candidate-reviewed","data-request-reviewed","withdrawn"].some((key) => params[key] === "1") && <p className="auth-message" role="status">Your editorial action was saved.</p>}
