@@ -5,7 +5,10 @@ import { SiteFooter } from "@/app/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { reviewCoachingCentre, reviewCoachingCourse } from "@/app/coaching/actions";
 
-type CentreReview = { id: string; created_at: string; name: string; address: string; city: string; state: string; pincode: string; contact_email: string; phone: string; description: string; delivery_modes: string[]; exam_categories: string[]; website_url: string | null };\ntype CourseReview = { id: string; title: string; description: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; coaching_centres: { name: string; city: string; state: string } | null };\n\nexport const metadata = { title: "Coaching centre review queue" };
+type CentreReview = { id: string; created_at: string; name: string; address: string; city: string; state: string; pincode: string; contact_email: string; phone: string; description: string; delivery_modes: string[]; exam_categories: string[]; website_url: string | null };
+type CourseReview = { id: string; title: string; description: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; coaching_centres: { name: string; city: string; state: string } | null };
+
+export const metadata = { title: "Coaching centre review queue" };
 
 export default async function AdminCoachingPage() {
   const supabase = await createClient();
