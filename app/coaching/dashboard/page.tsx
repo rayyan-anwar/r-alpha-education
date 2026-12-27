@@ -4,14 +4,19 @@ import { SiteFooter } from "@/app/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { addCoachingCourse, updateCoachingEnquiry, updateCoachingCentre } from "../actions";
 
-type CentreRecord = { id: string; name: string; city: string; state: string; delivery_modes: string[]; verification_status: string; publication_status: string; reviewer_note: string | null; contact_email: string; phone: string; website_url: string | null; address: string; pincode: string; description: string };\ntype CourseRecord = { id: string; title: string; exam_category: string; status: string };\ntype EnquiryRecord = { id: string; student_name: string; email: string; phone: string; message: string; created_at: string; status: string };\n\nexport const metadata = { title: "Coaching partner workspace" };
+type CentreRecord = { id: string; name: string; city: string; state: string; delivery_modes: string[]; verification_status: string; publication_status: string; reviewer_note: string | null; contact_email: string; phone: string; website_url: string | null; address: string; pincode: string; description: string };
+type CourseRecord = { id: string; title: string; exam_category: string; status: string };
+type EnquiryRecord = { id: string; student_name: string; email: string; phone: string; message: string; created_at: string; status: string };
+
+export const metadata = { title: "Coaching partner workspace" };
 export default async function CoachingDashboard({ searchParams }: { searchParams: Promise<{ submitted?: string; courseSubmitted?: string; error?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub ? String(claims.claims.sub) : null;
   if (!userId) return <><SiteHeader/><main id="main-content" className="page-wrap content-section"><section className="page-hero"><h1>Your coaching<br/><em>workspace.</em></h1><p className="page-lead">Sign in to manage your centre and student enquiries.</p><Link className="button button-dark" href="/login?next=%2Fcoaching%2Fdashboard">Log in ↗</Link></section></main><SiteFooter/></>;
-  const { data: centreData } = await supabase.from("coaching_centres").select("*").eq("owner_id", userId).maybeSingle();\n  const centre = centreData as CentreRecord | null;
+  const { data: centreData } = await supabase.from("coaching_centres").select("*").eq("owner_id", userId).maybeSingle();
+  const centre = centreData as CentreRecord | null;
   if (!centre) return <><SiteHeader/><main id="main-content" className="page-wrap content-section"><section className="page-hero"><span className="eyebrow">COACHING PARTNER WORKSPACE</span><h1>Start with your<br/><em>centre profile.</em></h1><p className="page-lead">Register your centre first. After review, you can publish course applications and manage enquiries.</p><Link className="button button-dark" href="/coaching/register">Register your centre ↗</Link></section></main><SiteFooter/></>;
   const [{ data: courses }, { data: enquiries }] = await Promise.all([
     supabase.from("coaching_courses").select("*").eq("centre_id", centre.id).order("created_at", { ascending: false }),
