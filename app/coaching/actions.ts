@@ -122,7 +122,7 @@ export async function updateCoachingCentre(form: FormData) {
   const city = text(form, "city", 100);
   const state = text(form, "state", 100);
   const pincode = text(form, "pincode", 10);
-  if (!id || name.length < 2 || !email.includes("@") || phone.length < 7 || address.length < 5 || !city || !state || !/^\\d{5,10}$/.test(pincode)) redirect("/coaching/dashboard?error=Please+check+the+centre+profile+fields");
+  if (!id || name.length < 2 || !email.includes("@") || phone.length < 7 || address.length < 5 || !city || !state || !/^\d{5,10}$/.test(pincode)) redirect("/coaching/dashboard?error=Please+check+the+centre+profile+fields");
   const { error } = await supabase.from("coaching_centres").update({
     name, contact_email: email, phone, address, city, state, pincode,
     description: text(form, "description", 4000),
