@@ -45,6 +45,10 @@ function CountUp({ value }: { value: number }) {
 
 export function DigitalLibrarySearch() {
   const [query, setQuery] = useState("");
+  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [selectedLanguage, setSelectedLanguage] = useState("");
+  const [provider, setProvider] = useState("all");
   const [submitted, setSubmitted] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [papers, setPapers] = useState<Paper[]>([]);
@@ -131,8 +135,10 @@ export function DigitalLibrarySearch() {
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const q = query.trim().slice(0, 120);
-    if (q.length < 2) return;
+    const baseQuery = query.trim().slice(0, 120);
+    if (baseQuery.length < 2) return;
+    const refinements = [selectedClass, selectedSubject, selectedLanguage].filter(Boolean);
+    const q = [baseQuery, ...refinements].join(" ").slice(0, 180);
     setSubmitted(q); setBusy(true); setMessage(""); setActivePdf(null);
     setPapers([]); setBooks([]); setVideos([]);
     try {
@@ -167,6 +173,7 @@ export function DigitalLibrarySearch() {
   }), [videos, books, papers]);
 
   const show = (kind: Tab) => tab === "all" || tab === kind;
+  const providerIs = (name: string) => provider === "all" || provider === name;
   const externalSearch = (site: string) => "https://www.google.com/search?q=" + encodeURIComponent(submitted + " " + site);
 
   return <section className="digital-library-search" aria-labelledby="digital-library-search-title">
@@ -178,56 +185,62 @@ export function DigitalLibrarySearch() {
     <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
       <label className="sr-only" htmlFor="digital-library-query">Search a subject or topic</label>
       <input id="digital-library-query" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
+      <div className="digital-library-filter-grid" aria-label="Refine learning search">
+        <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        <label>Subject<select value={selectedSubject} onChange={(event) => setSelectedSubject(event.target.value)}><option value="">All subjects</option>{["Mathematics","Physics","Chemistry","Biology","Computer Science","English","History","Geography","Economics","General Knowledge"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        <label>Language<select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}><option value="">Any language</option>{["English","Hindi","Urdu","Bengali","Tamil","Telugu","Marathi","Malayalam","Gujarati","Punjabi"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        <label>Source<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All sources</option><option value="ndli">NDLI</option><option value="youtube">YouTube</option><option value="openlibrary">Open Library</option><option value="openalex">OpenAlex / research</option><option value="google">Google web search</option></select></label>
+      </div>
       <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
     </form>
     <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>NDLI · OpenAlex · Open Library · YouTube API (when configured)</span></div>
     <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
-      <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
+      {providerIs("ndli") && <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
         <div className="digital-library-result-head"><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong id="ndli-search-results-title">NDLI resources for “{submitted}”</strong></div>
         <p className="digital-library-small-note">Showing NDLI pages indexed by the connected Google Programmable Search Engine. Open each record at NDLI to view its resource type, education level, provider and access details.</p>
         <div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" />
         <p className="digital-library-small-note">NDLI attribution is retained. Resource access may depend on the original provider and NDLI registration.</p>
-      </section>
+      </section>}
 
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
         {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</button>)}
       </div>
       {message && <p className="digital-library-message" role="status">{message}</p>}
-      {show("videos") && filtered.videos.length > 0 && <section className="digital-library-group"><h3>Video lessons <span><CountUp value={filtered.videos.length} /></span></h3><div className="digital-library-video-grid">
+      {providerIs("youtube") && show("videos") && filtered.videos.length > 0 && <section className="digital-library-group"><h3>Video lessons <span><CountUp value={filtered.videos.length} /></span></h3><div className="digital-library-video-grid">
         {filtered.videos.map((video) => <article className="digital-library-video reveal-on-scroll" key={video.id}>
           <div className="digital-library-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(video.id)} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /><a href={"https://www.youtube.com/watch?v=" + encodeURIComponent(video.id)} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
           <div className="digital-library-card-title"><h4>{video.title}</h4><button className={`library-heart${favourites.includes("video:" + video.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("video:" + video.id) ? "Remove video from favourites" : "Save video to favourites"} aria-pressed={favourites.includes("video:" + video.id)} onClick={() => toggleFavourite("video:" + video.id)}>♥</button></div><p>{video.channel}</p>
         </article>)}
       </div></section>}
-      {show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span><CountUp value={filtered.books.length} /></span></h3><div className="digital-library-list">
+      {providerIs("openlibrary") && show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span><CountUp value={filtered.books.length} /></span></h3><div className="digital-library-list">
         {filtered.books.map((book) => <article className="digital-library-item reveal-on-scroll" key={book.key}>
           {book.cover ? <img src={book.cover} alt="" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
           <div className="digital-library-book-copy"><div className="digital-library-card-title"><h4>{book.title}</h4><button className={`library-heart${favourites.includes("book:" + book.key) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("book:" + book.key) ? "Remove book from favourites" : "Save book to favourites"} aria-pressed={favourites.includes("book:" + book.key)} onClick={() => toggleFavourite("book:" + book.key)}>♥</button></div><p>{book.authors}{book.year ? " · " + book.year : ""}</p><div className="digital-library-item-actions"><a href={book.url} target="_blank" rel="noopener noreferrer">View catalogue record ↗</a><button className={`library-add-button${flyingBook === book.key ? " is-flying" : ""}`} type="button" onClick={() => addToReadingList(book)} disabled={readingList.some((item) => item.key === book.key)}>{readingList.some((item) => item.key === book.key) ? "Added to reading list" : "＋ Add to reading list"}</button></div></div>
         </article>)}
       </div></section>}
-      {show("papers") && filtered.papers.length > 0 && <section className="digital-library-group"><h3>Research papers <span><CountUp value={filtered.papers.length} /></span></h3><div className="digital-library-list">
+      {providerIs("openalex") && show("papers") && filtered.papers.length > 0 && <section className="digital-library-group"><h3>Research papers <span><CountUp value={filtered.papers.length} /></span></h3><div className="digital-library-list">
         {filtered.papers.map((paper) => <article className="digital-library-paper reveal-on-scroll" key={paper.id}>
           <div><div className="digital-library-card-title"><span className="digital-library-access">{paper.openAccess ? "OPEN ACCESS" : "PUBLISHER ACCESS"}</span><button className={`library-heart${favourites.includes("paper:" + paper.id) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("paper:" + paper.id) ? "Remove paper from favourites" : "Save paper to favourites"} aria-pressed={favourites.includes("paper:" + paper.id)} onClick={() => toggleFavourite("paper:" + paper.id)}>♥</button></div><h4>{paper.title}</h4><p>{paper.authors}{paper.year ? " · " + paper.year : ""}</p>
             <div className="digital-library-item-actions"><a href={paper.url} target="_blank" rel="noopener noreferrer">Publisher / repository ↗</a>{paper.pdf && <button type="button" onClick={() => setActivePdf(paper)}>Read available PDF</button>}</div>
           </div>
         </article>)}
       </div></section>}
-      {show("pdf") && filtered.pdfs.length > 0 && <section className="digital-library-group"><h3>Open-access PDFs <span><CountUp value={filtered.pdfs.length} /></span></h3><p className="digital-library-small-note">Only PDF links explicitly identified by OpenAlex as open access are offered for preview. The original rights and reuse terms still apply.</p>
+      {providerIs("openalex") && show("pdf") && filtered.pdfs.length > 0 && <section className="digital-library-group"><h3>Open-access PDFs <span><CountUp value={filtered.pdfs.length} /></span></h3><p className="digital-library-small-note">Only PDF links explicitly identified by OpenAlex as open access are offered for preview. The original rights and reuse terms still apply.</p>
         {activePdf && <div className="digital-library-pdf-viewer"><div><strong>{activePdf.title}</strong><button type="button" onClick={() => setActivePdf(null)}>Close reader</button></div><iframe src={activePdf.pdf} title={"PDF preview: " + activePdf.title} loading="lazy" /><a href={activePdf.pdf} target="_blank" rel="noopener noreferrer">Open original PDF ↗</a></div>}
         <div className="digital-library-pdf-links">{filtered.pdfs.map((paper) => <button type="button" key={paper.id} onClick={() => setActivePdf(paper)}>{paper.title} <span>Read PDF</span></button>)}</div>
       </section>}
       {!filtered.videos.length && !filtered.books.length && !filtered.papers.length && !busy && <p className="digital-library-empty">No results in connected catalogues for this search.</p>}
     </div>}
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
-    <section className="digital-library-google" aria-labelledby="digital-library-google-title">
+    {providerIs("google") && <section className="digital-library-google" aria-labelledby="digital-library-google-title">
       <div className="eyebrow">GOOGLE WEB DISCOVERY</div>
       <h3 id="digital-library-google-title">Search across the web</h3>
       <p>Find additional learning material, reference pages and educational resources from across the web.</p>
       <div className="gcse-search" />
       <span className="digital-library-google-note">Google search results are provided by Google. Check the original publisher before relying on information.</span>
-    </section>
+    </section>}
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
       <div>{[["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
