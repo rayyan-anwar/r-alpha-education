@@ -94,6 +94,23 @@ export function DigitalLibrarySearch() {
   }
 
   useEffect(() => {
+    if (!submitted) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      const google = (window as Window & { google?: { search?: { cse?: { element?: { getElement?: (name: string) => { execute: (query: string) => void } | null } } } }).google;
+      const element = google?.search?.cse?.element?.getElement?.("ndliResults");
+      if (element) {
+        element.execute(submitted);
+        window.clearInterval(timer);
+      } else if (attempts >= 20) {
+        window.clearInterval(timer);
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [submitted]);
+
+  useEffect(() => {
     const scriptId = "r-alpha-google-cse-script";
     if (document.getElementById(scriptId)) return;
     const script = document.createElement("script");
@@ -158,6 +175,13 @@ export function DigitalLibrarySearch() {
     <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
+      <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
+        <div className="digital-library-result-head"><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong id="ndli-search-results-title">NDLI resources for “{submitted}”</strong></div>
+        <p className="digital-library-small-note">Showing NDLI pages indexed by the connected Google Programmable Search Engine. Open each record at NDLI to view its resource type, education level, provider and access details.</p>
+        <div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" />
+        <p className="digital-library-small-note">NDLI attribution is retained. Resource access may depend on the original provider and NDLI registration.</p>
+      </section>
+
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
         {tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</button>)}
       </div>
