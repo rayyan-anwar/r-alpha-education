@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- Centre logos are partner-hosted URLs and are not in the Next image allowlist. */
 import Link from "next/link";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
@@ -21,7 +22,7 @@ export default async function CoachingPage({ searchParams }: { searchParams: Pro
   const maxFee = params.maxFee && Number.isFinite(Number(params.maxFee)) ? Number(params.maxFee) : null;
   const centres = (rawCentres ?? []).filter((centre: CoachingCentreItem) => {
     const matchesTerm = !term || centre.name.toLowerCase().includes(term) || (centre.description ?? "").toLowerCase().includes(term) || (centre.coaching_courses ?? []).some((course: CoachingCourseItem) => course.title.toLowerCase().includes(term) || course.exam_category.toLowerCase().includes(term));
-    const matchesFee = maxFee === null || (centre.coaching_courses ?? []).some((course: any) => course.fee_inr > 0 && course.fee_inr <= maxFee);
+    const matchesFee = maxFee === null || (centre.coaching_courses ?? []).some((course: CoachingCourseItem) => course.fee_inr > 0 && course.fee_inr <= maxFee);
     return matchesTerm && matchesFee;
   });
   const { data: claims } = await supabase.auth.getClaims();
@@ -36,13 +37,13 @@ export default async function CoachingPage({ searchParams }: { searchParams: Pro
     {params.error && <p className="coaching-alert" role="status">{params.error}</p>}{params.enquiry==="sent" && <p className="coaching-success" role="status">Your enquiry has been sent to the centre.</p>}
     <div className="coaching-list-heading"><div><span className="eyebrow">REVIEWED DIRECTORY</span><h2>{centres?.length ?? 0} {centres?.length === 1 ? "centre" : "centres"} <em>available</em></h2></div><span>Verified listings only</span></div>
     {(centres ?? []).length === 0 ? <div className="calendar-empty"><span className="eyebrow">COACHING DIRECTORY</span><h2>Build the network<br/><em>one centre at a time.</em></h2><p>No matching reviewed centres are listed yet. Coaching owners can submit a profile for verification.</p><Link className="underlined-link" href="/coaching/register">Register a coaching centre ↗</Link></div> :
-      <div className="coaching-centre-grid">{(centres ?? []).map((centre: any) => <article className="coaching-centre-card" key={centre.id}>
+      <div className="coaching-centre-grid">{(centres ?? []).map((centre: CoachingCentreItem) => <article className="coaching-centre-card" key={centre.id}>
         <div className="coaching-card-top">{centre.logo_url ? <img src={centre.logo_url} alt="" loading="lazy"/> : <span className="coaching-monogram">{centre.name.slice(0,1)}</span>}<span className="coaching-verified">REVIEWED CENTRE</span></div>
         <h3>{centre.name}</h3><p>{centre.city}, {centre.state}</p><p className="coaching-card-description">{centre.description || "Exam preparation and learning programmes."}</p>
         <div className="coaching-tags">{(centre.exam_categories ?? []).slice(0,5).map((v: string)=><span key={v}>{v}</span>)}{centre.delivery_modes.map((v: string)=><span key={v}>{v}</span>)}</div>
-        <div className="coaching-courses-mini"><strong>{centre.coaching_courses?.length ?? 0} published courses</strong>{(centre.coaching_courses ?? []).slice(0,3).map((course: any)=><div key={course.id}><span>{course.title}</span><small>{course.exam_category} · {course.delivery_mode} · {course.fee_inr === 0 ? "Contact for fee" : "₹" + course.fee_inr}</small></div>)}</div>
+        <div className="coaching-courses-mini"><strong>{centre.coaching_courses?.length ?? 0} published courses</strong>{(centre.coaching_courses ?? []).slice(0,3).map((course: CoachingCourseItem)=><div key={course.id}><span>{course.title}</span><small>{course.exam_category} · {course.delivery_mode} · {course.fee_inr === 0 ? "Contact for fee" : "₹" + course.fee_inr}</small></div>)}</div>
         <details className="coaching-enquiry-details"><summary>Enquire about this centre</summary>
-          {!signedIn ? <p><Link href="/login?next=%2Fcoaching">Log in</Link> to send a student enquiry.</p> : <form action={submitCoachingEnquiry}><input type="hidden" name="centre_id" value={centre.id}/><label>Course of interest<select name="course_id"><option value="">General centre enquiry</option>{(centre.coaching_courses ?? []).map((course: any)=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label><label>Your name<input name="student_name" required minLength={2} maxLength={120}/></label><label>Email<input type="email" name="email" required maxLength={254}/></label><label>Phone<input name="phone" required minLength={7} maxLength={24}/></label><label>Message<textarea name="message" rows={3} maxLength={1500} placeholder="Tell the centre what you want to learn."/></label><button className="button button-dark" type="submit">Send enquiry</button></form>}
+          {!signedIn ? <p><Link href="/login?next=%2Fcoaching">Log in</Link> to send a student enquiry.</p> : <form action={submitCoachingEnquiry}><input type="hidden" name="centre_id" value={centre.id}/><label>Course of interest<select name="course_id"><option value="">General centre enquiry</option>{(centre.coaching_courses ?? []).map((course: CoachingCourseItem)=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label><label>Your name<input name="student_name" required minLength={2} maxLength={120}/></label><label>Email<input type="email" name="email" required maxLength={254}/></label><label>Phone<input name="phone" required minLength={7} maxLength={24}/></label><label>Message<textarea name="message" rows={3} maxLength={1500} placeholder="Tell the centre what you want to learn."/></label><button className="button button-dark" type="submit">Send enquiry</button></form>}
         </details>
       </article>)}</div>}
     <p className="roadmap-footnote">R-Alpha reviews submitted centre information before publication. Review status is not government accreditation, an endorsement of teaching outcomes or a guarantee of admission. Confirm fees, faculty and terms directly before paying.</p>
