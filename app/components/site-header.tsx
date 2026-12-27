@@ -20,7 +20,7 @@ const pathname=usePathname(),router=useRouter(),query=useSyncExternalStore(subsc
 const hasSupabaseConfig=Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 const [auth,setAuth]=useState<{ready:boolean;signedIn:boolean;roles:string[]}>({ready:!hasSupabaseConfig,signedIn:false,roles:[]});
 const [menuOpen,setMenuOpen]=useState(false);const [menuMounted,setMenuMounted]=useState(false);
-const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+const closeTimer=useRef<number|null>(null);
 const closeMenu=useCallback(()=>{setMenuOpen(false);if(closeTimer.current)window.clearTimeout(closeTimer.current);closeTimer.current=window.setTimeout(()=>{setMenuMounted(false);closeTimer.current=null},620)},[]);
 useEffect(()=>()=>{if(closeTimer.current)window.clearTimeout(closeTimer.current)},[]);
 useEffect(()=>{if(!menuMounted)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")closeMenu()};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previousOverflow;window.removeEventListener("keydown",onKeyDown)}},[menuMounted,closeMenu]);
