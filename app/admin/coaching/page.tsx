@@ -7,7 +7,7 @@ import { reviewCoachingCentre, reviewCoachingCourse, reviewCoachingPromotion } f
 type CentreReview = { id: string; created_at: string; name: string; address: string; city: string; state: string; pincode: string; contact_email: string; phone: string; description: string; delivery_modes: string[]; exam_categories: string[]; website_url: string | null };
 type CourseReview = { id: string; title: string; description: string; exam_category: string; subject: string; level: string; delivery_mode: string; fee_inr: number; coaching_centres: { name: string; city: string; state: string }[] };
 
-export const metadata = { title: "Coaching centre review queue" };
+export const metadata = { title: "Aegis · Coaching partner review" };
 
 export default async function AdminCoachingPage() {
   const supabase = await createClient();
@@ -22,7 +22,7 @@ export default async function AdminCoachingPage() {
     supabase.from("coaching_promotion_requests").select("id,centre_id,package,owner_note,requested_at,coaching_centres(name,city,state)").eq("status","pending").order("requested_at"),
   ]);
   return <><SiteHeader/><main id="main-content" className="page-wrap content-section">
-    <section className="page-hero"><span className="eyebrow">ADMIN / PARTNER QUALITY</span><h1>Coaching centre<br/><em>review queue.</em></h1><p className="page-lead">Review centre identity, contact details and course claims before publication. R-Alpha review is not government accreditation.</p></section>
+    <section className="page-hero"><span className="eyebrow">R-ALPHA AEGIS / PARTNER QUALITY</span><h1>Partner integrity<br/><em>review queue.</em></h1><p className="page-lead">Review centre identity, contact details and course claims before publication. R-Alpha review is not government accreditation.</p></section>
     <section className="coaching-admin-section"><div className="coaching-list-heading"><div><span className="eyebrow">CENTRE APPLICATIONS</span><h2>{centres?.length ?? 0} waiting</h2></div></div>
       {(centres ?? []).length === 0 ? <p>No centre applications are waiting for review.</p> : <div className="coaching-admin-list">{(centres ?? []).map((centre: CentreReview) => <article className="coaching-admin-card" key={centre.id}>
         <span className="eyebrow">APPLICATION · {new Date(centre.created_at).toLocaleDateString("en-IN")}</span><h2>{centre.name}</h2><p>{centre.address}, {centre.city}, {centre.state} {centre.pincode}</p><p>{centre.contact_email} · {centre.phone}</p><p>{centre.description}</p><p>Modes: {centre.delivery_modes.join(", ")} · Focus: {centre.exam_categories.join(", ") || "Not specified"}</p>{centre.website_url && <a href={centre.website_url} target="_blank" rel="noopener noreferrer">Centre website ↗</a>}
