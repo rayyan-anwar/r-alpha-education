@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 function noticeCategory(title: string) {
-  const clean = title.replace(/sarkari\\s*result/gi, " ").replace(/sarkariresult/gi, " ");
+  const clean = title.replace(/sarkari\s*result/gi, " ").replace(/sarkariresult/gi, " ");
   if (/admit.?card|hall.?ticket|call.?letter|e-admit/i.test(clean)) return "Admit card";
   if (/answer.?key|response.?sheet|objection|challenge/i.test(clean)) return "Answer key";
   if (/(^|[^a-z])result([^a-z]|$)|score.?card|merit.?list|selection.?list/i.test(clean)) return "Result";
