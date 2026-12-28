@@ -2433,3 +2433,41 @@ html[data-theme="dark"] .digital-library-search .digital-library-query-row .gooe
 @media(prefers-reduced-motion:reduce){
  .gooey-input-root *{transition:none!important}
 }
+
+
+/* Responsive Gooey Input fixes: let each search expand to its available column width. */
+.education-search-form .education-gooey-input .gooey-input-row,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-row{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.education-search-form .education-gooey-input .gooey-input-expanded,
+.education-search-form .education-gooey-input .gooey-input-trigger,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-expanded,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-trigger{
+  box-sizing:border-box;
+  min-width:0;
+}
+.education-search-form .education-gooey-input .gooey-input-field,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-field{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  outline:0;
+  color:inherit;
+  font:500 13px/1.4 var(--sans,Arial,sans-serif);
+}
+.education-search-form .education-gooey-input .gooey-input-field:focus,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-field:focus{
+  border:0;
+  outline:0;
+  box-shadow:none;
+}
