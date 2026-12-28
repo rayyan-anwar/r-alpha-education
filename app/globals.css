@@ -2636,3 +2636,5 @@ html[data-theme="dark"] .feedback-form label{color:var(--ink)}
 .home-notification-empty{padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface-muted);color:var(--muted);font-size:12px;line-height:1.7}
 html[data-theme="dark"] .home-notification-feed{color:var(--ink)}
 @media(max-width:600px){.home-notification-heading{align-items:start;flex-direction:column;gap:12px}.home-notification-item{align-items:flex-start;flex-direction:column;gap:10px}.home-notification-item h3{font-size:18px}}
+
+.teacher-role-bracket{display:inline-flex;align-items:center;margin-left:8px;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:8px;letter-spacing:.12em;vertical-align:middle}
