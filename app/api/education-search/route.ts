@@ -109,7 +109,7 @@ async function vertexTrustedSearch(query: string): Promise<SearchResult[] | null
     try {
       const url = new URL(data.link);
       if (url.protocol !== "https:") return [];
-      const host = url.hostname.replace(/^www\\./, "");
+      const host = url.hostname.replace(/^www\./, "");
       if (!host.endsWith(".gov.in") && !host.endsWith(".ac.in") && !host.endsWith(".edu.in")
         && !trustedHosts.has(host)) return [];
       return [{
