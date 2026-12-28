@@ -37,7 +37,7 @@ export default async function TeacherWorkspace({ searchParams }: Props) {
     : { data: [] };
 
   return <><SiteHeader /><main id="main-content" className="page-wrap content-section">
-    <section className="page-hero"><span className="eyebrow">APPROVED EDUCATOR</span><h1>Your teaching<br /><em>workspace.</em></h1><p className="page-lead">Welcome, {profile.display_name}. Submit a course for editorial review and track its publication status here.</p></section>
+    <section className="page-hero"><span className="eyebrow">R-ALPHA KNOWLEDGE ARCHITECT <strong className="teacher-role-bracket">[TEACHER]</strong></span><h1>Your teaching<br /><em>workspace.</em></h1><p className="page-lead">Welcome, {profile.display_name}. Submit a course for editorial review and track its publication status here.</p></section>
     <section className="teacher-control-overview">
       <div className="teacher-control-grid">
         <article><span>YOUR COURSES</span><strong>{(courses ?? []).length}</strong><small>Courses you have submitted</small></article>
