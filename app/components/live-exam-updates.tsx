@@ -45,7 +45,7 @@ export async function LiveExamUpdates() {
       <NoticeAlerts alerts={alerts} />
       <div className="section-intro compact">
         <div>
-          <span className="eyebrow">HOURLY SOURCE CHECK · REVIEWED NOTICES ONLY</span>
+          <span className="eyebrow">AUTOMATIC SOURCE COLLECTION · EVERY 15 MINUTES</span>
           <h2 id="live-exam-feed-title">Latest updates.<br /><em>One place to scan.</em></h2>
         </div>
         <p>New notices are collected into a persistent archive. Official feeds and independent discovery sources are labelled separately. Always verify dates and actions with the issuing authority.</p>
@@ -68,11 +68,12 @@ export async function LiveExamUpdates() {
         <div className="calendar-empty">
           <span className="eyebrow">NO REVIEWED NOTICES PUBLISHED</span>
           <h2>The next update<br /><em>will appear after review.</em></h2>
-          <p>No reviewed notices are available in the public archive yet. Source checks run hourly; new items appear here after editorial verification.</p>
+          <p>No reviewed notices are available in the public archive yet. Source collection runs every 15 minutes; the archive refreshes when source feeds return new items.</p>
           {[
             ["UPSC", "https://www.upsc.gov.in/"],
             ["SSC", "https://ssc.gov.in/"],
-            ["NTA admit cards", "https://nta.ac.in/AdmitCard"],\n            ["NTA results", "https://nta.ac.in/examresult"],
+            ["NTA admit cards", "https://nta.ac.in/AdmitCard"],
+            ["NTA results", "https://nta.ac.in/examresult"],
             ["Railway Recruitment Boards", "https://www.rrbcdg.gov.in/"],
             ["National Scholarship Portal", "https://scholarships.gov.in/"],
           ].map(([name, url]) => (
