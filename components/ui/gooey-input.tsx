@@ -27,7 +27,7 @@ export interface GooeyInputProps {
   className?: string;
   classNames?: GooeyInputClassNames;
   collapsedWidth?: number;
-  expandedWidth?: number;
+  expandedWidth?: number | string;
   expandedOffset?: number;
   gooeyBlur?: number;
   value?: string;
