@@ -25,12 +25,12 @@ export default async function AdminOverviewPage() {
   const countRows = async (query: PromiseLike<{ count: number | null }>) => (await query).count ?? 0;
 
   const [
-    users, publishedCourses, draftCourses, publishedExams, draftExams,
+    roleAssignments, publishedCourses, draftCourses, publishedExams, draftExams,
     publishedOpportunities, publishedScholarships, activeNotices, catalogNodes,
     questionBanks, quizAttempts, lessonViews, enrollments, sources,
     latestRuns, recentAudit, recentNotices,
   ] = await Promise.all([
-    countRows(supabase.from("profiles").select("*", { count: "exact", head: true })),
+    countRows(supabase.from("user_roles").select("*", { count: "exact", head: true })),
     countRows(supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "published")),
     countRows(supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "draft")),
     countRows(supabase.from("exam_events").select("*", { count: "exact", head: true }).eq("status", "published")),
@@ -75,7 +75,7 @@ export default async function AdminOverviewPage() {
       <section className="admin-overview-section">
         <div className="section-intro compact"><div><span className="eyebrow">AUDIENCE & LEARNING ACTIVITY</span><h2>Platform <em>pulse.</em></h2></div><p>Registered accounts and learning events recorded by the platform. These are not estimates of anonymous website visitors.</p></div>
         <div className="admin-metric-grid">
-          <Metric label="REGISTERED ACCOUNTS" value={users} note="Profiles in the platform" />
+          <Metric label="ROLE ASSIGNMENTS" value={roleAssignments} note="Admin, editor, teacher and student roles assigned" />
           <Metric label="LESSON VIEWS" value={lessonViews} note="Recorded authenticated lesson views" />
           <Metric label="QUIZ ATTEMPTS" value={quizAttempts} note="Saved practice attempts" />
           <Metric label="COURSE ENROLMENTS" value={enrollments} note="Recorded course enrolments" />
