@@ -15,12 +15,22 @@ export default async function LoginPage({ searchParams }: Props) {
       <span className="eyebrow">R-ALPHA EDUCATION · OPEN LEARNING</span>
       <h1>Choose your<br /><em>workspace.</em></h1>
       <p className="auth-lead">{isSignup ? "Choose the account you want to create." : "Select how you want to use R-Alpha Education."} Browse public learning resources without signing in.</p>
-      <div className="auth-role-grid">
-        <Link className="auth-role-card" href={"/login?role=student" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">01</span><strong>R-Scholar <span>(Student)</span></strong><span>Learn, practise, track progress and explore opportunities.</span><b>{isSignup ? "Join as student ↗" : "Student login ↗"}</b></Link>
-        <Link className="auth-role-card" href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">02</span><strong>R-Mentor <span>(Teacher)</span></strong><span>Teach, publish reviewed courses and build your educator profile.</span><b>{isSignup ? "Join as teacher ↗" : "Teacher login ↗"}</b></Link>
-        <Link className="auth-role-card" href={"/login?role=coaching_owner" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">03</span><strong>Coaching partner <span>(Centre owner)</span></strong><span>Register your institute, manage batches, students and learning resources.</span><b>{isSignup ? "Register a centre ↗" : "Centre login ↗"}</b></Link>
-        <Link className="auth-role-card" href={"/login?role=coaching_staff" + (isSignup ? "&mode=signup" : "")}><span className="auth-role-icon">04</span><strong>Coaching staff <span>(Faculty / team)</span></strong><span>Access your centre workspace using the email registered by its owner.</span><b>{isSignup ? "Activate staff account ↗" : "Staff login ↗"}</b></Link>
+      <div className="auth-role-grid auth-role-grid-simple">
+        <Link className="auth-role-card auth-role-card-primary" href={"/login?role=student" + (isSignup ? "&mode=signup" : "")}>
+          <span className="auth-role-icon">START HERE</span>
+          <strong>Student</strong>
+          <span>Learn, practise, save courses and track your progress.</span>
+          <b>{isSignup ? "Create a student account ↗" : "Continue as a student ↗"}</b>
+        </Link>
       </div>
+      <details className="auth-other-roles">
+        <summary>I'm a teacher or coaching centre</summary>
+        <div>
+          <Link href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}>Teacher <span>Teach and publish reviewed courses ↗</span></Link>
+          <Link href={"/login?role=coaching_owner" + (isSignup ? "&mode=signup" : "")}>Coaching centre owner <span>Register and manage your institute ↗</span></Link>
+          <Link href={"/login?role=coaching_staff" + (isSignup ? "&mode=signup" : "")}>Coaching staff <span>Sign in with the email your centre registered ↗</span></Link>
+        </div>
+      </details>
       <p className="auth-footnote">{isSignup ? "Already registered?" : "New to R-Alpha Education?"} <Link className="underlined-link" href={isSignup ? "/login" : "/login?mode=signup"}>{isSignup ? "Sign in" : "Create an account"}</Link></p>
       <Link className="underlined-link" href="/">Continue as a guest</Link>
     </section></main><SiteFooter />
