@@ -25,7 +25,6 @@ export default function LibraryPage() {
       <p className="page-lead">Search learning videos, books and research together. Refine by class, subject and language, then open resources from their original providers.</p>
       <div className="hero-actions">
         <a className="button button-dark" href="#smart-library-search">Search learning resources <span>↓</span></a>
-        <a className="underlined-link" href="https://www.ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Explore additional resources ↗</a>
       </div>
       <div className="library-search-hero-anchor"><DigitalLibrarySearch /></div>
     </section>
@@ -36,12 +35,6 @@ export default function LibraryPage() {
       </div>
       <div className="question-source-grid">
         {resourceTypes.map(([number, title, detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">LEARNING RESOURCE</span></div><h4>{title}</h4><p>{detail}</p></article>)}
-      </div>
-      <div className="verification-panel library-ndli-panel">
-        <span className="eyebrow">LEARNING COLLECTIONS</span>
-        <h3>More knowledge. One place to begin.</h3>
-        <p>Some learning collections are made available to R-Alpha under partner permission. Their required original attribution and access conditions are retained with the relevant resource. Where a provider requires its own sign-in or reader, students can continue securely on that provider&apos;s website.</p>
-        <p><a className="underlined-link" href="https://www.ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Continue to the extended learning collection ↗</a></p>
       </div>
       <div className="section-intro compact source-section-heading">
         <div><span className="eyebrow">CONTINUE LEARNING ON R-ALPHA</span><h2>Your study tools<br /><em>stay connected.</em></h2></div>
