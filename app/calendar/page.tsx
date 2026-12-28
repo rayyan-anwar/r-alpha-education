@@ -70,12 +70,26 @@ export default async function CalendarPage() {
   const todayIST = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const upcomingCalendarItems = officialCalendarItems.filter((item) => item.date >= todayIST);
   const recentCalendarItems = officialCalendarItems.filter((item) => item.date < todayIST);
-  const supabase = await createClient();
-  const { data: events } = await supabase.from("exam_events")
-    .select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date,verified_at,sources(name)")
-    .eq("status", "published")
-    .order("event_date", { ascending: true })
-    .limit(100);
+  // The public calendar must remain useful even if the optional editorial
+  // feed is temporarily unavailable. Static, source-linked dates render first.
+  type PublishedExamEvent = {
+    id: string; title: string; exam_name: string; event_type: string;
+    event_date: string | null; date_status: string | null;
+    official_notice_url: string | null; publication_date: string | null;
+    verified_at: string | null; sources: { name: string } | { name: string }[] | null;
+  };
+  let events: PublishedExamEvent[] = [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("exam_events")
+      .select("id,title,exam_name,event_type,event_date,date_status,official_notice_url,publication_date,verified_at,sources(name)")
+      .eq("status", "published")
+      .order("event_date", { ascending: true })
+      .limit(100);
+    if (!error && data) events = data as PublishedExamEvent[];
+  } catch {
+    // Do not let an unavailable database blank the public exam calendar.
+  }
 
   return <><SiteHeader /><main id="main-content">
     <section className="page-hero page-wrap"><span className="eyebrow">EXAM PREPARATION / CALENDAR</span><h1>Dates from<br /><em>the source.</em></h1><p className="page-lead">Verified UPSC 2027 annual-calendar dates and individual NTA 2027 public-notice dates, plus current UPSC application deadlines, are shown below. Other authorities remain in the notice-only tracker until a specific official schedule is verified. Tentative dates are labelled; always check the latest notice.</p></section>
@@ -100,7 +114,7 @@ export default async function CalendarPage() {
       {(events ?? []).length > 0 && <section className="admin-calendar-section"><div className="section-intro compact"><div><span className="eyebrow">EDITORIALLY VERIFIED NOTICES</span><h2>Additional <em>updates.</em></h2></div><p>These records have been separately reviewed and published by the platform’s editorial process.</p></div>
         <div className="calendar-events">{(events ?? []).map((event) => {
           const source = Array.isArray(event.sources) ? event.sources[0] : event.sources;
-          return <article className="calendar-event" key={event.id}><div className="calendar-event-date"><span>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" }) : "—"}</span><small>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "Date not stated"}</small></div><div><span className="eyebrow">{source?.name ?? "Official authority"} · {event.date_status.replace("_", " ")}</span><h2>{event.title}</h2><p>{event.exam_name} · {event.event_type}</p><p className="calendar-event-meta">Notice published: {event.publication_date ?? "Not stated"} · Verified: {event.verified_at ? new Date(event.verified_at).toLocaleDateString("en-IN") : "Review pending"}</p><a className="underlined-link" href={event.official_notice_url} target="_blank" rel="noreferrer">Open original notice ↗</a></div></article>;
+          return <article className="calendar-event" key={event.id}><div className="calendar-event-date"><span>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit" }) : "—"}</span><small>{event.event_date ? new Date(event.event_date + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "Date not stated"}</small></div><div><span className="eyebrow">{source?.name ?? "Official authority"} · {(event.date_status ?? "date_status_unavailable").replaceAll("_", " ")}</span><h2>{event.title}</h2><p>{event.exam_name} · {event.event_type}</p><p className="calendar-event-meta">Notice published: {event.publication_date ?? "Not stated"} · Verified: {event.verified_at ? new Date(event.verified_at).toLocaleDateString("en-IN") : "Review pending"}</p><a className="underlined-link" href={event.official_notice_url ?? "#"} target="_blank" rel="noreferrer">Open original notice ↗</a></div></article>;
         })}</div>
       </section>}
       <div className="section-intro compact calendar-source-intro"><div><span className="eyebrow">OFFICIAL AUTHORITIES</span><h2>Check the<br /><em>latest notice.</em></h2></div><p>Only dates supported by the UPSC Annual Calendar or an individual NTA public notice are shown above. Other authorities remain notice-only until an official schedule is verified. Secondary sites are discovery-only, never final proof.</p></div>
