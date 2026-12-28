@@ -159,31 +159,33 @@ export function DigitalLibrarySearch() {
     try {
       const needsCatalogue = provider === "all" || provider === "openlibrary" || provider === "openalex";
       const needsVideos = provider === "all" || provider === "youtube";
-      const [catalogueResult, videoResult] = await Promise.all([
+      const [catalogueResult, videoResult] = await Promise.allSettled([
         needsCatalogue
-          ? fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => ({ ok: response.ok, data: await response.json() as SearchPayload }))
-          : Promise.resolve({ ok: true, data: { papers: [], books: [] } as SearchPayload }),
+          ? fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => {
+              if (!response.ok) throw new Error("Book and research search is temporarily unavailable.");
+              return await response.json() as SearchPayload;
+            })
+          : Promise.resolve({ papers: [], books: [] } as SearchPayload),
         needsVideos
-          ? fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => ({ ok: response.ok, data: await response.json() as VideoPayload }))
-          : Promise.resolve({ ok: true, data: { videos: [] } as VideoPayload }),
+          ? fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => {
+              if (!response.ok) throw new Error("YouTube search is temporarily unavailable.");
+              return await response.json() as VideoPayload;
+            })
+          : Promise.resolve({ videos: [] } as VideoPayload),
       ]);
-      if (!catalogueResult.ok) throw new Error("Book and research search is temporarily unavailable.");
-      const catalogue = catalogueResult.data;
-      const videoData = videoResult.data;
-      if (!videoResult.ok && videoData.error) setMessage(videoData.error);
+      const catalogue = catalogueResult.status === "fulfilled" ? catalogueResult.value : { papers: [], books: [] };
+      const videoData = videoResult.status === "fulfilled" ? videoResult.value : { videos: [], error: "YouTube search is temporarily unavailable." };
       setPapers(catalogue.papers ?? []);
       setBooks(catalogue.books ?? []);
       setVideos(videoData.videos ?? []);
       const hasApiResults = Boolean(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length);
-      if (provider === "all" && videoData.configured === false) {
-        setMessage(hasApiResults
-          ? "YouTube video search needs the administrator's API key. Book and research results are shown below."
-          : "No matching catalogue results were returned. YouTube video search also needs its API key. Try a broader topic or use the source links below.");
-      } else if (needsCatalogue && needsVideos && !hasApiResults) {
-        setMessage("No matching resources were returned. Try a broader topic or use the official source searches below.");
-      } else if (provider === "youtube" && videoData.configured === false) {
-        setMessage("YouTube video search needs the administrator's API key. Direct YouTube search remains available below.");
-      }
+      const issues: string[] = [];
+      if (needsCatalogue && catalogueResult.status === "rejected") issues.push("Book and research search is temporarily unavailable.");
+      if (needsVideos && videoResult.status === "rejected") issues.push("YouTube search is temporarily unavailable.");
+      if (provider === "all" && videoData.configured === false) issues.push("YouTube video search needs the administrator's API key.");
+      if (provider === "youtube" && videoData.configured === false) issues.push("YouTube video search needs the administrator's API key. Direct YouTube search remains available below.");
+      if (!hasApiResults && !issues.length && (needsCatalogue || needsVideos)) issues.push("No matching resources were returned. Try a broader topic or use the official source searches below.");
+      setMessage(issues.join(" "));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Search could not be completed.");
     } finally { setBusy(false); }
