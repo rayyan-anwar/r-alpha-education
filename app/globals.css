@@ -2638,3 +2638,53 @@ html[data-theme="dark"] .home-notification-feed{color:var(--ink)}
 @media(max-width:600px){.home-notification-heading{align-items:start;flex-direction:column;gap:12px}.home-notification-item{align-items:flex-start;flex-direction:column;gap:10px}.home-notification-item h3{font-size:18px}}
 
 .teacher-role-bracket{display:inline-flex;align-items:center;margin-left:8px;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:8px;letter-spacing:.12em;vertical-align:middle}
+
+/* Cross-route contrast pass for the remaining learning, notice and role cards. */
+html[data-theme="light"] :is(
+ .learning-tool-card,.question-source-card,.role-hub-card,.online-practice-source,
+ .verification-panel,.certificate-eligibility,.daily-learning-note,.study-planner,
+ .status-note,.home-notification-empty,.education-search-results article,
+ .notice-alert-item,.exam-notice-card,.opportunity-card,.calendar-event,
+ .teacher-control-grid article,.teacher-profile-editor,.teacher-section
+){background-color:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(
+ .learning-tool-card,.question-source-card,.role-hub-card,.online-practice-source,
+ .verification-panel,.certificate-eligibility,.daily-learning-note,.study-planner,
+ .status-note,.home-notification-empty,.education-search-results article,
+ .notice-alert-item,.exam-notice-card,.opportunity-card,.calendar-event,
+ .teacher-control-grid article,.teacher-profile-editor,.teacher-section
+){background-color:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] :is(
+ .learning-tool-card h2,.question-source-card h4,.role-hub-card h2,
+ .education-search-results article h3,.home-notification-item h3,
+ .notice-alert-item a,.exam-notice-card h3,.opportunity-card h3,
+ .teacher-control-grid strong,.teacher-profile-editor h2,.teacher-section h3
+){color:var(--ink)}
+html[data-theme="dark"] :is(
+ .learning-tool-card h2,.question-source-card h4,.role-hub-card h2,
+ .education-search-results article h3,.home-notification-item h3,
+ .notice-alert-item a,.exam-notice-card h3,.opportunity-card h3,
+ .teacher-control-grid strong,.teacher-profile-editor h2,.teacher-section h3
+){color:var(--ink)}
+html[data-theme="light"] :is(
+ .learning-tool-card p,.question-source-card p,.role-hub-card p,
+ .online-practice-source small,.verification-panel p,.certificate-muted,
+ .study-planner p,.status-note p,.home-notification-empty,
+ .education-search-results article p,.teacher-section>div>p
+){color:var(--muted)}
+html[data-theme="dark"] :is(
+ .learning-tool-card p,.question-source-card p,.role-hub-card p,
+ .online-practice-source small,.verification-panel p,.certificate-muted,
+ .study-planner p,.status-note p,.home-notification-empty,
+ .education-search-results article p,.teacher-section>div>p
+){color:var(--muted)}
+html[data-theme="dark"] :is(
+ .education-search-tabs button,.online-practice-form select,
+ .online-practice-form input,.education-search-form button,
+ .online-practice-confirm button,.certificate-eligible-row
+){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] :is(
+ .education-search-tabs button,.online-practice-form select,
+ .online-practice-form input,.education-search-form button,
+ .online-practice-confirm button,.certificate-eligible-row
+){border-color:var(--line)}
