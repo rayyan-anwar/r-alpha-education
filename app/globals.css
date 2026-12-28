@@ -2847,3 +2847,28 @@ html[data-theme="dark"] body main .calendar-events article.calendar-event p {col
 html[data-theme="dark"] body main .calendar-events article.calendar-event .eyebrow {color:#b5e8bb!important;font-weight:800!important}
 html[data-theme="dark"] body main .calendar-events article.calendar-event a {color:#baf0c3!important;font-weight:800!important}
 html[data-theme="dark"] body main .calendar-events article.calendar-event .calendar-event-date {border-color:#526958!important}
+
+
+/* Isolated exam-calendar cards: independent of legacy .calendar-event rules. */
+.exam-calendar-list{display:grid!important;gap:12px;border:0!important}
+.exam-calendar-card{display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;gap:18px!important;align-items:stretch;padding:22px 18px!important;margin:0!important;border:1px solid!important;border-radius:14px!important;opacity:1!important;visibility:visible!important}
+.exam-calendar-date{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0;border-right:1px solid;padding-right:12px;color:inherit!important}
+.exam-calendar-date span{font-size:42px!important;line-height:1.05!important;font-weight:650!important;color:inherit!important}
+.exam-calendar-date small{font-size:11px!important;line-height:1.5!important;color:inherit!important}
+.exam-calendar-source{display:block!important;font-size:10px!important;line-height:1.65!important;letter-spacing:.07em!important;font-weight:800!important;color:inherit!important}
+.exam-calendar-title{margin:8px 0!important;font-family:var(--serif)!important;font-size:clamp(19px,2.5vw,25px)!important;line-height:1.3!important;font-weight:500!important;color:inherit!important}
+.exam-calendar-detail{margin:0 0 9px!important;font-size:13px!important;line-height:1.65!important;color:inherit!important}
+.exam-calendar-link{display:inline-block!important;font-size:12px!important;line-height:1.6!important;font-weight:800!important;text-decoration:underline!important;text-underline-offset:4px!important;color:inherit!important}
+html[data-theme="light"] .exam-calendar-card{background:#fff!important;color:#17251c!important;border-color:#d5ded5!important}
+html[data-theme="light"] .exam-calendar-date{border-color:#d5ded5!important}
+html[data-theme="light"] .exam-calendar-date span,html[data-theme="light"] .exam-calendar-title{color:#14251b!important}
+html[data-theme="light"] .exam-calendar-date small,html[data-theme="light"] .exam-calendar-detail{color:#405448!important}
+html[data-theme="light"] .exam-calendar-source{color:#286b43!important}
+html[data-theme="light"] .exam-calendar-link{color:#075f32!important}
+html[data-theme="dark"] .exam-calendar-card{background:#17251d!important;color:#f5f8f2!important;border-color:#526958!important}
+html[data-theme="dark"] .exam-calendar-date{border-color:#526958!important}
+html[data-theme="dark"] .exam-calendar-date span,html[data-theme="dark"] .exam-calendar-title{color:#f7faf5!important}
+html[data-theme="dark"] .exam-calendar-date small,html[data-theme="dark"] .exam-calendar-detail{color:#d7e2d8!important}
+html[data-theme="dark"] .exam-calendar-source{color:#b5e8bb!important}
+html[data-theme="dark"] .exam-calendar-link{color:#baf0c3!important}
+@media(max-width:560px){.exam-calendar-card{grid-template-columns:58px minmax(0,1fr)!important;gap:12px!important;padding:16px 12px!important}.exam-calendar-date span{font-size:32px!important}.exam-calendar-title{font-size:19px!important}.exam-calendar-source{font-size:9px!important}}
