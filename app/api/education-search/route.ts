@@ -123,7 +123,7 @@ async function vertexTrustedSearch(query: string): Promise<SearchResult[] | null
 
 async function databaseSearch(query: string, trustedOnly: boolean, origin: string): Promise<SearchResult[]> {
   const supabase = await createClient();
-  const safeTerm = query.replace(/[^\\p{L}\\p{N}\\s-]/gu, " ").replace(/\\s+/g, " ").trim();
+  const safeTerm = query.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
   if (safeTerm.length < 2) return [];
   const pattern = `%${safeTerm}%`;
 
@@ -179,7 +179,7 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     try {
       const url = new URL(value, origin);
       if (url.protocol !== "https:") return null;
-      const host = url.hostname.replace(/^www\\./, "");
+      const host = url.hostname.replace(/^www\./, "");
       if (trustedOnly && !host.endsWith(".gov.in") && !host.endsWith(".ac.in")
         && !host.endsWith(".edu.in") && !trustedHosts.has(host)) return null;
       return url.toString();
