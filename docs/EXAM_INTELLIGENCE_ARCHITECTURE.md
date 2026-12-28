@@ -6,9 +6,9 @@ Continuously discover official Indian examination and recruitment notices, extra
 
 ## Data flow
 
-1. **Source registry**: controlled allowlist in `config/exam-sources.json`. Phase 1 covers UPSC, SSC, NTA, IBPS, SBI Careers, RBI Opportunities, RRB Apply, CTET, UPPSC and UPSSSC.
+1. **Source registry**: controlled allowlist in `config/exam-sources.json`. Government authorities include UPSC, SSC, NTA, IBPS, SBI Careers, RBI Opportunities, RRB Apply, CTET, UPPSC and UPSSSC. SarkariResult is registered separately as a third-party discovery aggregator, never as a government authority.
 2. **Scheduled collector**: GitHub Actions runs every six hours and can be triggered manually. It respects each authority's `robots.txt`, uses a descriptive user agent, rate-limits requests, follows only links on the authority's allowlisted host, and records per-source success/failure.
-3. **Document extraction**: HTML text and linked PDFs are downloaded; PDF text is extracted with `pypdf`. Notice titles, categories, date mentions, canonical URL and source excerpt are captured.
+3. **Document extraction**: HTML text and linked PDFs are downloaded; PDF text is extracted with `pypdf`. Notice titles, categories (jobs, applications, admit cards, results, answer keys, admissions, syllabi and scholarships), date mentions, canonical URL and a limited source excerpt are captured. For SarkariResult, outbound government/education-domain URLs are retained as destination references; they are not crawled through the aggregator adapter.
 4. **Deduplication and change detection**: `(source_id, canonical_url)` is the stable notice identity. A SHA-256 hash identifies changed source material. Changed notices return to `pending_review`.
 5. **Candidate queue**: `exam_notice_candidates` stores the evidence. Extracted dates are explicitly marked `unverified`; the collector does not insert directly into `exam_events`.
 6. **Editorial verification**: an authorised editor checks the original notice, corrigenda, date semantics (notification, application start/end, admit card, exam, answer key, result), and current status.
@@ -17,7 +17,7 @@ Continuously discover official Indian examination and recruitment notices, extra
 
 ## Data model
 
-- `exam_source_registry`: source identity, official hostname, enabled flag, fetch interval, last success and last error.
+- `exam_source_registry`: source identity, source type (`official` or `aggregator`), hostname, enabled flag, fetch interval, last success and last error.
 - `exam_notice_candidates`: source evidence, extracted date mentions, hash, review status and publication status.
 - `list_exam_notice_candidates()` and `review_exam_notice_candidate(...)`: authenticated admin/editor-only RPCs. The tables remain inaccessible directly to browser roles.
 - Existing `sources`, `collected_notices`, `collected_notice_revisions`, `collector_runs` and `exam_events` remain the existing notice/calendar foundation. The new candidate queue is separate so unreviewed extraction cannot leak into the public calendar.
@@ -46,7 +46,7 @@ Then run **Actions → Exam Intelligence Collector → Run workflow** once. It a
 - Some portals render notices with JavaScript, require sessions, expose RSS/XML feeds, or block automated access. Add a source-specific adapter rather than bypassing access controls.
 - OCR for scanned PDFs, regional RRB sites, all State PSCs, state education boards, defence recruitment, university entrance exams and professional regulators are future coverage expansions.
 - Date extraction identifies date mentions, not their meaning. Editorial verification is mandatory before public calendar publication.
-- Respect official website terms, robots rules, rate limits, copyright and attribution. Store only the minimum excerpt needed for verification and link to the original notice.
+- Respect each source's terms, robots rules, rate limits, copyright and attribution. SarkariResult is used only for discovery: retain its source attribution, store a shorter excerpt, and direct learners to the original government/institutional notice for final details. Do not mirror its full page or imply SarkariResult is an official authority.
 
 ## Phase 1 acceptance criteria
 
