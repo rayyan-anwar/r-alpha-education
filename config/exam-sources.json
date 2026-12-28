@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Official Indian examination and recruitment authority listing pages. Add only authority-controlled domains.",
+  "description": "Government authorities and clearly labelled third-party discovery aggregators. Official notices remain the final verification source.",
   "sources": [
     {
       "key": "upsc",
@@ -71,6 +71,14 @@
       "url": "https://upsssc.gov.in/",
       "host": "upsssc.gov.in",
       "category": "state_recruitment"
+    },
+    {
+      "key": "sarkariresult",
+      "name": "SarkariResult (third-party discovery aggregator)",
+      "url": "https://www.sarkariresult.com/",
+      "host": "sarkariresult.com",
+      "category": "aggregator",
+      "authority_type": "aggregator"
     }
   ]
 }
