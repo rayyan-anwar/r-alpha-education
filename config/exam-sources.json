@@ -78,7 +78,8 @@
       "url": "https://www.sarkariresult.com/",
       "host": "sarkariresult.com",
       "category": "aggregator",
-      "authority_type": "aggregator"
+      "authority_type": "aggregator",
+      "max_documents_per_run": 40
     }
   ]
 }
