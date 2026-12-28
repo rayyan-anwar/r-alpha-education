@@ -40,7 +40,7 @@ export default function LibraryPage() {
       <div className="verification-panel library-ndli-panel">
         <span className="eyebrow">LEARNING COLLECTIONS</span>
         <h3>More knowledge. One place to begin.</h3>
-        <p>Some learning collections are made available to R-Alpha under partner permission. Their required original attribution and access conditions are retained with the relevant resource. Where a provider requires its own sign-in or reader, students can continue securely on that provider's website.</p>
+        <p>Some learning collections are made available to R-Alpha under partner permission. Their required original attribution and access conditions are retained with the relevant resource. Where a provider requires its own sign-in or reader, students can continue securely on that provider&apos;s website.</p>
         <p><a className="underlined-link" href="https://www.ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Continue to the extended learning collection ↗</a></p>
       </div>
       <div className="section-intro compact source-section-heading">
