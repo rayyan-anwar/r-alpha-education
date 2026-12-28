@@ -61,6 +61,8 @@ export function GooeyInput({
 }: GooeyInputProps) {
   const id = useId().replace(/:/g, "");
   const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [availableWidth, setAvailableWidth] = useState(collapsedWidth);
   const wasExpanded = useRef(false);
   const [expanded, setExpanded] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -78,6 +80,20 @@ export function GooeyInput({
   }, [onOpenChange]);
 
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const measure = () => {
+      const width = root.getBoundingClientRect().width;
+      if (Number.isFinite(width) && width > 0) setAvailableWidth(width);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (expanded) {
       inputRef.current?.focus();
     } else if (wasExpanded.current) {
@@ -86,10 +102,11 @@ export function GooeyInput({
     wasExpanded.current = expanded;
   }, [expanded, setText]);
 
+  const resolvedExpandedWidth = expandedWidth === "100%" ? availableWidth : expandedWidth;
   const dimensions = useMemo(() => ({
     collapsed: { width: collapsedWidth, marginLeft: 0 },
-    expanded: { width: expandedWidth, marginLeft: expandedOffset },
-  }), [collapsedWidth, expandedWidth, expandedOffset]);
+    expanded: { width: resolvedExpandedWidth, marginLeft: expandedOffset },
+  }), [collapsedWidth, resolvedExpandedWidth, expandedOffset]);
 
   const handleChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setText(event.target.value);
@@ -102,7 +119,7 @@ export function GooeyInput({
   const surface = "gooey-input-surface";
 
   return (
-    <div className={cn("gooey-input-root", className, classNames?.root)}>
+    <div ref={rootRef} className={cn("gooey-input-root", className, classNames?.root)}>
       <svg className="gooey-input-defs" aria-hidden="true" focusable="false">
         <defs>
           <filter id={`gooey-filter-${id}`} x="-50%" y="-50%" width="200%" height="200%">
