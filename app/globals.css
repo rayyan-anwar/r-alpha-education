@@ -2370,3 +2370,25 @@ html[data-theme="dark"] .starter-card:hover{box-shadow:0 12px 32px rgba(0,0,0,.2
 .auth-other-roles a:hover{color:var(--accent)}
 html[data-theme="dark"] .auth-other-roles{background:var(--surface)}
 @media(max-width:600px){.auth-role-grid-simple .auth-role-card-primary{padding:21px}.auth-other-roles>summary{padding:14px}}
+
+
+/* Learning hub: essential actions stay visible; specialist tools are optional. */
+.learning-more-tools{margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 18px}
+.learning-more-tools>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none;font-size:12px;font-weight:700}
+.learning-more-tools>summary::-webkit-details-marker{display:none}
+.learning-more-tools>summary:after{content:"+";font-size:18px;color:var(--accent)}
+.learning-more-tools[open]>summary:after{content:"−"}
+.learning-more-tools>summary span{margin-left:auto;color:var(--muted);font-size:10px;font-weight:400}
+.learning-more-tools .learning-tool-grid{padding:4px 0 18px}
+.learning-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:35px}
+.learning-flow-step{padding:17px 18px;border:1px solid rgba(235,240,230,.2);border-radius:10px}
+.learning-flow-step>span{font-size:9px;color:#c4d2b8}
+.learning-flow-step strong{display:block;margin:12px 0 6px;font:23px var(--serif);font-weight:400}
+.learning-flow-step p{margin:0;color:#d4ddd2;font-size:11px;line-height:1.65}
+@media(max-width:640px){
+ .learning-more-tools{padding:0 13px}
+ .learning-more-tools>summary{font-size:11px}
+ .learning-more-tools>summary span{font-size:9px}
+ .learning-flow{grid-template-columns:1fr;gap:9px;margin-top:24px}
+ .learning-flow-step{padding:14px 15px}
+}
