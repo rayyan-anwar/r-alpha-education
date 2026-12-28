@@ -17,7 +17,7 @@ type Update = {
 };
 
 function displayCategory(item: Update) {
-  const title = item.title.replace(/sarkari\\s*result/gi, " ").replace(/sarkariresult/gi, " ");
+  const title = item.title.replace(/sarkari\s*result/gi, " ").replace(/sarkariresult/gi, " ");
   if (/admit.?card|hall.?ticket|call.?letter|e-admit/i.test(title)) return "Admit card";
   if (/answer.?key|response.?sheet|objection|challenge/i.test(title)) return "Answer key";
   if (/(^|[^a-z])result([^a-z]|$)|score.?card|merit.?list|selection.?list/i.test(title)) return "Result";
