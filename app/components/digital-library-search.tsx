@@ -208,7 +208,7 @@ export function DigitalLibrarySearch() {
     </div>
     <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
       <div className="digital-library-query-row">
-        <GooeyInput className="digital-library-gooey-input" collapsedWidth={48} expandedWidth={420} value={query} onValueChange={setQuery} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" ariaLabel="Search books, videos and research resources" />
+        <GooeyInput className="digital-library-gooey-input" collapsedWidth={48} expandedWidth="100%" value={query} onValueChange={setQuery} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" ariaLabel="Search books, videos and research resources" />
         <button className="digital-library-submit" type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
       </div>
       <div className="digital-library-filter-grid" aria-label="Refine learning search">
