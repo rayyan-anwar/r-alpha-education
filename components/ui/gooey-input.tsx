@@ -142,7 +142,6 @@ export function GooeyInput({
             </button>
           ) : (
             <div className={cn(surface, "gooey-input-expanded", classNames?.trigger)}>
-              <SearchIcon />
               <motion.input
                 ref={inputRef}
                 layoutId={`gooey-input-field-${id}`}
