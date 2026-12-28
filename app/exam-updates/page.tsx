@@ -26,8 +26,8 @@ const authorities = [
   { name: "UPPSC", detail: "Uttar Pradesh Public Service Commission examinations", coverage: "Recruitment notices, admit cards, answer keys and results", url: "https://uppsc.up.nic.in/", admit: "https://uppsc.up.nic.in/", results: "https://uppsc.up.nic.in/", notices: "https://uppsc.up.nic.in/" },
   { name: "UPSSSC", detail: "Uttar Pradesh subordinate services recruitment", coverage: "Application notices, examination updates, admit cards and results", url: "https://upsssc.gov.in/", admit: "https://upsssc.gov.in/upssscadmitcard/admitCard.aspx?ID=MAIN", results: "https://upsssc.gov.in/ResultsDire.aspx", notices: "https://upsssc.gov.in/AllNotifications.aspx" },
   { name: "CBSE", detail: "Class 10 and 12 board examinations", coverage: "Date sheets, admit cards, sample papers, results and circulars", url: "https://www.cbse.gov.in/", admit: "https://www.cbse.gov.in/", results: "https://results.cbse.nic.in/", notices: "https://www.cbse.gov.in/" },
-  { name: "CISCE", detail: "ICSE and ISC board examinations", coverage: "Timetables, examination notices, results and circulars", url: "https://cisce.org/", admit: "https://cisce.org/", results: "https://cisce.org/", notices: "https://cisce.org/" },
-  { name: "CTET", detail: "Central Teacher Eligibility Test", coverage: "Information bulletins, city slips, admit cards, answer keys and results", url: "https://ctet.nic.in/", admit: "https://ctet.nic.in/", results: "https://ctet.nic.in/", notices: "https://ctet.nic.in/" },
+  { name: "CISCE", detail: "ICSE and ISC board examinations", coverage: "Timetables, examination notices, results and circulars", url: "https://cisce.org/", admit: "https://cisce.org/", results: "https://results.cisce.co.in/", notices: "https://cisce.org/" },
+  { name: "CTET", detail: "Central Teacher Eligibility Test", coverage: "Information bulletins, city slips, admit cards, answer keys and results", url: "https://ctet.nic.in/", admit: "https://ctet.nic.in/", results: "https://results.cbse.nic.in/", notices: "https://ctet.nic.in/" },
 ];
 
 const categories = [
