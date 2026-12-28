@@ -80,7 +80,7 @@ export default async function LearnPage() {
     <section className="content-section page-wrap"><EducationSearch /></section>
     <section className="content-section page-wrap">
       <div className="section-intro compact"><div><span className="eyebrow">BUILT AROUND STUDENTS</span><h2>Useful first.<br /><em>Transparent always.</em></h2></div><p>Core discovery and essential student information stay free to access. Paid courses must show their price and provider before you leave R-Alpha.</p></div>
-      <div className="status-note"><strong>Content and data integrity</strong><p>Course lessons appear only after a provider publishes them and the course passes review. Practice results are labelled according to the question set used. Attendance is sourced from CampusPulse. Exam and opportunity notices link to their original authorities. No fake course counts, rankings, vacancies or deadlines.</p></div>
+      <div className="status-note"><strong>Content and data integrity</strong><p>Course lessons appear only after a provider publishes them and the course passes review. Practice results are labelled according to the question set used. Attendance is shown from the connected attendance workspace. Exam and opportunity notices link to their original authorities. No fake course counts, rankings, vacancies or deadlines.</p></div>
     </section>
   </main><SiteFooter /></>;
 }
