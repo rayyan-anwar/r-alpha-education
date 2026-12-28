@@ -2487,3 +2487,73 @@ html[data-theme="dark"] .digital-library-search .digital-library-query-row .gooe
 .digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-field:focus{
   border:0;outline:0;box-shadow:none
 }
+
+
+/* Dark-theme contrast repair: ensure component surfaces and text use readable theme tokens. */
+html[data-theme="dark"] :is(
+  .digital-library-search,.digital-library-form,.digital-library-google,
+  .digital-library-official,.digital-library-video,.digital-library-item,
+  .digital-library-paper,.digital-library-pdf-viewer,.digital-library-ndli-search,
+  .digital-library-tabs button,.digital-library-filter-grid select,
+  .digital-library-query-row input,.digital-library-video-frame,
+  .education-search,.education-search-results,.education-search-result,
+  .starter-card,.detail-grid article,.exam-directory>div,
+  .opportunity-directory>a,.source-directory,.passport-entry,
+  .roadmap-task,.practice-question,.practice-sidebar,.workspace-notice,
+  .status-note,.calendar-empty,.empty-state,.auth-card,.contact-card,
+  .form-card,.dashboard-card,.admin-card,.teacher-card,.course-card
+){
+  color:var(--ink);
+  border-color:var(--line);
+}
+html[data-theme="dark"] :is(
+  .digital-library-search,.digital-library-form,.digital-library-google,
+  .digital-library-official,.digital-library-video,.digital-library-item,
+  .digital-library-paper,.digital-library-pdf-viewer,.digital-library-ndli-search,
+  .education-search,.education-search-results,.education-search-result,
+  .starter-card,.detail-grid article,.passport-entry,.roadmap-task,
+  .practice-question,.empty-state,.auth-card,.contact-card,.form-card,
+  .dashboard-card,.admin-card,.teacher-card,.course-card
+){background-color:var(--surface)}
+html[data-theme="dark"] :is(
+  .digital-library-heading h2,.digital-library-result-head strong,
+  .digital-library-group>h3,.digital-library-video h4,.digital-library-item h4,
+  .digital-library-paper h4,.digital-library-google h3,
+  .digital-library-ndli-search strong,.education-search-heading h2,
+  .education-search-result h3,.starter-card h2,.starter-card h3,
+  .detail-grid h3,.exam-directory strong,.opportunity-directory strong,
+  .passport-entry h3,.roadmap-copy strong,.contact-card h2
+){color:var(--ink)}
+html[data-theme="dark"] :is(
+  .digital-library-heading>p,.digital-library-video>p,
+  .digital-library-item p,.digital-library-paper p,
+  .digital-library-small-note,.digital-library-official>p,
+  .digital-library-disclaimer,.digital-library-google>p,
+  .digital-library-google-note,.digital-library-source-line,
+  .digital-library-ndli-search p,.education-search p,
+  .detail-grid p,.pathway-description,.opportunity-directory small,
+  .entry-meta,.roadmap-copy small,.practice-intro
+){color:var(--muted)}
+html[data-theme="dark"] :is(
+  .digital-library-tabs button,.digital-library-filter-grid select,
+  .digital-library-query-row input,.education-search-form input,
+  .form-fields input,.filter-label select,.stage-control select
+){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(
+  .digital-library-search a:not(.youtube-action),
+  .digital-library-official a,.education-search a
+){color:var(--accent)}
+html[data-theme="dark"] .youtube-action,
+html[data-theme="light"] .youtube-action{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;padding:10px 16px;border:1px solid #ff0033;
+  border-radius:999px;background:#ff0033;color:#fff!important;
+  font:700 10px/1.2 var(--sans);letter-spacing:.035em;text-decoration:none;
+  box-shadow:0 7px 18px rgba(255,0,51,.18);
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.youtube-action:hover{transform:translateY(-2px);background:#d9002b;box-shadow:0 10px 24px rgba(255,0,51,.26)}
+.youtube-action:focus-visible{outline:3px solid #ff6684;outline-offset:3px}
+.youtube-action:active{transform:translateY(0) scale(.98)}
+.digital-library-youtube-fallback{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.digital-library-youtube-fallback p{color:var(--muted);line-height:1.7}
