@@ -45,7 +45,7 @@ export async function LiveExamUpdates() {
       <NoticeAlerts alerts={alerts} />
       <div className="section-intro compact">
         <div>
-          <span className="eyebrow">AUTOMATIC COLLECTION · EVERY 15 MINUTES</span>
+          <span className="eyebrow">HOURLY SOURCE CHECK · REVIEWED NOTICES ONLY</span>
           <h2 id="live-exam-feed-title">Latest updates.<br /><em>One place to scan.</em></h2>
         </div>
         <p>New notices are collected into a persistent archive. Official feeds and independent discovery sources are labelled separately. Always verify dates and actions with the issuing authority.</p>
@@ -55,7 +55,7 @@ export async function LiveExamUpdates() {
         <div className="calendar-empty" role="status">
           <span className="eyebrow">NOTICE ARCHIVE TEMPORARILY UNAVAILABLE</span>
           <h2>We could not load<br /><em>the saved updates.</em></h2>
-          <p>The collection schedule remains separate from this display. Please retry shortly or open an issuing authority directly.</p>
+          <p>The source collector and reviewed notice archive are separate. Open an issuing authority directly while the archive is unavailable.</p>
         </div>
       ) : updates.length ? (
         <>
@@ -66,13 +66,13 @@ export async function LiveExamUpdates() {
         </>
       ) : (
         <div className="calendar-empty">
-          <span className="eyebrow">COLLECTION STARTED</span>
-          <h2>Updates are being<br /><em>collected for the archive.</em></h2>
-          <p>No saved notices are available yet. The next scheduled collection will retry automatically.</p>
+          <span className="eyebrow">NO REVIEWED NOTICES PUBLISHED</span>
+          <h2>The next update<br /><em>will appear after review.</em></h2>
+          <p>No reviewed notices are available in the public archive yet. Source checks run hourly; new items appear here after editorial verification.</p>
           {[
             ["UPSC", "https://www.upsc.gov.in/"],
-            ["SSC", "https://ssc.gov.in/home/notice-board"],
-            ["NTA", "https://examination.nta.gov.in/notices/"],
+            ["SSC", "https://ssc.gov.in/"],
+            ["NTA admit cards", "https://nta.ac.in/AdmitCard"],\n            ["NTA results", "https://nta.ac.in/examresult"],
             ["Railway Recruitment Boards", "https://www.rrbcdg.gov.in/"],
             ["National Scholarship Portal", "https://scholarships.gov.in/"],
           ].map(([name, url]) => (
