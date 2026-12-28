@@ -2353,3 +2353,20 @@ html[data-theme="dark"] .digital-library-search .digital-library-google .gsc-sea
 }
 html[data-theme="dark"] .starter-card{background:var(--surface);border-color:var(--line)}
 html[data-theme="dark"] .starter-card:hover{box-shadow:0 12px 32px rgba(0,0,0,.22)}
+
+
+/* A calmer account choice: student is the clear default; specialist roles stay available. */
+.auth-role-grid-simple{grid-template-columns:minmax(0,1fr);max-width:520px;margin:24px 0 16px}
+.auth-role-grid-simple .auth-role-card-primary{min-height:0;padding:25px 27px;border-radius:12px;background:var(--surface)}
+.auth-role-grid-simple .auth-role-card-primary strong{font:32px var(--serif);font-weight:400}
+.auth-other-roles{max-width:520px;margin:12px 0 26px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.auth-other-roles>summary{padding:15px 17px;cursor:pointer;list-style:none;font-size:12px;font-weight:700}
+.auth-other-roles>summary::-webkit-details-marker{display:none}
+.auth-other-roles>summary:after{content:"+";float:right;color:var(--accent);font-size:17px;line-height:12px}
+.auth-other-roles[open]>summary:after{content:"−"}
+.auth-other-roles>div{display:grid;padding:0 17px 12px}
+.auth-other-roles a{display:grid;gap:5px;padding:12px 0;border-top:1px solid var(--line);font-size:12px;font-weight:700}
+.auth-other-roles a span{font-size:10px;font-weight:400;color:var(--muted)}
+.auth-other-roles a:hover{color:var(--accent)}
+html[data-theme="dark"] .auth-other-roles{background:var(--surface)}
+@media(max-width:600px){.auth-role-grid-simple .auth-role-card-primary{padding:21px}.auth-other-roles>summary{padding:14px}}
