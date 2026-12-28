@@ -39,7 +39,7 @@ export default async function LoginPage({ searchParams }: Props) {
   const isTeacher = role === "teacher";
   const isOwner = role === "coaching_owner";
   const isStaff = role === "coaching_staff";
-  const roleTitle = isTeacher ? "R-Mentor" : isOwner ? "Coaching Partner" : isStaff ? "Coaching Staff" : "R-Scholar";
+  const roleTitle = isTeacher ? "R-Alpha Knowledge Architect" : isOwner ? "Coaching Partner" : isStaff ? "Coaching Staff" : "R-Scholar";
   const destination = isTeacher ? "/teach/apply" : isOwner ? "/coaching/register" : isStaff ? "/coaching/staff" : "/dashboard";
   return <>
     <SiteHeader />
