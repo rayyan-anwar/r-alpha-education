@@ -101,8 +101,7 @@ export function DigitalLibrarySearch() {
 
   useEffect(() => {
     if (!submitted) return;
-    const needsNdli = provider === "all" || provider === "ndli";
-    const needsWeb = provider === "all" || provider === "google";
+    const needsWeb = provider === "all";
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
@@ -112,25 +111,16 @@ export function DigitalLibrarySearch() {
       } } } } };
       const cse = (window as GoogleCSEWindow).google?.search?.cse?.element;
       if (cse) {
-        let ndliReady = !needsNdli;
         let webReady = !needsWeb;
-        if (needsNdli) {
-          let ndliElement = cse.getElement?.("ndliResults");
-          if (!ndliElement) {
-            cse.render?.({ div: "ndli-results", tag: "searchresults-only", gname: "ndliResults", attributes: { as_sitesearch: "ndl.iitkgp.ac.in" } });
-            ndliElement = cse.getElement?.("ndliResults");
-          }
-          if (ndliElement) { ndliElement.execute(submitted); ndliReady = true; }
-        }
         if (needsWeb) {
           let webElement = cse.getElement?.("webResults");
           if (!webElement) {
-            cse.render?.({ div: "google-results", tag: "searchresults-only", gname: "webResults" });
+            cse.render?.({ div: "web-results", tag: "searchresults-only", gname: "webResults" });
             webElement = cse.getElement?.("webResults");
           }
           if (webElement) { webElement.execute(submitted); webReady = true; }
         }
-        if (ndliReady && webReady) window.clearInterval(timer);
+        if (webReady) window.clearInterval(timer);
       }
       if (attempts >= 24) window.clearInterval(timer);
     }, 250);
@@ -217,17 +207,14 @@ export function DigitalLibrarySearch() {
         <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Subject<select value={selectedSubject} onChange={(event) => setSelectedSubject(event.target.value)}><option value="">All subjects</option>{["Mathematics","Physics","Chemistry","Biology","Computer Science","English","History","Geography","Economics","General Knowledge"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Language<select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}><option value="">Any language</option>{["English","Hindi","Urdu","Bengali","Tamil","Telugu","Marathi","Malayalam","Gujarati","Punjabi"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-        <label>Source<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All sources</option><option value="ndli">NDLI</option><option value="youtube">YouTube</option><option value="openlibrary">Open Library</option><option value="openalex">OpenAlex / research</option><option value="google">Google web search</option></select></label>
+        <label>Resource type<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All resources</option><option value="youtube">Video lessons</option><option value="openlibrary">Books</option><option value="openalex">Research papers</option></select></label>
       </div>
     </form>
-    <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>NDLI · OpenAlex · Open Library · YouTube API (when configured)</span></div>
+
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
-      {(provider === "all" || provider === "ndli" || provider === "google") && <section className="digital-library-group digital-library-ndli-results" aria-labelledby="combined-web-results-title">
-        <div className="digital-library-result-head"><span className="eyebrow">GOOGLE + NDLI DISCOVERY</span><strong id="combined-web-results-title">Web and NDLI results for “{submitted}”</strong></div>
-        <p className="digital-library-small-note">One search above checks the wider web and NDLI’s indexed collection together. NDLI records retain their original attribution and access conditions.</p>
-        {(provider === "all" || provider === "ndli") && <div className="digital-library-result-source"><strong>National Digital Library of India</strong><div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" /></div>}
-        {(provider === "all" || provider === "google") && <div className="digital-library-result-source"><strong>Google web results</strong><div id="google-results" className="gcse-searchresults-only" data-gname="webResults" /></div>}
+      {provider === "all" && <section className="digital-library-group digital-library-web-results" aria-label="Additional learning resources">
+        <div id="web-results" className="gcse-searchresults-only" data-gname="webResults" />
       </section>}
 
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
@@ -263,9 +250,9 @@ export function DigitalLibrarySearch() {
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
-      <div>{[["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
-      <p>NDLI content is presented with NDLI attribution under the permission confirmed to R-Alpha. For other repositories, check each item’s licence before reuse. Commercial reuse is limited to public-domain, CC BY and CC BY-SA materials unless the rights holder grants additional permission. NC content is excluded from commercial reuse; ND content must remain unmodified.</p>
+      <div>{[["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
+      <p>Original publisher attribution and access conditions are preserved for every resource. Check each item’s licence before reuse. Commercial reuse is limited to public-domain, CC BY and CC BY-SA materials unless the rights holder grants additional permission. NC content is excluded from commercial reuse; ND content must remain unmodified.</p>
     </div>
-    <p className="digital-library-disclaimer">NDLI resources are attributed to NDLI under the permission confirmed to R-Alpha. Other third-party resources remain governed by their individual rights and licences. Open-access status alone does not grant redistribution rights. For commercial reuse, use public-domain, CC BY or CC BY-SA items only unless separate permission is obtained. Respect attribution, share-alike and no-derivatives conditions.</p>
+    <p className="digital-library-disclaimer">Resources remain governed by their original rights and licences. Open-access status alone does not grant redistribution rights. For commercial reuse, use public-domain, CC BY or CC BY-SA items only unless separate permission is obtained. Respect attribution, share-alike and no-derivatives conditions.</p>
   </section>;
 }
