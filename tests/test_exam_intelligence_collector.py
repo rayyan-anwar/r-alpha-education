@@ -103,6 +103,20 @@ class ExamCollectorTests(unittest.TestCase):
         self.assertEqual(collector.classify("Provisional answer key", ""), "answer_key")
         self.assertEqual(collector.classify("Final result", ""), "result")
 
+    def test_aggregator_categories_are_classified(self):
+        self.assertEqual(collector.classify("National Scholarship application", ""), "scholarship")
+        self.assertEqual(collector.classify("University admission counselling", ""), "admission")
+        self.assertEqual(collector.classify("SSC exam syllabus", ""), "syllabus")
+
+    def test_aggregator_official_links_are_preserved_as_references(self):
+        html = """<a href="https://upsc.gov.in/exam">UPSC</a>
+        <a href="https://nta.ac.in/">NTA</a>
+        <a href="https://fake.gov.in.attacker.example/">Fake</a>
+        <a href="http://ssc.gov.in/">Insecure</a>
+        <a href="https://example.com/">External</a>"""
+        links = collector.extract_official_reference_links(html, "https://www.sarkariresult.com/notice")
+        self.assertEqual(links, ["https://upsc.gov.in/exam", "https://nta.ac.in/"])
+
 
 if __name__ == "__main__":
     unittest.main()
