@@ -3,6 +3,7 @@ import { SiteHeader } from "./components/site-header";
 import { SiteFooter } from "./components/site-footer";
 import { InfinityMark } from "./components/infinity-mark";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
+import { EducationSearch } from "./components/education-search";
 
 const pathways = [
   { n: "01", title: "Learn", desc: "Find courses, classes and study material in one place.", href: "/learn", action: "Start learning" },
@@ -41,6 +42,7 @@ export default function Home() {
       </div><LiquidGlass className="home-hero-glass" radius={22} scale={26} aberration={3} bevelDepth={10} frost={0.62} tint={0.12}><aside className="hero-aside"><span className="aside-label">NEW HERE?</span><p>Pick one goal. You can explore first and create an account only when you need to save your progress.</p><div className="education-motion-visual" aria-hidden="true"><span className="education-open-book"><svg viewBox="0 0 80 54" focusable="false"><path d="M40 13C29 5 17 5 7 9v34c12-4 23-3 33 5 10-8 21-9 33-5V9C63 5 51 5 40 13Z"/><path d="M40 13v35M14 17c8-2 15-1 21 3M66 17c-8-2-15-1-21 3"/></svg></span><span className="education-orbit-node node-a">Aa</span><span className="education-orbit-node node-b">∑</span><span className="education-orbit-node node-c">✦</span></div><div className="aside-bottom"><span>START SIMPLE</span><span>NO ACCOUNT NEEDED TO EXPLORE</span></div></aside></LiquidGlass></div>
       <div className="hero-foot"><span>LEARN. PREPARE. APPLY. GROW.</span><span>INDIA · STUDENT FIRST</span></div><div className="overview-motion-note" aria-hidden="true"><span>LEARN</span><i /><span>PRACTISE</span><i /><span>PROGRESS</span></div>
     </section>
+    <section className="content-section page-wrap"><EducationSearch /></section>
     <aside className="daily-learning-note page-wrap" aria-label="Daily learning reminder">
       <div><span className="eyebrow">DAILY LEARNING NOTE</span><strong>{todayLabel}</strong></div>
       <p>{dailyNote}</p>
