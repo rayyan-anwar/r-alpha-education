@@ -221,14 +221,13 @@ export function DigitalLibrarySearch() {
       </div>
     </form>
     <div className="digital-library-source-line"><span>SEARCH SOURCES</span><span>NDLI · OpenAlex · Open Library · YouTube API (when configured)</span></div>
-    <div className="digital-library-ndli-search"><div><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong>Explore NDLI’s learning collection</strong><p>Search books, articles, theses, lectures, question papers and other learning resources on the official NDLI portal.</p></div><a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Open NDLI Search ↗</a></div>
     {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
-      {(providerIs("ndli") || provider === "all") && <section className="digital-library-group digital-library-ndli-results" aria-labelledby="ndli-search-results-title">
-        <div className="digital-library-result-head"><span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span><strong id="ndli-search-results-title">NDLI resources for “{submitted}”</strong></div>
-        <p className="digital-library-small-note">Showing NDLI pages indexed by the connected Google Programmable Search Engine. Open each record at NDLI to view its resource type, education level, provider and access details.</p>
-        <div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" />
-        <p className="digital-library-small-note">NDLI attribution is retained. Resource access may depend on the original provider and NDLI registration.</p>
+      {(provider === "all" || provider === "ndli" || provider === "google") && <section className="digital-library-group digital-library-ndli-results" aria-labelledby="combined-web-results-title">
+        <div className="digital-library-result-head"><span className="eyebrow">GOOGLE + NDLI DISCOVERY</span><strong id="combined-web-results-title">Web and NDLI results for “{submitted}”</strong></div>
+        <p className="digital-library-small-note">One search above checks the wider web and NDLI’s indexed collection together. NDLI records retain their original attribution and access conditions.</p>
+        {(provider === "all" || provider === "ndli") && <div className="digital-library-result-source"><strong>National Digital Library of India</strong><div id="ndli-results" className="gcse-searchresults-only" data-gname="ndliResults" data-as_sitesearch="ndl.iitkgp.ac.in" /></div>}
+        {(provider === "all" || provider === "google") && <div className="digital-library-result-source"><strong>Google web results</strong><div id="google-results" className="gcse-searchresults-only" data-gname="webResults" /></div>}
       </section>}
 
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
@@ -262,13 +261,6 @@ export function DigitalLibrarySearch() {
       {(provider === "all" ? !filtered.videos.length && !filtered.books.length && !filtered.papers.length : provider === "openlibrary" ? !filtered.books.length : provider === "openalex" ? !filtered.papers.length : false) && !busy && <p className="digital-library-empty">No results in the selected catalogues for this search.</p>}
     </div>}
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
-    {(providerIs("google") || provider === "all") && <section className="digital-library-google" aria-labelledby="digital-library-google-title">
-      <div className="eyebrow">GOOGLE WEB DISCOVERY</div>
-      <h3 id="digital-library-google-title">Search across the web</h3>
-      <p>Find additional learning material, reference pages and educational resources from across the web.</p>
-      <div id="google-results" className="gcse-searchresults-only" data-gname="webResults" />
-      <span className="digital-library-google-note">Google search results are provided by Google. Check the original publisher before relying on information.</span>
-    </section>}
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
       <div>{[["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"],["NDLI","site:ndl.iitkgp.ac.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
