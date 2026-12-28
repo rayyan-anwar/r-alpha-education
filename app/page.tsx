@@ -6,6 +6,8 @@ import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { EducationSearch } from "./components/education-search";
 import { createClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 const pathways = [
   { n: "01", title: "Learn", desc: "Find courses, classes and study material in one place.", href: "/learn", action: "Start learning" },
   { n: "02", title: "Practice", desc: "Try questions, revise topics and check your answers.", href: "/practice", action: "Start practicing" },
