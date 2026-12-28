@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: Props) {
         </Link>
       </div>
       <details className="auth-other-roles">
-        <summary>I'm a teacher or coaching centre</summary>
+        <summary>I&apos;m a teacher or coaching centre</summary>
         <div>
           <Link href={"/login?role=teacher" + (isSignup ? "&mode=signup" : "")}>Teacher <span>Teach and publish reviewed courses ↗</span></Link>
           <Link href={"/login?role=coaching_owner" + (isSignup ? "&mode=signup" : "")}>Coaching centre owner <span>Register and manage your institute ↗</span></Link>
