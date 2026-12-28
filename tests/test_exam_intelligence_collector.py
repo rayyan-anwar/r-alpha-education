@@ -107,6 +107,8 @@ class ExamCollectorTests(unittest.TestCase):
         self.assertEqual(collector.classify("National Scholarship application", ""), "scholarship")
         self.assertEqual(collector.classify("University admission counselling", ""), "admission")
         self.assertEqual(collector.classify("SSC exam syllabus", ""), "syllabus")
+        self.assertEqual(collector.classify("NEET UG examination", ""), "entrance_exam")
+        self.assertEqual(collector.classify("UP Board Class 12 timetable", ""), "board_exam")
 
     def test_aggregator_official_links_are_preserved_as_references(self):
         html = """<a href="https://upsc.gov.in/exam">UPSC</a>
