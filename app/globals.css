@@ -2775,3 +2775,34 @@ html[data-theme="dark"] .calendar-summary-hero{background:var(--surface,#202720)
 html[data-theme="dark"] .calendar-summary-hero .eyebrow,html[data-theme="dark"] .calendar-summary-hero strong{color:var(--ink,#f3f5ef)!important}
 html[data-theme="dark"] .calendar-summary-hero small{color:var(--muted,#b4beb3)!important}
 @media(max-width:560px){.calendar-summary-hero{margin-top:24px!important;padding:18px 15px!important}}
+
+
+/* Calendar card typography: explicit high-contrast colors for every date and notice field. */
+html[data-theme="light"] .calendar-events .calendar-event,
+html:not([data-theme="dark"]) .calendar-events .calendar-event{
+  background:#ffffff!important;color:#17251c!important;border-color:#d8e0d8!important;
+}
+html[data-theme="light"] .calendar-event-date,
+html:not([data-theme="dark"]) .calendar-event-date{color:#17251c!important;border-color:#d8e0d8!important}
+html[data-theme="light"] .calendar-event-date span,
+html:not([data-theme="dark"]) .calendar-event-date span{color:#17251c!important;font-weight:500}
+html[data-theme="light"] .calendar-event-date small,
+html:not([data-theme="dark"]) .calendar-event-date small{color:#526457!important}
+html[data-theme="light"] .calendar-event .eyebrow,
+html:not([data-theme="dark"]) .calendar-event .eyebrow{color:#356b48!important;font-weight:700}
+html[data-theme="light"] .calendar-event h2,
+html:not([data-theme="dark"]) .calendar-event h2{color:#14251b!important}
+html[data-theme="light"] .calendar-event p,
+html:not([data-theme="dark"]) .calendar-event p{color:#405448!important}
+html[data-theme="light"] .calendar-event a,
+html:not([data-theme="dark"]) .calendar-event a{color:#17663a!important;font-weight:700}
+html[data-theme="dark"] .calendar-events .calendar-event{background:#1b2921!important;color:#f1f5ef!important;border-color:#405347!important}
+html[data-theme="dark"] .calendar-event-date{color:#f1f5ef!important;border-color:#405347!important}
+html[data-theme="dark"] .calendar-event-date span{color:#f8faf6!important;font-weight:500}
+html[data-theme="dark"] .calendar-event-date small{color:#c2d0c4!important}
+html[data-theme="dark"] .calendar-event .eyebrow{color:#a8d8a9!important;font-weight:700}
+html[data-theme="dark"] .calendar-event h2{color:#f5f8f2!important}
+html[data-theme="dark"] .calendar-event p{color:#d1dbd1!important}
+html[data-theme="dark"] .calendar-event a{color:#a9e2b1!important;font-weight:700}
+.calendar-event-date,.calendar-event>div:last-child{min-width:0}
+.calendar-event h2,.calendar-event p,.calendar-event .eyebrow,.calendar-event a{opacity:1!important;visibility:visible!important}
