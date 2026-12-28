@@ -4,6 +4,7 @@ import { SiteFooter } from "./components/site-footer";
 import { InfinityMark } from "./components/infinity-mark";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { EducationSearch } from "./components/education-search";
+import { createClient } from "@/lib/supabase/server";
 
 const pathways = [
   { n: "01", title: "Learn", desc: "Find courses, classes and study material in one place.", href: "/learn", action: "Start learning" },
@@ -27,7 +28,11 @@ const dailyNotes = [
   "Review yesterday's notes before starting a new chapter. A short revision habit prevents knowledge from fading.",
 ];
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: notices } = await supabase.from("collected_notices")
+    .select("id,title,category,source_name,original_url,published_at")
+    .eq("status", "active").order("published_at", { ascending: false, nullsFirst: false }).limit(3);
   const now = new Date();
   const todayLabel = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", weekday: "long" }).format(now);
   const indiaDay = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", day: "numeric" }).format(now));
@@ -48,6 +53,13 @@ export default function Home() {
       <p>{dailyNote}</p>
       <Link href="/practice" className="daily-learning-action">Put it into practice <span>↗</span></Link>
     </aside>
+    <section className="home-notification-feed page-wrap" aria-labelledby="home-notification-title">
+      <div className="home-notification-heading"><div><span className="eyebrow">LATEST UPDATES</span><h2 id="home-notification-title">Notices that <em>matter.</em></h2></div><Link href="/exam-updates" className="underlined-link">View all updates ↗</Link></div>
+      {(notices ?? []).length > 0 ? <div className="home-notification-list">{notices!.map((notice) => <article className="home-notification-item" key={notice.id}>
+        <div><span className="home-notification-category">{notice.category || "UPDATE"}</span><h3>{notice.title}</h3><p>{notice.source_name || "Original source"}{notice.published_at ? " · " + new Date(notice.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""}</p></div>
+        {notice.original_url && <a href={notice.original_url} target="_blank" rel="noopener noreferrer" aria-label={"Open original notice: " + notice.title}>Open notice ↗</a>}
+      </article>)}</div> : <p className="home-notification-empty">No new notices are available right now. Check the updates page for the latest published information.</p>}
+    </section>
 
     <section className="pathway-section page-wrap"><div className="section-intro"><div><span className="eyebrow">START HERE</span><h2>Choose what you<br /><em>need today.</em></h2></div><p>You do not need to understand every feature. Choose one task and R-Alpha will take you to the right place.</p></div>
       <div className="starter-grid">{pathways.map((item) => <a className="starter-card" href={item.href} key={item.n}><span className="starter-number">{item.n}</span><span className="pathway-title">{item.title}</span><span className="pathway-description">{item.desc}</span><span className="starter-action">{item.action} <b>↗</b></span></a>)}</div>
