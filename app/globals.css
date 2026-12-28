@@ -2557,3 +2557,20 @@ html[data-theme="light"] .youtube-action{
 .youtube-action:active{transform:translateY(0) scale(.98)}
 .digital-library-youtube-fallback{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .digital-library-youtube-fallback p{color:var(--muted);line-height:1.7}
+
+
+/* Centered Contact and Feedback page layouts */
+.contact-page .page-hero,.feedback-page .page-hero{text-align:center}
+.contact-page .page-hero .page-lead,.feedback-page .page-hero .page-lead{margin-inline:auto}
+.contact-page .contact-card,.feedback-page .contact-card{width:min(100%,720px);margin-inline:auto;text-align:center}
+.contact-page .contact-card>p{max-width:560px;margin:14px auto 24px;color:var(--muted);font-size:12px;line-height:1.8}
+.contact-page .contact-card h2{font:clamp(30px,4vw,42px)/1.1 var(--serif);font-weight:400;margin:14px 0}
+.contact-page .contact-card>.button{margin-inline:auto}
+.feedback-page .feedback-form{width:100%;max-width:620px;margin-inline:auto;display:flex;flex-direction:column;align-items:stretch;gap:18px;text-align:left}
+.feedback-page .feedback-form label{display:flex;flex-direction:column;gap:8px;text-align:left;font-size:11px;font-weight:700;color:var(--ink)}
+.feedback-page .feedback-form select,.feedback-page .feedback-form textarea{width:100%;padding:13px 14px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:13px Arial,Helvetica,sans-serif}
+.feedback-page .feedback-form select:focus,.feedback-page .feedback-form textarea:focus{outline:2px solid var(--moss);outline-offset:2px}
+.feedback-page .feedback-form textarea{resize:vertical;min-height:150px;line-height:1.6}
+.feedback-page .feedback-form>.button{align-self:center;border:0;cursor:pointer}
+.feedback-page .feedback-note{text-align:center;max-width:480px;margin:0 auto;color:var(--muted);font-size:10px;line-height:1.7}
+@media(max-width:600px){.contact-page .contact-card,.feedback-page .contact-card{padding-inline:0}.feedback-page .feedback-form{gap:15px}.contact-page .contact-card>.button{max-width:100%;overflow-wrap:anywhere}}
