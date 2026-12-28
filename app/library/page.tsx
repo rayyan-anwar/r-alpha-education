@@ -9,13 +9,12 @@ export const metadata = {
 };
 
 const resourceTypes = [
-  ["01", "Books & e-books", "Discover catalogue records and access options from public book repositories."],
-  ["02", "Video lessons", "Find relevant lessons and watch permitted YouTube embeds without leaving your study flow."],
-  ["03", "Open research", "Explore scholarly works and identify publisher-provided open-access copies."],
-  ["04", "PDF reading", "Preview PDFs when a repository explicitly identifies an open-access file."],
-  ["05", "Official learning portals", "Search DIKSHA, SWAYAM, NCERT, NROER and other original providers."],
-  ["06", "NDLI learning collection", "Use NDLI resources on R-Alpha with NDLI attribution under the permission confirmed to our platform."],
-  ["07", "Open-licensed learning", "Discover reusable textbooks, open courses and media from DIKSHA, OER Commons, Wikibooks and other repositories, subject to each item’s licence."],
+  ["01", "Books & e-books", "Find books, reading lists and catalogue records across public collections."],
+  ["02", "Video lessons", "Discover lessons and watch available videos alongside your study."],
+  ["03", "Research papers", "Explore scholarly work and follow links to the original publisher or repository."],
+  ["04", "Open PDFs", "Preview files explicitly identified by a repository as open access."],
+  ["05", "School learning", "Discover curriculum resources for school classes, subjects and languages."],
+  ["06", "Open learning", "Explore textbooks, courses and media, subject to each item's access and reuse terms."],
 ];
 
 export default function LibraryPage() {
@@ -23,26 +22,26 @@ export default function LibraryPage() {
     <section className="page-hero page-wrap">
       <span className="eyebrow">STUDENT RESOURCES / DIGITAL LIBRARY</span>
       <h1>Knowledge within<br /><em>your reach.</em></h1>
-      <p className="page-lead">Search multiple learning catalogues from one place. Discover videos, books and open research, then follow each resource to its original publisher or repository.</p>
+      <p className="page-lead">Search learning videos, books and research together. Refine by class, subject and language, then open resources from their original providers.</p>
       <div className="hero-actions">
         <a className="button button-dark" href="#smart-library-search">Search learning resources <span>↓</span></a>
-        <a className="underlined-link" href="https://ndl.iitkgp.ac.in/" target="_blank" rel="noopener noreferrer">Open official NDLI ↗</a>
+        <a className="underlined-link" href="https://www.ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Explore additional resources ↗</a>
       </div>
       <div className="library-search-hero-anchor"><DigitalLibrarySearch /></div>
     </section>
     <section className="content-section page-wrap">
       <div className="section-intro compact library-resource-intro">
         <div><span className="eyebrow">WHAT YOU CAN DISCOVER</span><h2>One search.<br /><em>Different formats.</em></h2></div>
-        <p>NDLI resources are presented with NDLI attribution under the permission confirmed to R-Alpha. Other repositories are subject to their item-level licences and original publisher conditions.</p>
+        <p>Use one familiar search experience for different learning formats. Each resource keeps its original access conditions, publisher details and required attribution.</p>
       </div>
       <div className="question-source-grid">
         {resourceTypes.map(([number, title, detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">LEARNING RESOURCE</span></div><h4>{title}</h4><p>{detail}</p></article>)}
       </div>
       <div className="verification-panel library-ndli-panel">
-        <span className="eyebrow">NATIONAL DIGITAL LIBRARY OF INDIA</span>
-        <h3>NDLI access permission received.</h3>
-        <p>NDLI has confirmed by email that R-Alpha may access its website and use its content. NDLI resources are attributed to NDLI. Students can explore the official collection and use its learning material through R-Alpha while respecting any access or registration requirements that apply to individual resources.</p>
-        <p><a className="underlined-link" href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Search the official NDLI collection ↗</a></p>
+        <span className="eyebrow">LEARNING COLLECTIONS</span>
+        <h3>More knowledge. One place to begin.</h3>
+        <p>Some learning collections are made available to R-Alpha under partner permission. Their required original attribution and access conditions are retained with the relevant resource. Where a provider requires its own sign-in or reader, students can continue securely on that provider's website.</p>
+        <p><a className="underlined-link" href="https://www.ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Continue to the extended learning collection ↗</a></p>
       </div>
       <div className="section-intro compact source-section-heading">
         <div><span className="eyebrow">CONTINUE LEARNING ON R-ALPHA</span><h2>Your study tools<br /><em>stay connected.</em></h2></div>
@@ -54,7 +53,7 @@ export default function LibraryPage() {
         <Link href="/roadmap"><span className="directory-number">03</span><span><strong>Study roadmap</strong><small>Organise your weekly learning routine.</small></span><b>↗</b></Link>
         <Link href="/analytics"><span className="directory-number">04</span><span><strong>Learning analytics</strong><small>Review your practice and progress.</small></span><b>↗</b></Link>
       </div>
-      <p className="roadmap-footnote">Search metadata comes from OpenAlex and Open Library; video discovery uses the existing YouTube API route when configured. Additional open-education sources are surfaced with item-level licence checks. R-Alpha credits original creators and does not imply ownership of third-party works.</p>
+      <p className="roadmap-footnote">Book and research metadata is supplied by public catalogues; video discovery uses the configured video search service. R-Alpha does not imply ownership of third-party works. Required source attribution and licence conditions remain attached to partner-provided material.</p>
     </section>
   </main><SiteFooter /></>;
 }
