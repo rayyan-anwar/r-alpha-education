@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const boards = [
   { value: "CBSE", label: "CBSE" },
@@ -41,7 +41,8 @@ const boards = [
   { value: "Ladakh JKBOSE", label: "Ladakh" },
   { value: "Delhi Directorate of Education", label: "Delhi" },
 ];
-const subjects = ["Mathematics", "Science", "Physics", "Chemistry", "Biology", "English", "Hindi", "Social Science", "History", "Geography", "Political Science", "Economics", "Computer Science"];
+const grades = ["Pre-primary", ...Array.from({ length: 12 }, (_, index) => String(index + 1)), "Undergraduate", "Postgraduate", "Competitive exams"];
+const subjects = ["Mathematics", "Science", "Physics", "Chemistry", "Biology", "English", "Hindi", "Social Science", "History", "Geography", "Political Science", "Economics", "Computer Science", "General Knowledge", "Reasoning", "Quantitative Aptitude"];
 const resourceTypes = [
   { value: "practice questions MCQ with answers", label: "Practice questions / MCQs" },
   { value: "chapter wise worksheet questions with solutions", label: "Chapter-wise worksheets" },
@@ -49,12 +50,18 @@ const resourceTypes = [
   { value: "sample question paper marking scheme", label: "Sample papers and marking schemes" },
 ];
 const sources = [
-  { name: "DIKSHA", domain: "diksha.gov.in", note: "Government learning resources and curriculum-linked material" },
-  { name: "NCERT", domain: "ncert.nic.in", note: "Textbook-aligned learning and assessment material" },
-  { name: "CBSE", domain: "cbseacademic.nic.in", note: "CBSE curriculum, sample papers and question resources" },
-  { name: "UP Board", domain: "upmsp.edu.in", note: "UPMSP syllabus, model papers and official resources" },
-  { name: "CISCE", domain: "cisce.org", note: "ICSE and ISC curriculum and examination resources" },
+  { name: "DIKSHA", domain: "diksha.gov.in", url: "https://diksha.gov.in/", note: "Government learning resources and curriculum-linked material" },
+  { name: "NCERT", domain: "ncert.nic.in", url: "https://ncert.nic.in/", note: "Textbook-aligned learning and assessment material" },
+  { name: "CBSE", domain: "cbseacademic.nic.in", url: "https://cbseacademic.nic.in/", note: "CBSE curriculum, sample papers and question resources" },
+  { name: "UP Board", domain: "upmsp.edu.in", url: "https://upmsp.edu.in/", note: "UPMSP syllabus, model papers and official resources" },
+  { name: "CISCE", domain: "cisce.org", url: "https://cisce.org/", note: "ICSE and ISC curriculum and examination resources" },
 ];
+type Result = { title: string; link: string; snippet: string; source: string };
+type Payload = { results?: Result[]; error?: string; configured?: boolean };
+type CseWindow = Window & { google?: { search?: { cse?: { element?: {
+  getElement?: (name: string) => { execute: (query: string) => void } | null;
+  render?: (config: { div: string; tag: string; gname: string }) => void;
+} } } } };
 
 export function OnlinePracticeFinder() {
   const [board, setBoard] = useState("CBSE");
@@ -64,34 +71,102 @@ export function OnlinePracticeFinder() {
   const [resourceType, setResourceType] = useState(resourceTypes[0].value);
   const [language, setLanguage] = useState("English");
   const [confirmed, setConfirmed] = useState(false);
+  const [submittedQuery, setSubmittedQuery] = useState("");
+  const [results, setResults] = useState<Result[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
   const query = useMemo(() => [
-    board, `Class ${grade}`, subject, chapter.trim(), resourceType, language,
+    board, grade === "Pre-primary" || grade === "Undergraduate" || grade === "Postgraduate" || grade === "Competitive exams" ? grade : "Class " + grade,
+    subject, chapter.trim(), resourceType, language,
   ].filter(Boolean).join(" "), [board, grade, subject, chapter, resourceType, language]);
 
-  const searchUrl = (domain: string) =>
-    "https://www.google.com/search?" + new URLSearchParams({ q: `site:${domain} ${query}` }).toString();
+  useEffect(() => {
+    const scriptId = "r-alpha-google-cse-script";
+    if (document.getElementById(scriptId)) return;
+    const script = document.createElement("script");
+    script.id = scriptId;
+    script.async = true;
+    script.src = "https://cse.google.com/cse.js?cx=65638738b484c4cb6";
+    document.body.appendChild(script);
+  }, []);
+
+  useEffect(() => {
+    if (!submittedQuery) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      const cse = (window as CseWindow).google?.search?.cse?.element;
+      if (cse) {
+        let element = cse.getElement?.("practiceResults");
+        if (!element) {
+          cse.render?.({ div: "practice-web-results", tag: "searchresults-only", gname: "practiceResults" });
+          element = cse.getElement?.("practiceResults");
+        }
+        if (element) {
+          element.execute(submittedQuery + " (site:diksha.gov.in OR site:ncert.nic.in OR site:cbseacademic.nic.in OR site:upmsp.edu.in OR site:cisce.org OR site:gov.in OR site:ac.in)");
+          window.clearInterval(timer);
+        }
+      }
+      attempts += 1;
+      if (attempts >= 24) window.clearInterval(timer);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [submittedQuery]);
+
+  async function findMaterial() {
+    setConfirmed(true);
+    setSubmittedQuery(query);
+    setResults([]);
+    setMessage("");
+    setLoading(true);
+    try {
+      const response = await fetch("/api/education-search?q=" + encodeURIComponent(query) + "&mode=trusted", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(14000),
+      });
+      const payload = await response.json() as Payload;
+      setResults(payload.results ?? []);
+      if (payload.error || !payload.configured) setMessage("Some catalogue results need administrator configuration. More matching resources are shown below.");
+      else if (!payload.results?.length) setMessage("No catalogue matches yet. Check the in-page results below or try a broader topic.");
+    } catch {
+      setMessage("The catalogue service did not respond. The in-page search below is still available.");
+    } finally {
+      setLoading(false);
+      window.setTimeout(() => document.getElementById("online-practice-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    }
+  }
 
   return <section className="online-practice-finder" aria-labelledby="online-practice-title">
     <div className="online-practice-heading">
       <span className="eyebrow">TARGETED SOURCE SEARCH</span>
       <h3 id="online-practice-title">Find practice material<br /><em>for the right class.</em></h3>
-      <p>Choose CBSE, ICSE/ISC, NIOS, international curricula or your state board, then select class and subject. Open targeted searches on selected education websites. Results are provided by the search engine and remain on their original publisher sites. Results stay with their original publishers; R-Alpha does not copy restricted papers.</p>
+      <p>Choose your board or curriculum, class, subject and language. Matching learning resources appear here and link to their original publishers.</p>
     </div>
     <div className="online-practice-form">
-      <label>Board / curriculum<select value={board} onChange={(event) => { setBoard(event.target.value); setConfirmed(false); }}>{boards.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-      <label>Class<select value={grade} onChange={(event) => { setGrade(event.target.value); setConfirmed(false); }}>{Array.from({ length: 12 }, (_, index) => String(index + 1)).map((item) => <option key={item} value={item}>Class {item}</option>)}</select></label>
+      <label>Board / curriculum<select value={board} onChange={(event) => { setBoard(event.target.value); setConfirmed(false); }}><option value="CBSE">CBSE</option>{boards.filter((item) => item.value !== "CBSE").map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <label>Class / level<select value={grade} onChange={(event) => { setGrade(event.target.value); setConfirmed(false); }}>{grades.map((item) => <option key={item} value={item}>{item === "Pre-primary" || item === "Undergraduate" || item === "Postgraduate" || item === "Competitive exams" ? item : "Class " + item}</option>)}</select></label>
       <label>Subject<select value={subject} onChange={(event) => { setSubject(event.target.value); setConfirmed(false); }}>{subjects.map((item) => <option key={item}>{item}</option>)}</select></label>
       <label>Material type<select value={resourceType} onChange={(event) => { setResourceType(event.target.value); setConfirmed(false); }}>{resourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
       <label>Chapter / topic (optional)<input value={chapter} onChange={(event) => { setChapter(event.target.value); setConfirmed(false); }} placeholder="e.g. Real Numbers" maxLength={100} /></label>
       <label>Language<select value={language} onChange={(event) => { setLanguage(event.target.value); setConfirmed(false); }}><option>English</option><option>Hindi</option><option>Urdu</option></select></label>
     </div>
-    <div className="online-practice-confirm"><div><span className="eyebrow">YOUR SELECTION</span><strong>{board} · Class {grade} · {subject}</strong><small>{resourceTypes.find((item) => item.value === resourceType)?.label} · {language}{chapter.trim() ? " · " + chapter.trim() : ""}</small></div><button className="button button-dark" type="button" onClick={() => setConfirmed(true)}>{confirmed ? "Selection confirmed" : "Done · Find my material"}</button></div>
-    {confirmed && <><div className="online-practice-query"><span>SEARCH QUERY</span><p>{query}</p></div>
-    <div className="online-practice-sources">{sources.map((source) => <article className="online-practice-source" key={source.domain}>
-      <div><strong>{source.name}</strong><small>{source.note}</small></div>
-      <a href={searchUrl(source.domain)} target="_blank" rel="noopener noreferrer">Search source <span aria-hidden="true">↗</span></a>
-    </article>)}</div>
-    <p className="online-practice-disclaimer">Search results are live links to third-party publishers, not questions imported into R-Alpha. Check the paper year, syllabus and answer key before using a resource. Reuse or redistribution requires the publisher&apos;s licence or permission.</p></>}
+    <div className="online-practice-confirm"><div><span className="eyebrow">YOUR SELECTION</span><strong>{board} · {grade === "Pre-primary" || grade === "Undergraduate" || grade === "Postgraduate" || grade === "Competitive exams" ? grade : "Class " + grade} · {subject}</strong><small>{resourceTypes.find((item) => item.value === resourceType)?.label} · {language}{chapter.trim() ? " · " + chapter.trim() : ""}</small></div><button className="button button-dark" type="button" onClick={() => void findMaterial()} disabled={loading}>{loading ? "Searching…" : confirmed ? "Search again" : "Find my material"}</button></div>
+    {confirmed && <div id="online-practice-results" aria-live="polite">
+      <div className="online-practice-query"><span>SEARCH QUERY</span><p>{submittedQuery}</p></div>
+      {message && <p className="online-practice-disclaimer" role="status">{message}</p>}
+      {results.length > 0 && <div className="education-search-results">
+        <div className="education-search-results-heading"><strong>{results.length} catalogue results</strong><span>LEARNING RESOURCES</span></div>
+        {results.map((result, index) => <article key={result.link || index}><span>{result.source}</span><h3><a href={result.link} target="_blank" rel="noopener noreferrer">{result.title}</a></h3><p>{result.snippet}</p><a className="education-result-open" href={result.link} target="_blank" rel="noopener noreferrer">Open source ↗</a></article>)}
+      </div>}
+      <section className="education-search-results education-search-embedded" aria-label="More matching resources">
+        <div className="education-search-results-heading"><strong>More matching resources</strong><span>SEARCH RESULTS</span></div>
+        <div id="practice-web-results" className="gcse-searchresults-only" data-gname="practiceResults" />
+      </section>
+      <div className="online-practice-sources">{sources.map((source) => <article className="online-practice-source" key={source.domain}>
+        <div><strong>{source.name}</strong><small>{source.note}</small></div>
+        <a href={source.url} target="_blank" rel="noopener noreferrer">Open official site <span aria-hidden="true">↗</span></a>
+      </article>)}</div>
+      <p className="online-practice-disclaimer">Search results are links to third-party publishers, not questions imported into R-Alpha. Check the paper year, syllabus and answer key before using a resource. Reuse or redistribution requires the publisher&apos;s licence or permission.</p>
+    </div>}
   </section>;
 }
