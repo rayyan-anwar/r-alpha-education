@@ -179,6 +179,9 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     try {
       const url = new URL(value, origin);
       if (url.protocol !== "https:") return null;
+      const host = url.hostname.replace(/^www\\./, "");
+      if (trustedOnly && !host.endsWith(".gov.in") && !host.endsWith(".ac.in")
+        && !host.endsWith(".edu.in") && !trustedHosts.has(host)) return null;
       return url.toString();
     } catch {
       return null;
