@@ -10,23 +10,24 @@ export const metadata = {
 };
 
 const learningTools = [
-  { number: "01", title: "Course library", description: "Find academic classes, skill programmes and reviewed teachers. Open lesson pages for recorded videos, class links and study material.", href: "/courses", action: "Explore courses", tag: "CLASSES & LESSONS" },
-  { number: "02", title: "Study roadmap", description: "Turn a broad goal into a seven-day routine with focused study, revision and practice steps.", href: "/roadmap", action: "Plan this week", tag: "STUDY PLANNER" },
-  { number: "03", title: "Practice tests", description: "Attempt a timed, section-based starter mock, review explanations and build a regular practice habit.", href: "/practice", action: "Start practicing", tag: "TESTS & PRACTICE" },
-  { number: "04", title: "Performance analytics", description: "Review saved attempts, accuracy, topic-level strengths and areas that need another round of work.", href: "/analytics", action: "Review progress", tag: "PROGRESS REPORT" },
-  { number: "05", title: "Attendance & lecture history", description: "When your college connects CampusPulse, review attendance, subject-wise participation and recorded lecture history.", href: "/attendance", action: "View attendance", tag: "CAMPUSPULSE" },
-  { number: "06", title: "Exam calendar", description: "Track published exam notices and dates with links back to the issuing authority.", href: "/calendar", action: "View exam notices", tag: "EXAM SCHEDULE" },
-  { number: "07", title: "Verified teachers", description: "Discover educator profiles that have passed the platform's review process.", href: "/teachers", action: "Meet teachers", tag: "EDUCATORS" },
-  { number: "08", title: "Scholarships & opportunities", description: "Find education support, admissions and career opportunities with source and eligibility details.", href: "/scholarships", action: "Find opportunities", tag: "NEXT STEPS" },
-  { number: "09", title: "Assignments & feedback", description: "See coursework from your enrolled courses, submit your work and review teacher feedback and scores.", href: "/assignments", action: "Open assignments", tag: "COURSEWORK" },
+  { number: "01", title: "Course library", description: "Find classes, subjects and learning programmes.", href: "/courses", action: "Find a course", tag: "CLASSES" },
+  { number: "02", title: "Practice tests", description: "Answer questions, check explanations and improve.", href: "/practice", action: "Start practicing", tag: "PRACTICE" },
+  { number: "03", title: "Exam updates", description: "Find notices, admit cards, answer keys and results.", href: "/exam-updates", action: "View exam updates", tag: "EXAMS" },
+  { number: "04", title: "Student digital library", description: "Search books, videos and open learning resources.", href: "/library", action: "Open the library", tag: "BOOKS & VIDEOS" },
 ];
-
+const moreLearningTools = [
+  { number: "05", title: "Study roadmap", description: "Make a simple weekly study plan.", href: "/roadmap", action: "Plan this week", tag: "STUDY PLAN" },
+  { number: "06", title: "Exam calendar", description: "Keep track of published exam dates.", href: "/calendar", action: "View calendar", tag: "DATES" },
+  { number: "07", title: "Scholarships & opportunities", description: "Find admissions, scholarships and career options.", href: "/scholarships", action: "Find support", tag: "NEXT STEPS" },
+  { number: "08", title: "Verified teachers", description: "Discover educators reviewed by R-Alpha.", href: "/teachers", action: "Meet teachers", tag: "EDUCATORS" },
+  { number: "09", title: "Assignments & feedback", description: "Submit coursework and review teacher feedback.", href: "/assignments", action: "Open assignments", tag: "COURSEWORK", requiresSignIn: true },
+  { number: "10", title: "Learning progress", description: "Review your saved practice history and strengths.", href: "/analytics", action: "View progress", tag: "PROGRESS", requiresSignIn: true },
+  { number: "11", title: "Live classroom", description: "Join a scheduled class or open its learning link.", href: "/classroom", action: "Open classroom", tag: "LIVE LEARNING", requiresSignIn: true },
+];
 const studyFlow = [
-  ["Choose", "Pick a course, subject or exam goal."],
-  ["Schedule", "Set a realistic weekly study plan."],
-  ["Learn", "Attend a class or use its recorded lesson and material."],
-  ["Practice", "Test what you understood and review each explanation."],
-  ["Improve", "Use your results and attendance history to decide what to do next."],
+  ["Choose", "Pick a course, exam or subject."],
+  ["Learn", "Use a class, book or video."],
+  ["Practice", "Try questions and review what you learned."],
 ];
 
 export default async function LearnPage() {
@@ -43,13 +44,24 @@ export default async function LearnPage() {
     <section className="content-section page-wrap">
       <div className="section-intro compact"><div><span className="eyebrow">YOUR LEARNING TOOLKIT</span><h2>Learn. Practice.<br /><em>See your progress.</em></h2></div><p>Use each tool independently or follow the learning cycle below. Your saved practice history and account-based progress are available when you sign in.</p></div>
       <div className="learning-tool-grid">
-        {learningTools.filter((tool) => isSignedIn || !["Performance analytics", "Attendance & lecture history", "Assignments & feedback"].includes(tool.title)).map((tool) => <article className="learning-tool-card" key={tool.number}>
+        {learningTools.map((tool) => <article className="learning-tool-card" key={tool.number}>
           <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.tag}</small></div>
           <h2>{tool.title}</h2>
           <p>{tool.description}</p>
           <Link className="underlined-link" href={tool.href}>{tool.action} ↗</Link>
         </article>)}
       </div>
+      <details className="learning-more-tools">
+        <summary>More learning tools <span>See additional options</span></summary>
+        <div className="learning-tool-grid">
+          {moreLearningTools.filter((tool) => isSignedIn || !tool.requiresSignIn).map((tool) => <article className="learning-tool-card" key={tool.number}>
+            <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.tag}</small></div>
+            <h2>{tool.title}</h2>
+            <p>{tool.description}</p>
+            <Link className="underlined-link" href={tool.href}>{tool.action} ↗</Link>
+          </article>)}
+        </div>
+      </details>
     </section>
     <section className="principle-band">
       <div className="page-wrap principle-inner">
