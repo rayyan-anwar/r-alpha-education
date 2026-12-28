@@ -8,9 +8,9 @@ type Payload = { configured?: boolean; results?: Result[]; error?: string };
 type SearchMode = "all" | "trusted";
 
 const sites = [
-  ["Government notices", "gov.in"], ["Universities", "ac.in"],
-  ["UPSC", "upsc.gov.in"], ["SSC", "ssc.gov.in"],
-  ["Scholarships", "scholarships.gov.in"], ["Career services", "ncs.gov.in"],
+  ["Government notices", "https://www.india.gov.in/"], ["Universities", "https://www.ugc.gov.in/"],
+  ["UPSC", "https://www.upsc.gov.in/"], ["SSC", "https://ssc.gov.in/"],
+  ["Scholarships", "https://scholarships.gov.in/"], ["Career services", "https://www.ncs.gov.in/"],
 ];
 
 const trustedQuery = "site:gov.in OR site:ac.in OR site:upsc.gov.in OR site:ssc.gov.in OR site:nta.ac.in OR site:scholarships.gov.in OR site:rbi.org.in OR site:ncs.gov.in";
@@ -106,7 +106,7 @@ export function EducationSearch() {
       </form>
       {mode === "trusted" && (
         <div className="trusted-source-chips">
-          {sites.map(([label, domain]) => <a key={domain} href={"https://www.google.com/search?q=" + encodeURIComponent((query || "education") + " site:" + domain)} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
+          {sites.map(([label, domain]) => <a key={domain} href={domain} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
         </div>
       )}
       {loading && <div className="education-search-loading" role="status"><span /> Searching resources…</div>}
