@@ -39,8 +39,7 @@ export default function LibraryPage() {
       <div className="verification-panel library-collections-panel">
         <span className="eyebrow">CONNECTED LEARNING COLLECTIONS</span>
         <h3>More knowledge. One learning space.</h3>
-        <p>Explore NDLI learning material alongside resources from DIKSHA, SWAYAM, NCERT, NROER and other public education collections. Search results open at their original source, with required attribution and access conditions preserved.</p>
-        <p><a className="underlined-link" href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Explore the NDLI collection ↗</a></p>
+        <p>Explore learning material from public education collections, open textbooks, research repositories and course libraries. Search results open at their original source, with required attribution and access conditions preserved.</p>
       </div>
       <div className="section-intro compact source-section-heading">
         <div><span className="eyebrow">CONTINUE LEARNING ON R-ALPHA</span><h2>Your study tools<br /><em>stay connected.</em></h2></div>
