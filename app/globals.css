@@ -2471,3 +2471,19 @@ html[data-theme="dark"] .digital-library-search .digital-library-query-row .gooe
   outline:0;
   box-shadow:none;
 }
+
+
+/* Keep Gooey search expansion within the measured width of its parent. */
+.gooey-input-root,.gooey-input-filter,.gooey-input-row{min-width:0;max-width:100%}
+.education-search-form .education-gooey-input .gooey-input-row,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-row{width:100%;max-width:100%}
+.education-search-form .education-gooey-input .gooey-input-field,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-field{
+  flex:1 1 0%;width:100%;min-width:0;min-height:0;height:100%;padding:0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;color:inherit;
+  font:500 13px/1.4 var(--sans,Arial,sans-serif)
+}
+.education-search-form .education-gooey-input .gooey-input-field:focus,
+.digital-library-search .digital-library-query-row .digital-library-gooey-input .gooey-input-field:focus{
+  border:0;outline:0;box-shadow:none
+}
