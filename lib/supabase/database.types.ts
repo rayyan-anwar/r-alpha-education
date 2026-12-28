@@ -254,6 +254,855 @@ export type Database = {
         }
         Relationships: []
       }
+      certificates: {
+        Row: {
+          certificate_number: string
+          certificate_type: string
+          course_id: string | null
+          course_title: string | null
+          id: string
+          issued_at: string
+          issued_by: string | null
+          recipient_name: string
+          recipient_role: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          user_id: string
+          verification_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          certificate_number: string
+          certificate_type: string
+          course_id?: string | null
+          course_title?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          recipient_name: string
+          recipient_role: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id: string
+          verification_code?: string
+        }
+        Update: {
+          certificate_number?: string
+          certificate_type?: string
+          course_id?: string | null
+          course_title?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          recipient_name?: string
+          recipient_role?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id?: string
+          verification_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_announcements: {
+        Row: {
+          audience: string
+          body: string
+          centre_id: string
+          created_at: string
+          created_by: string
+          id: string
+          published_at: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          body: string
+          centre_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          published_at?: string | null
+          title: string
+        }
+        Update: {
+          audience?: string
+          body?: string
+          centre_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          published_at?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_announcements_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_attendance: {
+        Row: {
+          batch_id: string | null
+          centre_id: string
+          id: string
+          marked_at: string
+          marked_by: string
+          session_date: string
+          status: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          centre_id: string
+          id?: string
+          marked_at?: string
+          marked_by: string
+          session_date?: string
+          status: string
+          student_id: string
+        }
+        Update: {
+          batch_id?: string | null
+          centre_id?: string
+          id?: string
+          marked_at?: string
+          marked_by?: string
+          session_date?: string
+          status?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_attendance_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_attendance_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_attendance_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_batches: {
+        Row: {
+          capacity: number | null
+          centre_id: string
+          course_id: string | null
+          created_at: string
+          end_date: string | null
+          id: string
+          start_date: string | null
+          status: string
+          timetable: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          capacity?: number | null
+          centre_id: string
+          course_id?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          start_date?: string | null
+          status?: string
+          timetable?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          centre_id?: string
+          course_id?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          start_date?: string | null
+          status?: string
+          timetable?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_batches_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_batches_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_centres: {
+        Row: {
+          address: string
+          city: string
+          contact_email: string
+          created_at: string
+          delivery_modes: string[]
+          description: string
+          exam_categories: string[]
+          featured_until: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          owner_id: string
+          phone: string
+          pincode: string
+          publication_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_note: string | null
+          slug: string
+          state: string
+          updated_at: string
+          verification_status: string
+          website_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          city: string
+          contact_email: string
+          created_at?: string
+          delivery_modes?: string[]
+          description?: string
+          exam_categories?: string[]
+          featured_until?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          owner_id: string
+          phone: string
+          pincode: string
+          publication_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_note?: string | null
+          slug: string
+          state: string
+          updated_at?: string
+          verification_status?: string
+          website_url?: string | null
+        }
+        Update: {
+          address?: string
+          city?: string
+          contact_email?: string
+          created_at?: string
+          delivery_modes?: string[]
+          description?: string
+          exam_categories?: string[]
+          featured_until?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          owner_id?: string
+          phone?: string
+          pincode?: string
+          publication_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_note?: string | null
+          slug?: string
+          state?: string
+          updated_at?: string
+          verification_status?: string
+          website_url?: string | null
+        }
+        Relationships: []
+      }
+      coaching_courses: {
+        Row: {
+          centre_id: string
+          created_at: string
+          delivery_mode: string
+          description: string
+          duration: string
+          exam_category: string
+          fee_inr: number
+          id: string
+          level: string
+          status: string
+          subject: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          centre_id: string
+          created_at?: string
+          delivery_mode: string
+          description?: string
+          duration?: string
+          exam_category: string
+          fee_inr?: number
+          id?: string
+          level?: string
+          status?: string
+          subject?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          centre_id?: string
+          created_at?: string
+          delivery_mode?: string
+          description?: string
+          duration?: string
+          exam_category?: string
+          fee_inr?: number
+          id?: string
+          level?: string
+          status?: string
+          subject?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_courses_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_enquiries: {
+        Row: {
+          centre_id: string
+          course_id: string | null
+          created_at: string
+          email: string
+          id: string
+          message: string
+          phone: string
+          status: string
+          student_id: string | null
+          student_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          centre_id: string
+          course_id?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          message?: string
+          phone: string
+          status?: string
+          student_id?: string | null
+          student_name: string
+        }
+        Update: {
+          centre_id?: string
+          course_id?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          phone?: string
+          status?: string
+          student_id?: string | null
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_enquiries_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_enquiries_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_fee_records: {
+        Row: {
+          amount_inr: number
+          centre_id: string
+          created_at: string
+          due_date: string | null
+          id: string
+          notes: string
+          paid_at: string | null
+          payment_reference: string | null
+          status: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_inr: number
+          centre_id: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          notes?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          status?: string
+          student_id: string
+        }
+        Update: {
+          amount_inr?: number
+          centre_id?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          notes?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          status?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_fee_records_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_fee_records_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_learning_resources: {
+        Row: {
+          batch_id: string | null
+          centre_id: string
+          course_id: string | null
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          published_at: string
+          resource_type: string
+          resource_url: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          centre_id: string
+          course_id?: string | null
+          created_at?: string
+          created_by: string
+          description?: string
+          id?: string
+          published_at?: string
+          resource_type: string
+          resource_url: string
+          title: string
+        }
+        Update: {
+          batch_id?: string | null
+          centre_id?: string
+          course_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          published_at?: string
+          resource_type?: string
+          resource_url?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_learning_resources_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_learning_resources_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_learning_resources_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_live_sessions: {
+        Row: {
+          batch_id: string | null
+          centre_id: string
+          created_at: string
+          ends_at: string
+          id: string
+          meeting_url: string
+          starts_at: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          centre_id: string
+          created_at?: string
+          ends_at: string
+          id?: string
+          meeting_url: string
+          starts_at: string
+          status?: string
+          title: string
+        }
+        Update: {
+          batch_id?: string | null
+          centre_id?: string
+          created_at?: string
+          ends_at?: string
+          id?: string
+          meeting_url?: string
+          starts_at?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_live_sessions_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_live_sessions_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_promotion_requests: {
+        Row: {
+          admin_note: string | null
+          centre_id: string
+          id: string
+          owner_note: string
+          package: string
+          requested_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          centre_id: string
+          id?: string
+          owner_note?: string
+          package: string
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          admin_note?: string | null
+          centre_id?: string
+          id?: string
+          owner_note?: string
+          package?: string
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_promotion_requests_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_staff: {
+        Row: {
+          centre_id: string
+          created_at: string
+          designation: string
+          email: string
+          full_name: string
+          id: string
+          phone: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          centre_id: string
+          created_at?: string
+          designation?: string
+          email: string
+          full_name: string
+          id?: string
+          phone?: string | null
+          status?: string
+        }
+        Update: {
+          centre_id?: string
+          created_at?: string
+          designation?: string
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_staff_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_students: {
+        Row: {
+          admission_date: string
+          batch_id: string | null
+          centre_id: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          status: string
+          student_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admission_date?: string
+          batch_id?: string | null
+          centre_id: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          phone: string
+          status?: string
+          student_user_id?: string | null
+        }
+        Update: {
+          admission_date?: string
+          batch_id?: string | null
+          centre_id?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          status?: string
+          student_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_students_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_students_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collected_notice_revisions: {
+        Row: {
+          content_hash: string
+          id: string
+          notice_id: string
+          observed_at: string
+          summary: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_hash: string
+          id?: string
+          notice_id: string
+          observed_at?: string
+          summary?: string
+          title: string
+        }
+        Update: {
+          content_hash?: string
+          id?: string
+          notice_id?: string
+          observed_at?: string
+          summary?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collected_notice_revisions_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "collected_notices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collected_notices: {
+        Row: {
+          authority_type: string
+          canonical_url: string
+          category: string
+          content_hash: string
+          created_at: string
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          original_url: string
+          published_at: string | null
+          revision_count: number
+          source_name: string
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          authority_type: string
+          canonical_url: string
+          category: string
+          content_hash: string
+          created_at?: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          original_url: string
+          published_at?: string | null
+          revision_count?: number
+          source_name: string
+          status?: string
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          authority_type?: string
+          canonical_url?: string
+          category?: string
+          content_hash?: string
+          created_at?: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          original_url?: string
+          published_at?: string | null
+          revision_count?: number
+          source_name?: string
+          status?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      collector_runs: {
+        Row: {
+          authority_type: string
+          error_message: string | null
+          finished_at: string
+          id: string
+          items_seen: number
+          source_name: string
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          authority_type: string
+          error_message?: string | null
+          finished_at?: string
+          id?: string
+          items_seen?: number
+          source_name: string
+          started_at?: string
+          status: string
+        }
+        Update: {
+          authority_type?: string
+          error_message?: string | null
+          finished_at?: string
+          id?: string
+          items_seen?: number
+          source_name?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       course_assignments: {
         Row: {
           course_id: string
@@ -521,6 +1370,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "course_live_sessions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_messages: {
+        Row: {
+          body: string
+          course_id: string
+          created_at: string
+          id: string
+          read_at: string | null
+          sender_id: string
+          student_id: string
+          teacher_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          course_id: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id: string
+          student_id: string
+          teacher_id: string
+        }
+        Update: {
+          body?: string
+          course_id?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id?: string
+          student_id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_messages_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
@@ -854,6 +1745,130 @@ export type Database = {
           },
         ]
       }
+      exam_notice_candidates: {
+        Row: {
+          canonical_url: string
+          confidence: number
+          content_hash: string
+          exam_name: string | null
+          extracted_dates: NonNullable<Json>
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          notice_type: string
+          publication_status: string
+          published_at: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source_excerpt: string
+          source_id: string
+          title: string
+          verification_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          canonical_url: string
+          confidence?: number
+          content_hash: string
+          exam_name?: string | null
+          extracted_dates?: NonNullable<Json>
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          notice_type?: string
+          publication_status?: string
+          published_at?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_excerpt?: string
+          source_id: string
+          title: string
+          verification_status?: string
+        }
+        Update: {
+          canonical_url?: string
+          confidence?: number
+          content_hash?: string
+          exam_name?: string | null
+          extracted_dates?: NonNullable<Json>
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          notice_type?: string
+          publication_status?: string
+          published_at?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_excerpt?: string
+          source_id?: string
+          title?: string
+          verification_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_notice_candidates_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "exam_source_registry"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_source_registry: {
+        Row: {
+          allowed_host: string
+          authority_name: string
+          authority_type: string
+          created_at: string
+          enabled: boolean
+          fetch_interval_minutes: number
+          id: string
+          last_checked_at: string | null
+          last_error: string | null
+          last_http_status: number | null
+          last_success_at: string | null
+          listing_url: string
+          source_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed_host: string
+          authority_name: string
+          authority_type?: string
+          created_at?: string
+          enabled?: boolean
+          fetch_interval_minutes?: number
+          id?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_http_status?: number | null
+          last_success_at?: string | null
+          listing_url: string
+          source_key: string
+          updated_at?: string
+        }
+        Update: {
+          allowed_host?: string
+          authority_name?: string
+          authority_type?: string
+          created_at?: string
+          enabled?: boolean
+          fetch_interval_minutes?: number
+          id?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_http_status?: number | null
+          last_success_at?: string | null
+          listing_url?: string
+          source_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lesson_progress: {
         Row: {
           completed_at: string
@@ -881,11 +1896,91 @@ export type Database = {
           },
         ]
       }
+      lesson_views: {
+        Row: {
+          course_id: string
+          first_viewed_at: string
+          id: string
+          last_viewed_at: string
+          lesson_id: string
+          view_count: number
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          first_viewed_at?: string
+          id?: string
+          last_viewed_at?: string
+          lesson_id: string
+          view_count?: number
+          viewer_id: string
+        }
+        Update: {
+          course_id?: string
+          first_viewed_at?: string
+          id?: string
+          last_viewed_at?: string
+          lesson_id?: string
+          view_count?: number
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_views_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_views_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notice_alerts: {
+        Row: {
+          created_at: string
+          id: string
+          notice_id: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          notice_id: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notice_id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notice_alerts_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "collected_notices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           course_updates: boolean
           deadline_reminders: boolean
           email_enabled: boolean
+          exam_updates: boolean
           in_app_enabled: boolean
           updated_at: string
           user_id: string
@@ -896,6 +1991,7 @@ export type Database = {
           course_updates?: boolean
           deadline_reminders?: boolean
           email_enabled?: boolean
+          exam_updates?: boolean
           in_app_enabled?: boolean
           updated_at?: string
           user_id: string
@@ -905,6 +2001,7 @@ export type Database = {
           course_updates?: boolean
           deadline_reminders?: boolean
           email_enabled?: boolean
+          exam_updates?: boolean
           in_app_enabled?: boolean
           updated_at?: string
           user_id?: string
@@ -1151,6 +2248,122 @@ export type Database = {
             columns: ["catalog_node_id"]
             isOneToOne: false
             referencedRelation: "education_catalog_nodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_agreements: {
+        Row: {
+          compensation_model: string
+          created_at: string
+          created_by: string
+          effective_from: string
+          effective_to: string | null
+          id: string
+          monthly_salary_inr: number | null
+          per_lecture_rate_inr: number | null
+          revenue_share_percent: number | null
+          status: string
+          teacher_id: string
+          terms: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          compensation_model: string
+          created_at?: string
+          created_by: string
+          effective_from: string
+          effective_to?: string | null
+          id?: string
+          monthly_salary_inr?: number | null
+          per_lecture_rate_inr?: number | null
+          revenue_share_percent?: number | null
+          status?: string
+          teacher_id: string
+          terms?: string
+          updated_at?: string
+        }
+        Update: {
+          compensation_model?: string
+          created_at?: string
+          created_by?: string
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          monthly_salary_inr?: number | null
+          per_lecture_rate_inr?: number | null
+          revenue_share_percent?: number | null
+          status?: string
+          teacher_id?: string
+          terms?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payroll_earnings: {
+        Row: {
+          agreement_id: string
+          amount_inr: number
+          approval_status: string
+          created_at: string
+          created_by: string
+          description: string
+          earning_type: string
+          id: string
+          pay_period_start: string
+          payslip_id: string | null
+          revenue_base_inr: number | null
+          teacher_id: string
+          unit_rate_inr: number | null
+          units: number
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          amount_inr: number
+          approval_status?: string
+          created_at?: string
+          created_by: string
+          description: string
+          earning_type: string
+          id?: string
+          pay_period_start: string
+          payslip_id?: string | null
+          revenue_base_inr?: number | null
+          teacher_id: string
+          unit_rate_inr?: number | null
+          units?: number
+        }
+        Update: {
+          agreement_id?: string
+          amount_inr?: number
+          approval_status?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          earning_type?: string
+          id?: string
+          pay_period_start?: string
+          payslip_id?: string | null
+          revenue_base_inr?: number | null
+          teacher_id?: string
+          unit_rate_inr?: number | null
+          units?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_earnings_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_earnings_payslip_id_fkey"
+            columns: ["payslip_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_payslips"
             referencedColumns: ["id"]
           },
         ]
@@ -1617,31 +2830,132 @@ export type Database = {
         }
         Relationships: []
       }
+      teacher_follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          teacher_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          follower_id: string
+          teacher_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          teacher_id?: string
+        }
+        Relationships: []
+      }
+      teacher_payslips: {
+        Row: {
+          created_at: string
+          deductions_inr: number
+          fixed_pay_inr: number
+          gross_pay_inr: number
+          id: string
+          issued_by: string
+          net_pay_inr: number
+          paid_at: string | null
+          paid_by: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          period_end: string
+          period_start: string
+          status: string
+          teacher_id: string
+          variable_earnings_inr: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deductions_inr?: number
+          fixed_pay_inr?: number
+          gross_pay_inr: number
+          id?: string
+          issued_by: string
+          net_pay_inr: number
+          paid_at?: string | null
+          paid_by?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          period_end: string
+          period_start: string
+          status?: string
+          teacher_id: string
+          variable_earnings_inr?: number
+        }
+        Update: {
+          created_at?: string
+          deductions_inr?: number
+          fixed_pay_inr?: number
+          gross_pay_inr?: number
+          id?: string
+          issued_by?: string
+          net_pay_inr?: number
+          paid_at?: string | null
+          paid_by?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          period_end?: string
+          period_start?: string
+          status?: string
+          teacher_id?: string
+          variable_earnings_inr?: number
+        }
+        Relationships: []
+      }
       teacher_profiles: {
         Row: {
           approved: boolean
+          avatar_url: string | null
           bio: string
           display_name: string
+          instagram_url: string | null
+          linkedin_url: string | null
+          other_links: NonNullable<Json>
           subjects: string[]
+          tagline: string | null
+          telegram_url: string | null
           updated_at: string
           user_id: string
+          website_url: string | null
+          youtube_url: string | null
         }
         ComputedFields: never
         Insert: {
           approved?: boolean
+          avatar_url?: string | null
           bio: string
           display_name: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          other_links?: NonNullable<Json>
           subjects?: string[]
+          tagline?: string | null
+          telegram_url?: string | null
           updated_at?: string
           user_id: string
+          website_url?: string | null
+          youtube_url?: string | null
         }
         Update: {
           approved?: boolean
+          avatar_url?: string | null
           bio?: string
           display_name?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          other_links?: NonNullable<Json>
           subjects?: string[]
+          tagline?: string | null
+          telegram_url?: string | null
           updated_at?: string
           user_id?: string
+          website_url?: string | null
+          youtube_url?: string | null
         }
         Relationships: []
       }
@@ -1709,31 +3023,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      list_exam_notice_candidates: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          authority_name: string
-          authority_url: string
-          canonical_url: string
-          content_hash: string
-          exam_name: string | null
-          extracted_dates: Json
-          id: string
-          last_seen_at: string
-          notice_type: string
-          source_excerpt: string
-          title: string
-          verification_status: string
-        }[]
-      }
-      review_exam_notice_candidate: {
-        Args: {
-          p_candidate_id: string
-          p_decision: string
-          p_note?: string | null
-        }
-        Returns: undefined
-      }
       admin_review_teacher_application: {
         Args: { application_id: string; decision: string }
         Returns: boolean
@@ -1747,6 +3036,54 @@ export type Database = {
           p_provider_website: string
         }
         Returns: string
+      }
+      generate_teacher_payslip: {
+        Args: {
+          p_period_end: string
+          p_period_start: string
+          p_teacher_id: string
+        }
+        Returns: string
+      }
+      issue_student_certificate: {
+        Args: { enrollment_id: string }
+        Returns: {
+          certificate_number: string
+          course_title: string
+          id: string
+          issued_at: string
+          recipient_name: string
+          verification_code: string
+        }[]
+      }
+      issue_teacher_certificate: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          certificate_number: string
+          course_title: string
+          id: string
+          issued_at: string
+          recipient_name: string
+          verification_code: string
+        }[]
+      }
+      link_coaching_student: { Args: { p_centre_id: string }; Returns: boolean }
+      list_exam_notice_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          authority_name: string
+          authority_url: string
+          canonical_url: string
+          content_hash: string
+          exam_name: string
+          extracted_dates: Json
+          id: string
+          last_seen_at: string
+          notice_type: string
+          source_excerpt: string
+          title: string
+          verification_status: string
+        }[]
       }
       list_partner_api_keys: {
         Args: Record<PropertyKey, never>
@@ -1769,12 +3106,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_lesson_view: { Args: { p_lesson_id: string }; Returns: undefined }
       review_editorial_submission: {
         Args: {
           p_decision: string
           p_request_id: string
           p_reviewer_note?: string
         }
+        Returns: undefined
+      }
+      review_exam_notice_candidate: {
+        Args: { p_candidate_id: string; p_decision: string; p_note?: string }
         Returns: undefined
       }
       review_partner_question_submission: {
