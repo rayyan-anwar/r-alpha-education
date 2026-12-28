@@ -353,7 +353,9 @@ def main() -> None:
                 # Some official portals expose the notice content directly on the landing page.
                 candidates[listing_final_url] = source["name"] + " official notices listing"
 
-            for url, title in list(candidates.items())[:MAX_DOCUMENTS_PER_SOURCE]:
+            source_document_limit = int(source.get("max_documents_per_run", MAX_DOCUMENTS_PER_SOURCE))
+            source_document_limit = max(1, min(source_document_limit, MAX_LINKS_PER_SOURCE))
+            for url, title in list(candidates.items())[:source_document_limit]:
                 if time.monotonic() >= deadline - 20:
                     item_errors.append("run time budget reached; remaining links deferred")
                     break
