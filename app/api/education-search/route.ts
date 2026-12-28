@@ -126,52 +126,58 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
   const safeTerm = query.replace(/[^\\p{L}\\p{N}\\s-]/gu, " ").replace(/\\s+/g, " ").trim();
   if (safeTerm.length < 2) return [];
   const pattern = `%${safeTerm}%`;
+
+  const noticesBase = supabase.from("collected_notices")
+    .select("title,summary,category,source_name,authority_type,original_url,canonical_url,published_at")
+    .eq("status", "active");
+  const noticesQuery = trustedOnly ? noticesBase.eq("authority_type", "official") : noticesBase;
+
+  const examsBase = supabase.from("exam_events")
+    .select("title,exam_name,event_type,event_date,date_status,official_notice_url,verified_at")
+    .eq("status", "published")
+    .not("official_notice_url", "is", null);
+  const examsQuery = trustedOnly ? examsBase.not("verified_at", "is", null) : examsBase;
+
+  const opportunitiesBase = supabase.from("opportunities")
+    .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
+    .eq("status", "published")
+    .not("official_notice_url", "is", null);
+  const opportunitiesQuery = trustedOnly ? opportunitiesBase.not("verified_at", "is", null) : opportunitiesBase;
+
+  const scholarshipsBase = supabase.from("scholarships")
+    .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
+    .eq("status", "published")
+    .not("official_notice_url", "is", null);
+  const scholarshipsQuery = trustedOnly ? scholarshipsBase.not("verified_at", "is", null) : scholarshipsBase;
+
   const [notices, exams, opportunities, scholarships, courses, catalogue] = await Promise.all([
-    supabase.from("collected_notices")
-      .select("title,summary,category,source_name,authority_type,original_url,canonical_url,published_at")
-      .eq("status", "active")
-      .if(trustedOnly, (query) => query.eq("authority_type", "official"))
-      .or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
+    noticesQuery.or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
       .order("published_at", { ascending: false }).limit(8),
-    supabase.from("exam_events")
-      .select("title,exam_name,event_type,event_date,date_status,official_notice_url,verified_at")
-      .eq("status", "published")
-      .not("official_notice_url", "is", null)
-      .if(trustedOnly, (query) => query.not("verified_at", "is", null))
-      .or(`title.ilike.${pattern},exam_name.ilike.${pattern},event_type.ilike.${pattern}`)
+    examsQuery.or(`title.ilike.${pattern},exam_name.ilike.${pattern},event_type.ilike.${pattern}`)
       .order("event_date", { ascending: true }).limit(5),
-    supabase.from("opportunities")
-      .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
-      .eq("status", "published")
-      .not("official_notice_url", "is", null)
-      .if(trustedOnly, (query) => query.not("verified_at", "is", null))
-      .or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
+    opportunitiesQuery.or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
       .order("deadline", { ascending: true }).limit(4),
-    supabase.from("scholarships")
-      .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
-      .eq("status", "published")
-      .not("official_notice_url", "is", null)
-      .if(trustedOnly, (query) => query.not("verified_at", "is", null))
-      .or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
+    scholarshipsQuery.or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
       .order("deadline", { ascending: true }).limit(4),
-    trustedOnly ? Promise.resolve({ data: [], error: null }) : supabase.from("courses")
-      .select("id,title,description,subject,level")
+    supabase.from("courses").select("id,title,description,subject,level")
       .eq("status", "published")
       .or(`title.ilike.${pattern},description.ilike.${pattern},subject.ilike.${pattern},level.ilike.${pattern}`)
       .limit(4),
-    trustedOnly ? Promise.resolve({ data: [], error: null }) : supabase.from("education_catalog_nodes")
-      .select("title,description,slug,node_type")
+    supabase.from("education_catalog_nodes").select("title,description,slug,node_type")
       .eq("is_active", true)
       .or(`title.ilike.${pattern},description.ilike.${pattern},slug.ilike.${pattern}`)
       .limit(4),
   ]);
+
+  for (const result of [notices, exams, opportunities, scholarships, courses, catalogue]) {
+    if (result.error) console.error("Education search table query failed", result.error.message);
+  }
 
   const results: SearchResult[] = [];
   const safeLink = (value: string | null) => {
     if (!value) return null;
     try {
       const url = new URL(value, origin);
-      if (url.origin !== origin && url.protocol !== "https:") return null;
       if (url.protocol !== "https:") return null;
       return url.toString();
     } catch {
@@ -219,21 +225,23 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
       source: "Verified scholarship",
     });
   }
-  for (const item of courses.data ?? []) {
-    results.push({
-      title: item.title,
-      link: new URL(`/courses/${item.id}`, origin).toString(),
-      snippet: [item.subject, item.level, item.description].filter(Boolean).join(" · "),
-      source: "R-Alpha course",
-    });
-  }
-  for (const item of catalogue.data ?? []) {
-    results.push({
-      title: item.title,
-      link: new URL("/learn", origin).toString(),
-      snippet: [item.node_type, item.description].filter(Boolean).join(" · "),
-      source: "Learning catalogue",
-    });
+  if (!trustedOnly) {
+    for (const item of courses.data ?? []) {
+      results.push({
+        title: item.title,
+        link: new URL(`/courses/${item.id}`, origin).toString(),
+        snippet: [item.subject, item.level, item.description].filter(Boolean).join(" · "),
+        source: "R-Alpha course",
+      });
+    }
+    for (const item of catalogue.data ?? []) {
+      results.push({
+        title: item.title,
+        link: new URL("/learn", origin).toString(),
+        snippet: [item.node_type, item.description].filter(Boolean).join(" · "),
+        source: "Learning catalogue",
+      });
+    }
   }
 
   const unique = new Map<string, SearchResult>();
