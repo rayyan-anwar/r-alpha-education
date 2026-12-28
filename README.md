@@ -81,6 +81,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 - [Design System](docs/DESIGN.md)
 - [Design and Performance](docs/DESIGN_AND_PERFORMANCE.md)
 - [Security and Data Model](docs/SECURITY_AND_DATA_MODEL.md)
+- [Database Portability and Recovery](docs/DB_PORTABILITY_AND_RECOVERY.md)
 - [Supabase and Admin Setup](docs/SETUP_AND_ADMIN.md)
 - [MVP Backlog](docs/MVP_BACKLOG.md)
 - [January 2027 Launch Runbook](docs/JANUARY_2027_LAUNCH_RUNBOOK.md)
