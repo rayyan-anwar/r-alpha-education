@@ -3,6 +3,8 @@ import { SiteFooter } from "../components/site-footer";
 import { OfficialSourceStatus } from "../components/official-source-status";
 import { LiveExamUpdates } from "../components/live-exam-updates";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Admit cards, results and exam updates",
   description: "Find Indian government exam admit cards, results, answer keys, recruitment notices and official download portals.",
