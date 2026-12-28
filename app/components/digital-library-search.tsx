@@ -2,7 +2,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { GooeyInput } from "@/components/ui/gooey-input";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
 type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
@@ -200,7 +199,7 @@ export function DigitalLibrarySearch() {
     </div>
     <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
       <div className="digital-library-query-row">
-        <GooeyInput className="digital-library-gooey-input" collapsedWidth={48} expandedWidth="100%" value={query} onValueChange={setQuery} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" ariaLabel="Search books, videos and research resources" />
+        <input className="digital-library-native-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" aria-label="Search books, videos and research resources" autoComplete="off" minLength={2} />
         <button className="digital-library-submit" type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
       </div>
       <div className="digital-library-filter-grid" aria-label="Refine learning search">
