@@ -25,12 +25,11 @@ export default async function AdminOverviewPage() {
   const countRows = async (query: PromiseLike<{ count: number | null }>) => (await query).count ?? 0;
 
   const [
-    roleAssignments, publishedCourses, draftCourses, publishedExams, draftExams,
+    activityMetricsResult, publishedCourses, draftCourses, publishedExams, draftExams,
     publishedOpportunities, publishedScholarships, activeNotices, catalogNodes,
-    questionBanks, quizAttempts, lessonViews, enrollments, sources,
-    latestRuns, recentAudit, recentNotices,
+    questionBanks, sources, latestRuns, recentAudit, recentNotices,
   ] = await Promise.all([
-    countRows(supabase.from("user_roles").select("*", { count: "exact", head: true })),
+    supabase.rpc("admin_overview_metrics").maybeSingle(),
     countRows(supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "published")),
     countRows(supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "draft")),
     countRows(supabase.from("exam_events").select("*", { count: "exact", head: true }).eq("status", "published")),
@@ -40,15 +39,13 @@ export default async function AdminOverviewPage() {
     countRows(supabase.from("collected_notices").select("*", { count: "exact", head: true }).eq("status", "active")),
     countRows(supabase.from("education_catalog_nodes").select("*", { count: "exact", head: true })),
     countRows(supabase.from("question_banks").select("*", { count: "exact", head: true }).eq("status", "published")),
-    countRows(supabase.from("quiz_attempts").select("*", { count: "exact", head: true })),
-    countRows(supabase.from("lesson_views").select("*", { count: "exact", head: true })),
-    countRows(supabase.from("course_enrollments").select("*", { count: "exact", head: true })),
     supabase.from("exam_source_registry").select("id", { count: "exact", head: true }),
     supabase.from("collector_runs").select("id,source_name,authority_type,status,items_seen,error_message,started_at,finished_at").order("started_at", { ascending: false }).limit(60),
     supabase.from("editorial_audit_log").select("id,table_name,record_id,action,changed_at,actor_id").order("changed_at", { ascending: false }).limit(12),
     supabase.from("collected_notices").select("id,title,category,source_name,canonical_url,last_seen_at").eq("status", "active").order("last_seen_at", { ascending: false }).limit(8),
   ]);
 
+  const activityMetrics = activityMetricsResult.data;
   const runs = latestRuns.data ?? [];
   const successRuns = runs.filter((run) => run.status === "success").length;
   const failedRuns = runs.filter((run) => run.status === "failed").length;
@@ -75,10 +72,10 @@ export default async function AdminOverviewPage() {
       <section className="admin-overview-section">
         <div className="section-intro compact"><div><span className="eyebrow">AUDIENCE & LEARNING ACTIVITY</span><h2>Platform <em>pulse.</em></h2></div><p>Registered accounts and learning events recorded by the platform. These are not estimates of anonymous website visitors.</p></div>
         <div className="admin-metric-grid">
-          <Metric label="ROLE ASSIGNMENTS" value={roleAssignments} note="Admin, editor, teacher and student roles assigned" />
-          <Metric label="LESSON VIEWS" value={lessonViews} note="Recorded authenticated lesson views" />
-          <Metric label="QUIZ ATTEMPTS" value={quizAttempts} note="Saved practice attempts" />
-          <Metric label="COURSE ENROLMENTS" value={enrollments} note="Recorded course enrolments" />
+          <Metric label="REGISTERED ACCOUNTS" value={activityMetrics?.registered_accounts ?? "Unavailable"} note="Signed-up accounts; personal identities are not shown" />
+          <Metric label="LESSON VIEWS" value={activityMetrics?.lesson_views ?? "Unavailable"} note="Aggregate authenticated lesson views" />
+          <Metric label="QUIZ ATTEMPTS" value={activityMetrics?.quiz_attempts ?? "Unavailable"} note="Aggregate saved practice attempts" />
+          <Metric label="COURSE ENROLMENTS" value={activityMetrics?.course_enrollments ?? "Unavailable"} note="Aggregate course enrolments" />
         </div>
         <article className="admin-traffic-panel">
           <div><span className="eyebrow">WEBSITE TRAFFIC · VERCEL WEB ANALYTICS</span><h3>Visitor and page-view reporting</h3><p>Vercel Web Analytics has been enabled for this project. Its visitor, page-view, top-page, referrer and device reports are available in the project analytics console. Collection starts after activation; historical visitor counts are not backfilled.</p></div>
