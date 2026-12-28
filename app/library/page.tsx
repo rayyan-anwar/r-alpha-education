@@ -22,7 +22,7 @@ export default function LibraryPage() {
     <section className="page-hero page-wrap">
       <span className="eyebrow">STUDENT RESOURCES / DIGITAL LIBRARY</span>
       <h1>Knowledge within<br /><em>your reach.</em></h1>
-      <p className="page-lead">Search learning videos, books and research together. Refine by class, subject and language, then open resources from their original providers.</p>
+      <p className="page-lead">Search videos, books, research and institutional learning collections together. Refine by class, subject and language, then open each resource at its original source.</p>
       <div className="hero-actions">
         <a className="button button-dark" href="#smart-library-search">Search learning resources <span>↓</span></a>
       </div>
@@ -31,10 +31,16 @@ export default function LibraryPage() {
     <section className="content-section page-wrap">
       <div className="section-intro compact library-resource-intro">
         <div><span className="eyebrow">WHAT YOU CAN DISCOVER</span><h2>One search.<br /><em>Different formats.</em></h2></div>
-        <p>Use one familiar search experience for different learning formats. Each resource keeps its original access conditions, publisher details and required attribution.</p>
+        <p>Use one search experience across books, research, videos and partner collections. Each result keeps its original source, access conditions and required attribution.</p>
       </div>
       <div className="question-source-grid">
         {resourceTypes.map(([number, title, detail]) => <article className="question-source-card" key={number}><div><span className="question-source-index">{number}</span><span className="question-source-tag">LEARNING RESOURCE</span></div><h4>{title}</h4><p>{detail}</p></article>)}
+      </div>
+      <div className="verification-panel library-collections-panel">
+        <span className="eyebrow">CONNECTED LEARNING COLLECTIONS</span>
+        <h3>More knowledge. One learning space.</h3>
+        <p>Explore NDLI learning material alongside resources from DIKSHA, SWAYAM, NCERT, NROER and other public education collections. Search results open at their original source, with required attribution and access conditions preserved.</p>
+        <p><a className="underlined-link" href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener noreferrer">Explore the NDLI collection ↗</a></p>
       </div>
       <div className="section-intro compact source-section-heading">
         <div><span className="eyebrow">CONTINUE LEARNING ON R-ALPHA</span><h2>Your study tools<br /><em>stay connected.</em></h2></div>
