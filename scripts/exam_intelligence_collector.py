@@ -37,7 +37,8 @@ MAX_DOCUMENTS_PER_SOURCE = 12
 RUN_BUDGET_SECONDS = 24 * 60
 KEYWORDS = re.compile(
     r"(exam|examination|recruitment|notification|calendar|admit.?card|answer.?key|"
-    r"result|application|registration|corrigendum|postpon|schedule|vacan|"
+    r"result|application|registration|corrigendum|postpon|schedule|vacan|scholarship|"
+    r"admission|university|syllabus|counselling|counseling|merit.?list|board.?exam|"
     r"jee|neet|cuet|ugc.?net|ctet|nda|cds|cgl|chsl|rrb|ibps|po/mt|"
     r"preliminary|mains|civil services|notice board)", re.I
 )
@@ -50,6 +51,9 @@ TYPE_RULES = [
     ("admit_card", r"admit.?card|hall.?ticket|call.?letter"),
     ("answer_key", r"answer.?key|response.?sheet"),
     ("result", r"\bresult\b|merit.?list|score.?card"),
+    ("scholarship", r"scholarship|fellowship|stipend"),
+    ("admission", r"admission|counselling|counseling|seat.?allotment|university.?entrance"),
+    ("syllabus", r"syllabus|exam.?pattern|scheme.?of.?exam"),
     ("application", r"application|registration|apply.?online|last.?date"),
     ("exam_schedule", r"exam|examination|calendar|schedule|postpon"),
     ("recruitment", r"recruitment|vacan|selection|advertisement"),
@@ -240,6 +244,28 @@ def fetch_document(session: requests.Session, url: str, allowed_host: str) -> tu
     return text[:MAX_TEXT_CHARS], final_url, content_type, status, html_source
 
 
+def extract_official_reference_links(html_source: str, page_url: str) -> list[str]:
+    """Keep outbound official-government links as references; never crawl them as aggregator content."""
+    if not html_source:
+        return []
+    soup = BeautifulSoup(html_source, "html.parser")
+    official_suffixes = (".gov.in", ".nic.in", ".ac.in", ".edu.in", ".bank.in")
+    links: list[str] = []
+    for anchor in soup.find_all("a", href=True):
+        parsed = urlparse(urljoin(page_url, anchor["href"]))
+        host = (parsed.hostname or "").lower().rstrip(".")
+        if parsed.scheme != "https" or not any(host.endswith(suffix) for suffix in official_suffixes):
+            continue
+        if parsed.username or parsed.password or (parsed.port not in (None, 443)):
+            continue
+        url = urldefrag(parsed.geturl())[0]
+        if url not in links:
+            links.append(url)
+        if len(links) >= 12:
+            break
+    return links
+
+
 def discover_links(html_source: str, listing_url: str, allowed_host: str) -> dict[str, str]:
     # The listing text has already been downloaded once and checked against robots.txt.
     soup = BeautifulSoup(html_source, "html.parser")
@@ -272,7 +298,7 @@ def main() -> None:
     db_sources = rest(
         session, api, service_key, "GET",
         "/exam_source_registry",
-        params={"select": "id,source_key,listing_url,allowed_host,enabled"},
+        params={"select": "id,source_key,listing_url,allowed_host,authority_type,enabled"},
     ).json()
     by_key = {item["source_key"]: item for item in db_sources}
     deadline = time.monotonic() + RUN_BUDGET_SECONDS
@@ -295,6 +321,12 @@ def main() -> None:
         try:
             configured_host = source["host"].lower().rstrip(".")
             registered_host = db["allowed_host"].lower().rstrip(".")
+            configured_type = source.get("authority_type", "official")
+            registered_type = db.get("authority_type", "official")
+            if configured_type != registered_type:
+                raise ValueError(
+                    f"Configured source type {configured_type} does not match database registry {registered_type}"
+                )
             if configured_host != registered_host:
                 raise ValueError(
                     f"Configured host {configured_host} does not match database allowlist {registered_host}"
@@ -324,7 +356,7 @@ def main() -> None:
                     item_errors.append("run time budget reached; remaining links deferred")
                     break
                 try:
-                    body, canonical, _content_type, _status, _html_source = fetch_document(
+                    body, canonical, _content_type, _status, document_html = fetch_document(
                         session, url, configured_host
                     )
                     if not KEYWORDS.search(title + " " + body[:5000]):
@@ -341,6 +373,11 @@ def main() -> None:
                             "limit": "1",
                         },
                     ).json()
+                    excerpt = body[:1200] if configured_type == "aggregator" else body[:6000]
+                    if configured_type == "aggregator":
+                        reference_links = extract_official_reference_links(document_html, canonical)
+                        if reference_links:
+                            excerpt += "\\n\\nOfficial destination links (open original notice):\\n" + "\\n".join(reference_links)
                     payload = {
                         "source_id": source_id,
                         "canonical_url": canonical,
@@ -348,7 +385,7 @@ def main() -> None:
                         "notice_type": classify(title, body),
                         "exam_name": source["name"],
                         "extracted_dates": dates_in(body),
-                        "source_excerpt": body[:6000],
+                        "source_excerpt": excerpt,
                         "content_hash": digest,
                         "confidence": 0.0,
                         "last_seen_at": utc_now(),
@@ -387,7 +424,7 @@ def main() -> None:
                 session, api, service_key, "POST", "/collector_runs",
                 json={
                     "source_name": source["name"],
-                    "authority_type": "official",
+                    "authority_type": configured_type,
                     "status": "success" if seen else "empty",
                     "items_seen": seen,
                     "started_at": started,
@@ -413,7 +450,7 @@ def main() -> None:
             rest(
                 session, api, service_key, "POST", "/collector_runs",
                 json={
-                    "source_name": source["name"], "authority_type": "official",
+                    "source_name": source["name"], "authority_type": configured_type,
                     "status": "failed", "items_seen": seen, "error_message": message,
                     "started_at": started, "finished_at": now,
                 },
