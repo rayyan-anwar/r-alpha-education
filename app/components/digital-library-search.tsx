@@ -211,7 +211,6 @@ export function DigitalLibrarySearch() {
 
   const show = (kind: Tab) => tab === "all" || tab === kind;
   const providerIs = (name: string) => provider === "all" || provider === name;
-  const externalSearch = (site: string) => "https://www.google.com/search?q=" + encodeURIComponent(submitted + " " + site);
 
   return <section id="smart-library-search" className="digital-library-search" aria-labelledby="digital-library-search-title">
     <div className="digital-library-heading">
@@ -276,7 +275,7 @@ export function DigitalLibrarySearch() {
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
-      <div>{[["NDLI","site:ndl.iitkgp.ac.in"],["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
+      <div>{[["DIKSHA","https://diksha.gov.in/"],["OER Commons","https://oercommons.org/"],["Wikibooks","https://en.wikibooks.org/"],["Open Textbook Library","https://open.umn.edu/opentextbooks"],["Wikimedia Commons","https://commons.wikimedia.org/"],["OpenStax","https://openstax.org/"],["MIT OpenCourseWare","https://ocw.mit.edu/"],["SWAYAM","https://swayam.gov.in/"],["NCERT","https://ncert.nic.in/"],["NROER","https://nroer.gov.in/"]].map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>
       <p>Original publisher attribution and access conditions are preserved for every resource. Check each item’s licence before reuse. Commercial reuse is limited to public-domain, CC BY and CC BY-SA materials unless the rights holder grants additional permission. NC content is excluded from commercial reuse; ND content must remain unmodified.</p>
     </div>
     <p className="digital-library-disclaimer">Resources remain governed by their original rights and licences. Open-access status alone does not grant redistribution rights. For commercial reuse, use public-domain, CC BY or CC BY-SA items only unless separate permission is obtained. Respect attribution, share-alike and no-derivatives conditions.</p>
