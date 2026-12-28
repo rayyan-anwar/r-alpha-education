@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { GooeyInput } from "@/components/ui/gooey-input";
 
 type Result = { title: string; link: string; snippet: string; source: string };
 type Payload = { configured?: boolean; results?: Result[]; error?: string };
@@ -68,8 +69,7 @@ export function EducationSearch() {
         <button type="button" className={mode === "trusted" ? "is-active" : ""} aria-pressed={mode === "trusted"} onClick={() => setMode("trusted")}>Trusted education sources</button>
       </div>
       <form className="education-search-form" onSubmit={submit}>
-        <label className="sr-only" htmlFor="education-search-query">Search education topics and resources</label>
-        <input id="education-search-query" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={160} minLength={2} placeholder="Search exams, scholarships, subjects, careers…" />
+        <GooeyInput className="education-gooey-input" collapsedWidth={48} expandedWidth={360} value={query} onValueChange={setQuery} placeholder="Search exams, scholarships, subjects, careers…" ariaLabel="Search education topics and resources" />
         <button type="submit" disabled={query.trim().length < 2 || loading}>{loading ? "Searching…" : "Search"}</button>
       </form>
       {mode === "trusted" && (
