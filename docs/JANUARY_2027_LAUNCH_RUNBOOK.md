@@ -149,3 +149,52 @@ The official-source watcher completed successfully on 28 December (run `52290323
 - The current official-source issue remains open: the latest recorded fetch failures include UPSC HTTP 403 and SSC fetch failure. The earlier successful watcher snapshot is not proof that every source is currently healthy or that notices have passed editorial review.
 - Production deployment remains unverified because Vercel inspection returned 403 Not Authorized; an earlier deployment attempt also hit the free daily quota (402). No production deploy or environment changes are claimed.
 - The successful CI run validates the repository build only. Auth/provider setup, editor and teacher onboarding, real reviewed launch content, live collector credentials, backup restore, E2E/accessibility/legal checks and current production smoke tests remain release gates.
+
+## Verified release checkpoint (28 December 2026, 17:20 UTC)
+
+This checkpoint supersedes earlier deployment-unavailable notes above. Historical audit entries are retained for traceability.
+
+### Current production and code evidence
+
+- Current main commit: `bd0f4a3e4c55c0dfe906362d9abd9ae2fffb98d0` (`Fix trusted search host normalization`).
+- Frontend quality workflow run `52344528615` completed successfully: lint, TypeScript and production build passed.
+- Vercel production deployment `dpl_931bBJrTTV42ThssX6SrkPQHsQAf` is READY on the current main commit.
+- Canonical alias `https://r-alpha-education.vercel.app` points to that deployment.
+- Vercel Web Analytics is enabled. In-app admin overview links to the Vercel analytics console; traffic charts are not embedded in the app.
+- Public HTTP smoke tests could not be completed from this execution environment because the public Vercel hostname was inaccessible to the browser tool. Verify routes and interactions from a normal browser/device before launch.
+- Runtime-log query was unavailable for the requested time range on the Hobby retention window; do not interpret this as zero errors.
+
+### Additional engineering changes deployed
+
+- Digital Library no longer displays the NDLI provider label in the library landing page or collection directory. Directory shortcuts now open the original repositories directly instead of Google search result pages. Attribution and item-level rights checks remain required.
+- Admin Command Centre is linked from the admin dashboard and exposes content, collector health and aggregate activity metrics.
+- Migration `20261228165838_admin_read_collector_runs` grants authenticated SELECT only under the admin role policy for collector runs.
+- Migration `20261228165936_secure_admin_overview_aggregate_metrics` exposes aggregate counts only through an admin-authorized RPC. The admin account returned aggregate metrics in a role-scoped test; anonymous execution was denied.
+- Latest database migration history includes both migrations above.
+
+### Current database snapshot
+
+- 1 Auth account; 2 role assignments.
+- 1 pending teacher application; 0 approved teachers.
+- 1 pending editorial review.
+- 1,847 active collected notices and 4,374 collector runs.
+- 0 published courses, exam events, opportunities, scholarships or question banks.
+- 0 coaching centres.
+- 0 recorded lesson views, quiz attempts and course enrolments at the time of the latest aggregate test.
+
+Collected notices are not equivalent to editorially verified and published catalogue records. The public calendar/opportunity catalogue must not be represented as fully populated.
+
+### Verified configuration gaps and stop-ship items
+
+- Vercel environment metadata shows `YOUTUBE_API_KEY` entries are blank. YouTube API-powered discovery cannot be certified until the owner adds a valid key; keep a clear fallback to direct YouTube search.
+- Supabase leaked-password protection remains disabled. Enable it in Supabase Auth settings and re-run the security advisor.
+- Google/Facebook OAuth credentials and production SMTP delivery have not been demonstrated by real-account tests.
+- The GitHub Actions collector requires repository secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; no secret values were read or changed. The separate database collector has continued recording runs, but that does not prove the GitHub Actions collector can ingest live sources.
+- Official-source issue #17 remains open for UPSC/SSC fetch failures. An HTTP response alone is not editorial approval; dates and vacancies must be independently checked against issuing-authority notices.
+- Independent editor onboarding, real student/teacher/coaching-owner/staff test accounts, teacher credential verification, authentic launch content, full learner/teacher/owner E2E, backup restore, device/accessibility QA, and legal/privacy/content-rights review remain open.
+- Security advisor still reports leaked-password protection disabled. Performance advisor reports 3 coaching RLS init-plan warnings and 11 multiple-permissive-policy warnings. Policy definitions must be tested before any rewrite; do not weaken role boundaries to silence linter warnings.
+- Paid enrolment, payment settlement, teacher disbursements and native hosted video remain intentionally deferred from the free-first v1.0.0 scope.
+
+### Release decision
+
+**NOT READY for official v1.0.0 announcement.** Production deployment and code quality are now confirmed, but content, account/provider setup, backup recovery, end-to-end operational acceptance, public-browser QA and legal review remain incomplete. Move the launch date if any stop-ship gate is still open.
