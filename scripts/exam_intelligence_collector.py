@@ -377,7 +377,7 @@ def main() -> None:
                     if configured_type == "aggregator":
                         reference_links = extract_official_reference_links(document_html, canonical)
                         if reference_links:
-                            excerpt += "\\n\\nOfficial destination links (open original notice):\\n" + "\\n".join(reference_links)
+                            excerpt += "\n\nOfficial destination links (open original notice):\n" + "\n".join(reference_links)
                     payload = {
                         "source_id": source_id,
                         "canonical_url": canonical,
