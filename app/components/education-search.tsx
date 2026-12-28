@@ -30,7 +30,7 @@ export function EducationSearch() {
   const [searchRun, setSearchRun] = useState(0);
 
   useEffect(() => {
-    const scriptId = "r-alpha-home-search-script";
+    const scriptId = "r-alpha-google-cse-script";
     if (document.getElementById(scriptId)) return;
     const script = document.createElement("script");
     script.id = scriptId;
