@@ -1,20 +1,19 @@
 # January 2027 official v1.0.0 launch runbook
 
-Updated: 27 December 2026
+Updated: 28 December 2026
 
 This runbook defines the release gates for R-Alpha Education. A checklist item is complete only when its acceptance evidence is recorded. Never publish unverified vacancies, exam dates, scholarship deadlines, teacher credentials or question-bank answers.
 
 ## Release target
 
-Release official v1.0.0 in January 2027 with a carefully limited initial feature scope. Keep paid enrolment, advertiser billing and hosted live-video streaming disabled until their providers, policies and end-to-end tests are complete. Keep paid enrolment, advertiser billing and hosted live-video streaming disabled until their providers, policies and end-to-end tests are complete.
+Release official v1.0.0 in January 2027 with a carefully limited initial feature scope. Keep paid enrolment, advertiser billing and hosted live-video streaming disabled until their providers, policies and end-to-end tests are complete.
 
 ## Gate 1: production deployment
 
-- [x] Restore authorized Vercel access to the `r-alpha-education` project.
-- [x] Confirm the Vercel project is linked to `rayyan-anwar/r-alpha-education`, branch `main`, and the expected production domain.
-- [x] Verify production environment variable names and deployment scope without printing secret values. Supabase URL and publishable key are present; YouTube key entries are blank.
-- [x] Confirm the production Supabase URL and publishable key point to project `sgpikbtpcbrdgfwscsxx`.
-- [x] Deploy main commit `f870fe8469f305d713d667abc3b11e8d6c66ba4c`; Vercel deployment `dpl_GJpDWx9UFNyerX4bWnsxt4XwBz9A` reports READY. GitHub Frontend quality workflow run 1015 completed successfully.
+- [x] Confirm the Supabase project is reachable and its project ID is `sgpikbtpcbrdgfwscsxx`.
+- [ ] Reconfirm Vercel project access, GitHub `main` linkage, production environment scope and current deployment. The 28 December audit returned HTTP 403 Not Authorized, so the latest deployment and alias cannot currently be independently verified.
+- [ ] Verify current production environment variable names and deployment scope without printing secret values. Earlier inspection found Supabase URL/publishable key present and YouTube key entries blank; recheck after Vercel access is restored.
+- [ ] Deploy and verify the current `main` commit after access/quota permit. The previously READY deployment refers to an older commit and is not proof that current `main` is live.
 - [ ] Smoke-test homepage, login, public calendar, opportunities, scholarships, practice, student workspace and teacher/editor/admin routes.
 - Evidence: deployment URL, commit SHA, deployment status, smoke-test record.
 
@@ -67,7 +66,7 @@ Release official v1.0.0 in January 2027 with a carefully limited initial feature
 - [ ] Verify contact/support route and a process for reporting incorrect exam or opportunity information.
 - Evidence: restore record, monitoring test, device QA matrix and signed-off policy review.
 
-## Explicitly deferred from the free controlled beta
+## Explicitly deferred from the first official v1.0.0 release
 
 - Paid enrolment and payment settlement.
 - Advertiser billing and revenue settlement.
@@ -85,7 +84,7 @@ Do not announce a public launch if any of these remain true:
 - Backups cannot be restored.
 - Critical security findings remain unresolved.
 
-## Release record (27 December 2026)
+## Historical release record (27 December 2026)
 
 - Production commit deployed and READY: `f870fe8469f305d713d667abc3b11e8d6c66ba4c`.
 - Vercel deployment: `dpl_GJpDWx9UFNyerX4bWnsxt4XwBz9A`; production alias `https://r-alpha-education.vercel.app`.
@@ -124,3 +123,10 @@ A realistic planning window is **20–31 January 2027**, conditional on the owne
 ### Do not block v1.0.0 on deferred commercial features
 
 The first official release may launch with free learning/discovery workflows only. Payments, paid enrolment, advertiser billing, revenue settlement and native video streaming remain disabled and must not be represented as available until independently integrated and tested.
+
+
+## Verification correction (28 December 2026)
+
+The historical deployment record above is retained for audit history only. During the 28 December review, Vercel deployment/runtime inspection returned `403 Not Authorized`, and the deployment quota had previously returned `402 payment_required`. Therefore the current `main` deployment cannot be confirmed from the available integration. Do not treat the historical READY deployment as evidence that the current `main` commit is live.
+
+The official-source watcher completed successfully on 28 December (run `52290323772`). Its recorded NTA and UPSC pages returned HTTP 200. This confirms fetch availability only, not editorial review of changed content or SSC calendar availability. Keep the official-source issue open until an editor verifies the original notices and SSC source.
