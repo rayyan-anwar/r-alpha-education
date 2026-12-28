@@ -76,6 +76,7 @@ R-Alpha Education is a free-first student learning and career information platfo
 
 ## Documentation
 - [Learning Platform Architecture](docs/ARCHITECTURE.md)
+- [Developer Guide and Contribution Rules](docs/DEVELOPER_GUIDE.md)
 - [Product Direction](docs/PRODUCT_DIRECTION.md)
 - [Product Specification](docs/PRODUCT_SPEC.md)
 - [Design System](docs/DESIGN.md)
