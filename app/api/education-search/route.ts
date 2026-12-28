@@ -123,41 +123,39 @@ async function vertexTrustedSearch(query: string): Promise<SearchResult[] | null
 
 async function databaseSearch(query: string, trustedOnly: boolean, origin: string): Promise<SearchResult[]> {
   const supabase = await createClient();
-  const safeTerm = query.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+  const safeTerm = query.replace(/[^\\p{L}\\p{N}\\s-]/gu, " ").replace(/\\s+/g, " ").trim();
   if (safeTerm.length < 2) return [];
   const pattern = `%${safeTerm}%`;
 
-  const noticesBase = supabase.from("collected_notices")
-    .select("title,summary,category,source_name,authority_type,original_url,canonical_url,published_at")
-    .eq("status", "active");
-  const noticesQuery = trustedOnly ? noticesBase.eq("authority_type", "official") : noticesBase;
-
-  const examsBase = supabase.from("exam_events")
-    .select("title,exam_name,event_type,event_date,date_status,official_notice_url,verified_at")
-    .eq("status", "published")
-    .not("official_notice_url", "is", null);
-  const examsQuery = trustedOnly ? examsBase.not("verified_at", "is", null) : examsBase;
-
-  const opportunitiesBase = supabase.from("opportunities")
-    .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
-    .eq("status", "published")
-    .not("official_notice_url", "is", null);
-  const opportunitiesQuery = trustedOnly ? opportunitiesBase.not("verified_at", "is", null) : opportunitiesBase;
-
-  const scholarshipsBase = supabase.from("scholarships")
-    .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
-    .eq("status", "published")
-    .not("official_notice_url", "is", null);
-  const scholarshipsQuery = trustedOnly ? scholarshipsBase.not("verified_at", "is", null) : scholarshipsBase;
-
-  const [notices, exams, opportunities, scholarships, courses, catalogue] = await Promise.all([
-    noticesQuery.or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
+  const [noticesAll, noticesOfficial, exams, opportunities, scholarships, courses, catalogue] = await Promise.all([
+    supabase.from("collected_notices")
+      .select("title,summary,category,source_name,authority_type,original_url,canonical_url,published_at")
+      .eq("status", "active")
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
       .order("published_at", { ascending: false }).limit(8),
-    examsQuery.or(`title.ilike.${pattern},exam_name.ilike.${pattern},event_type.ilike.${pattern}`)
+    supabase.from("collected_notices")
+      .select("title,summary,category,source_name,authority_type,original_url,canonical_url,published_at")
+      .eq("status", "active")
+      .eq("authority_type", "official")
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
+      .order("published_at", { ascending: false }).limit(8),
+    supabase.from("exam_events")
+      .select("title,exam_name,event_type,event_date,date_status,official_notice_url,verified_at")
+      .eq("status", "published")
+      .not("official_notice_url", "is", null)
+      .or(`title.ilike.${pattern},exam_name.ilike.${pattern},event_type.ilike.${pattern}`)
       .order("event_date", { ascending: true }).limit(5),
-    opportunitiesQuery.or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
+    supabase.from("opportunities")
+      .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
+      .eq("status", "published")
+      .not("official_notice_url", "is", null)
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
       .order("deadline", { ascending: true }).limit(4),
-    scholarshipsQuery.or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
+    supabase.from("scholarships")
+      .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
+      .eq("status", "published")
+      .not("official_notice_url", "is", null)
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
       .order("deadline", { ascending: true }).limit(4),
     supabase.from("courses").select("id,title,description,subject,level")
       .eq("status", "published")
@@ -169,7 +167,7 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
       .limit(4),
   ]);
 
-  for (const result of [notices, exams, opportunities, scholarships, courses, catalogue]) {
+  for (const result of [noticesAll, noticesOfficial, exams, opportunities, scholarships, courses, catalogue]) {
     if (result.error) console.error("Education search table query failed", result.error.message);
   }
 
@@ -179,7 +177,7 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     try {
       const url = new URL(value, origin);
       if (url.protocol !== "https:") return null;
-      const host = url.hostname.replace(/^www\./, "");
+      const host = url.hostname.replace(/^www\\./, "");
       if (trustedOnly && !host.endsWith(".gov.in") && !host.endsWith(".ac.in")
         && !host.endsWith(".edu.in") && !trustedHosts.has(host)) return null;
       return url.toString();
@@ -188,7 +186,8 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     }
   };
 
-  for (const item of notices.data ?? []) {
+  const noticeRows = trustedOnly ? noticesOfficial.data ?? [] : noticesAll.data ?? [];
+  for (const item of noticeRows) {
     const link = safeLink(item.canonical_url || item.original_url);
     if (!link || (trustedOnly && item.authority_type !== "official")) continue;
     results.push({
@@ -199,6 +198,7 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     });
   }
   for (const item of exams.data ?? []) {
+    if (trustedOnly && !item.verified_at) continue;
     const link = safeLink(item.official_notice_url);
     if (!link) continue;
     results.push({
@@ -209,6 +209,7 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     });
   }
   for (const item of opportunities.data ?? []) {
+    if (trustedOnly && !item.verified_at) continue;
     const link = safeLink(item.official_notice_url);
     if (!link) continue;
     results.push({
@@ -219,6 +220,7 @@ async function databaseSearch(query: string, trustedOnly: boolean, origin: strin
     });
   }
   for (const item of scholarships.data ?? []) {
+    if (trustedOnly && !item.verified_at) continue;
     const link = safeLink(item.official_notice_url);
     if (!link) continue;
     results.push({
