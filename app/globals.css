@@ -2763,3 +2763,15 @@ html[data-theme="light"] :is(
   .calendar-event h2{font-size:19px}
   .calendar-event .eyebrow{font-size:8px}
 }
+
+
+/* Keep the official calendar identity and date count visible in the opening viewport. */
+.calendar-summary-hero{display:grid!important;gap:9px;margin:34px 0 0!important;padding:22px 20px!important;min-height:112px;position:relative;z-index:2;background:var(--surface,#fff)!important;color:var(--ink,#17231b)!important;border:1px solid var(--line,#d8ded5)!important;border-left:4px solid var(--moss,#64805a)!important;border-radius:12px!important;opacity:1!important;visibility:visible!important}
+.calendar-summary-hero .eyebrow,.calendar-summary-hero strong,.calendar-summary-hero small{display:block!important;opacity:1!important;visibility:visible!important;color:var(--ink,#17231b)!important}
+.calendar-summary-hero .eyebrow{font-size:10px!important;letter-spacing:.12em;color:var(--moss,#64805a)!important}
+.calendar-summary-hero strong{font-size:clamp(22px,3vw,30px)!important;line-height:1.25!important;font-weight:500!important}
+.calendar-summary-hero small{font-size:11px!important;line-height:1.6!important;color:var(--muted,#667066)!important}
+html[data-theme="dark"] .calendar-summary-hero{background:var(--surface,#202720)!important;color:var(--ink,#f3f5ef)!important}
+html[data-theme="dark"] .calendar-summary-hero .eyebrow,html[data-theme="dark"] .calendar-summary-hero strong{color:var(--ink,#f3f5ef)!important}
+html[data-theme="dark"] .calendar-summary-hero small{color:var(--muted,#b4beb3)!important}
+@media(max-width:560px){.calendar-summary-hero{margin-top:24px!important;padding:18px 15px!important}}
