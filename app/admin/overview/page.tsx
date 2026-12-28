@@ -45,7 +45,13 @@ export default async function AdminOverviewPage() {
     supabase.from("collected_notices").select("id,title,category,source_name,canonical_url,last_seen_at").eq("status", "active").order("last_seen_at", { ascending: false }).limit(8),
   ]);
 
-  const activityMetrics = activityMetricsResult.data;
+  const activityMetrics = activityMetricsResult.data as {
+    registered_accounts: number;
+    role_assignments: number;
+    lesson_views: number;
+    quiz_attempts: number;
+    course_enrollments: number;
+  } | null;
   const runs = latestRuns.data ?? [];
   const successRuns = runs.filter((run) => run.status === "success").length;
   const failedRuns = runs.filter((run) => run.status === "failed").length;
