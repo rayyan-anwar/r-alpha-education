@@ -16,7 +16,7 @@ const student:NavGroup={title:"My workspace",links:[
 const studentMore:NavGroup={title:"More student tools",links:[
 ["Study roadmap","/roadmap"],["Exam calendar","/calendar"],["Learning progress","/analytics"],["Certificates","/certificates"],["Opportunity Passport","/passport"],["Saved courses","/saved-courses"],["Live classroom","/classroom"],["Coaching workspace","/coaching/student"]
 ]};
-const adminGroup:NavGroup={title:"Administration",links:[["R-Alpha Aegis","/admin"],["Coaching review","/admin/coaching"]]};
+const adminGroup:NavGroup={title:"Administration",links:[["Website command centre","/admin/overview"],["R-Alpha Aegis","/admin"],["Coaching review","/admin/coaching"]]};
 const teacher:NavGroup={title:"R-Alpha Knowledge Architect [Teacher]",links:[
 ["Teacher dashboard","/dashboard"],["My teaching studio","/teach"],["Assignments & grading","/assignments"],["Messages","/messages"],["Live classroom","/classroom"]
 ]};
