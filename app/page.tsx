@@ -29,10 +29,17 @@ const dailyNotes = [
 ];
 
 export default async function Home() {
-  const supabase = await createClient();
-  const { data: notices } = await supabase.from("collected_notices")
-    .select("id,title,category,source_name,original_url,published_at")
-    .eq("status", "active").order("published_at", { ascending: false, nullsFirst: false }).limit(3);
+  let notices: Array<{ id: string; title: string; category: string | null; source_name: string | null; original_url: string | null; published_at: string | null }> = [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("collected_notices")
+      .select("id,title,category,source_name,original_url,published_at")
+      .eq("status", "active").order("published_at", { ascending: false, nullsFirst: false }).limit(3);
+    if (!error && data) notices = data;
+    if (error) console.error("Homepage notice feed unavailable:", error.message);
+  } catch (error) {
+    console.error("Homepage notice feed unavailable:", error instanceof Error ? error.message : "unknown error");
+  }
   const now = new Date();
   const todayLabel = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", weekday: "long" }).format(now);
   const indiaDay = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", day: "numeric" }).format(now));
@@ -55,7 +62,7 @@ export default async function Home() {
     </aside>
     <section className="home-notification-feed page-wrap" aria-labelledby="home-notification-title">
       <div className="home-notification-heading"><div><span className="eyebrow">LATEST UPDATES</span><h2 id="home-notification-title">Notices that <em>matter.</em></h2></div><Link href="/exam-updates" className="underlined-link">View all updates ↗</Link></div>
-      {(notices ?? []).length > 0 ? <div className="home-notification-list">{notices!.map((notice) => <article className="home-notification-item" key={notice.id}>
+      {notices.length > 0 ? <div className="home-notification-list">{notices.map((notice) => <article className="home-notification-item" key={notice.id}>
         <div><span className="home-notification-category">{notice.category || "UPDATE"}</span><h3>{notice.title}</h3><p>{notice.source_name || "Original source"}{notice.published_at ? " · " + new Date(notice.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""}</p></div>
         {notice.original_url && <a href={notice.original_url} target="_blank" rel="noopener noreferrer" aria-label={"Open original notice: " + notice.title}>Open notice ↗</a>}
       </article>)}</div> : <p className="home-notification-empty">No new notices are available right now. Check the updates page for the latest published information.</p>}
