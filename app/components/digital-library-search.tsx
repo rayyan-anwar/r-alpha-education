@@ -101,6 +101,7 @@ export function DigitalLibrarySearch() {
   useEffect(() => {
     if (!submitted) return;
     const needsWeb = provider === "all";
+    const needsCollections = provider === "all" || provider === "collections";
     let attempts = 0;
     const timer = window.setInterval(() => {
       attempts += 1;
@@ -111,6 +112,7 @@ export function DigitalLibrarySearch() {
       const cse = (window as GoogleCSEWindow).google?.search?.cse?.element;
       if (cse) {
         let webReady = !needsWeb;
+        let collectionsReady = !needsCollections;
         if (needsWeb) {
           let webElement = cse.getElement?.("webResults");
           if (!webElement) {
@@ -120,9 +122,20 @@ export function DigitalLibrarySearch() {
           if (webElement) webElement.execute(submitted);
           webReady = Boolean(webElement);
         }
-        if (webReady) window.clearInterval(timer);
+        if (needsCollections) {
+          let collectionElement = cse.getElement?.("learningCollections");
+          if (!collectionElement) {
+            cse.render?.({ div: "learning-collections-results", tag: "searchresults-only", gname: "learningCollections" });
+            collectionElement = cse.getElement?.("learningCollections");
+          }
+          if (collectionElement) {
+            collectionElement.execute(submitted + " (site:ndl.iitkgp.ac.in OR site:diksha.gov.in OR site:swayam.gov.in OR site:ncert.nic.in OR site:nroer.gov.in)");
+            collectionsReady = true;
+          }
+        }
+        if (webReady && collectionsReady) window.clearInterval(timer);
       }
-      if (attempts >= 24) window.clearInterval(timer);
+      if (attempts >= 32) window.clearInterval(timer);
     }, 250);
     return () => window.clearInterval(timer);
   }, [submitted, provider, searchRun]);
@@ -215,12 +228,17 @@ export function DigitalLibrarySearch() {
         <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Subject<select value={selectedSubject} onChange={(event) => setSelectedSubject(event.target.value)}><option value="">All subjects</option>{["Mathematics","Physics","Chemistry","Biology","Computer Science","English","History","Geography","Economics","General Knowledge"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Language<select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}><option value="">Any language</option>{["English","Hindi","Urdu","Bengali","Tamil","Telugu","Marathi","Malayalam","Gujarati","Punjabi"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-        <label>Resource type<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All resources</option><option value="youtube">Video lessons</option><option value="openlibrary">Books</option><option value="openalex">Research papers</option></select></label>
+        <label>Resource type<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All resources</option><option value="collections">Institutional collections</option><option value="youtube">Video lessons</option><option value="openlibrary">Books</option><option value="openalex">Research papers</option></select></label>
       </div>
     </form>
 
     {submitted && <div id="digital-library-results" className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
+      {(provider === "all" || provider === "collections") && <section className="digital-library-group digital-library-web-results" aria-label="Partner and institutional learning collections">
+        <div className="digital-library-result-head"><span className="eyebrow">PARTNER & PUBLIC COLLECTIONS</span><strong>Learning resources from institutional collections</strong></div>
+        <p className="digital-library-small-note">Searches relevant learning material across partner and public education collections. Original source links, attribution and access conditions remain attached to each result.</p>
+        <div id="learning-collections-results" className="gcse-searchresults-only" data-gname="learningCollections" />
+      </section>}
       {provider === "all" && <section className="digital-library-group digital-library-web-results" aria-label="Additional learning resources">
         <div id="web-results" className="gcse-searchresults-only" data-gname="webResults" />
       </section>}
@@ -258,7 +276,7 @@ export function DigitalLibrarySearch() {
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
     <div className="digital-library-official">
       <span className="eyebrow">MORE AUTHORISED DISCOVERY</span>
-      <div>{[["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
+      <div>{[["NDLI","site:ndl.iitkgp.ac.in"],["DIKSHA","site:diksha.gov.in"],["OER Commons","site:oercommons.org"],["Wikibooks","site:en.wikibooks.org"],["Open Textbook Library","site:open.umn.edu/opentextbooks"],["Wikimedia Commons","site:commons.wikimedia.org"],["OpenStax","site:openstax.org"],["MIT OpenCourseWare","site:ocw.mit.edu"],["SWAYAM","site:swayam.gov.in"],["NCERT","site:ncert.nic.in"],["NROER","site:nroer.gov.in"]].map(([label, site]) => <a key={label} href={externalSearch(site)} target="_blank" rel="noopener noreferrer">{label} search ↗</a>)}</div>
       <p>Original publisher attribution and access conditions are preserved for every resource. Check each item’s licence before reuse. Commercial reuse is limited to public-domain, CC BY and CC BY-SA materials unless the rights holder grants additional permission. NC content is excluded from commercial reuse; ND content must remain unmodified.</p>
     </div>
     <p className="digital-library-disclaimer">Resources remain governed by their original rights and licences. Open-access status alone does not grant redistribution rights. For commercial reuse, use public-domain, CC BY or CC BY-SA items only unless separate permission is obtained. Respect attribution, share-alike and no-derivatives conditions.</p>
