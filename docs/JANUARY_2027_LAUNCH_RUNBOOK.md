@@ -1,4 +1,4 @@
-# January 2027 controlled-beta launch runbook
+# January 2027 official v1.0.0 launch runbook
 
 Updated: 27 December 2026
 
@@ -6,7 +6,7 @@ This runbook defines the release gates for R-Alpha Education. A checklist item i
 
 ## Release target
 
-Launch a small, free controlled beta in January 2027. Keep paid enrolment, advertiser billing and hosted live-video streaming disabled until their providers, policies and end-to-end tests are complete.
+Release official v1.0.0 in January 2027 with a carefully limited initial feature scope. Keep paid enrolment, advertiser billing and hosted live-video streaming disabled until their providers, policies and end-to-end tests are complete. Keep paid enrolment, advertiser billing and hosted live-video streaming disabled until their providers, policies and end-to-end tests are complete.
 
 ## Gate 1: production deployment
 
@@ -97,3 +97,30 @@ Do not announce a public launch if any of these remain true:
 - Remaining evidence: full production route smoke test; independent editor and real student/teacher test accounts; OAuth/email delivery; reviewed content and question banks; backup restore; monitoring/accessibility/device QA; legal sign-off; payment and native video provider setup if included in the launch scope.
 
 A READY deployment and passing frontend workflow do not replace the outstanding account, content, provider and operational acceptance tests.
+
+
+## Audit update (28 December 2026)
+
+This update supersedes older assumptions where the current live project was rechecked.
+
+### Verified current state
+
+- Architecture and contributor documentation merged to main in commit `bb12a2722d1a08c1ee4c00dad7ce055924a49ed2`; validation workflow #1046 passed.
+- Main-branch validation workflow #1047 is still running at the time of this audit; do not treat it as passed until the final result is successful.
+- Supabase project is reachable and has 122 recorded migrations. Latest migration: `20261227161713_add_coaching_foreign_key_indexes`.
+- Current live data snapshot: 1 profile, 2 role-grant rows, 0 teacher profiles, 0 courses, 0 published opportunities, 0 published scholarships, 0 published exam events, 0 published question banks and 0 coaching centres.
+- Security advisor: no exposed public-table access gap was reported. Eight RLS-without-policy informational findings concern private/internal tables and collector tables; leaked-password protection is still disabled.
+- Performance advisor: three coaching RLS init-plan warnings and eleven multiple-permissive-policy warnings remain. 103 unused-index notices are informational and should be reassessed after real workload exists, not blindly removed.
+- Exam collector scheduled run #9 passed syntax and unit tests, but live collection was skipped because GitHub Actions secrets `SUPABASE_URL` and/or `SUPABASE_SERVICE_ROLE_KEY` are not configured. This is not evidence that live notice ingestion works.
+- Vercel deployment and runtime inspection returned 403 Not Authorized during this audit. The latest production deployment/alias cannot be independently verified from the available Vercel connection. Do not claim the newest main commit is live.
+- Google/Facebook OAuth, production SMTP, leaked-password protection, independent editor, approved teacher, reviewed content, backup restore, monitoring, device/accessibility QA and legal sign-off remain launch gates unless separately evidenced.
+
+### Launch decision
+
+**Status: NOT READY to announce v1.0.0 yet.** The code foundation is substantial, but the live content catalogue is empty and essential real-account, provider, backup, production smoke-test and legal checks are outstanding.
+
+A realistic planning window is **20–31 January 2027**, conditional on the owner/provider/editorial/QA gates being completed during the first half of January. This is a planning estimate, not a guaranteed release date. If a stop-ship gate remains open, move the release rather than publish an unsafe or empty product.
+
+### Do not block v1.0.0 on deferred commercial features
+
+The first official release may launch with free learning/discovery workflows only. Payments, paid enrolment, advertiser billing, revenue settlement and native video streaming remain disabled and must not be represented as available until independently integrated and tested.
