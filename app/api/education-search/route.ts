@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSign } from "node:crypto";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,128 @@ async function vertexTrustedSearch(query: string): Promise<SearchResult[] | null
   });
 }
 
+async function databaseSearch(query: string, trustedOnly: boolean, origin: string): Promise<SearchResult[]> {
+  const supabase = await createClient();
+  const safeTerm = query.replace(/[^\\p{L}\\p{N}\\s-]/gu, " ").replace(/\\s+/g, " ").trim();
+  if (safeTerm.length < 2) return [];
+  const pattern = `%${safeTerm}%`;
+  const [notices, exams, opportunities, scholarships, courses, catalogue] = await Promise.all([
+    supabase.from("collected_notices")
+      .select("title,summary,category,source_name,authority_type,original_url,canonical_url,published_at")
+      .eq("status", "active")
+      .if(trustedOnly, (query) => query.eq("authority_type", "official"))
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
+      .order("published_at", { ascending: false }).limit(8),
+    supabase.from("exam_events")
+      .select("title,exam_name,event_type,event_date,date_status,official_notice_url,verified_at")
+      .eq("status", "published")
+      .not("official_notice_url", "is", null)
+      .if(trustedOnly, (query) => query.not("verified_at", "is", null))
+      .or(`title.ilike.${pattern},exam_name.ilike.${pattern},event_type.ilike.${pattern}`)
+      .order("event_date", { ascending: true }).limit(5),
+    supabase.from("opportunities")
+      .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
+      .eq("status", "published")
+      .not("official_notice_url", "is", null)
+      .if(trustedOnly, (query) => query.not("verified_at", "is", null))
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
+      .order("deadline", { ascending: true }).limit(4),
+    supabase.from("scholarships")
+      .select("title,summary,eligibility,location,deadline,official_notice_url,verified_at")
+      .eq("status", "published")
+      .not("official_notice_url", "is", null)
+      .if(trustedOnly, (query) => query.not("verified_at", "is", null))
+      .or(`title.ilike.${pattern},summary.ilike.${pattern},eligibility.ilike.${pattern}`)
+      .order("deadline", { ascending: true }).limit(4),
+    trustedOnly ? Promise.resolve({ data: [], error: null }) : supabase.from("courses")
+      .select("id,title,description,subject,level")
+      .eq("status", "published")
+      .or(`title.ilike.${pattern},description.ilike.${pattern},subject.ilike.${pattern},level.ilike.${pattern}`)
+      .limit(4),
+    trustedOnly ? Promise.resolve({ data: [], error: null }) : supabase.from("education_catalog_nodes")
+      .select("title,description,slug,node_type")
+      .eq("is_active", true)
+      .or(`title.ilike.${pattern},description.ilike.${pattern},slug.ilike.${pattern}`)
+      .limit(4),
+  ]);
+
+  const results: SearchResult[] = [];
+  const safeLink = (value: string | null) => {
+    if (!value) return null;
+    try {
+      const url = new URL(value, origin);
+      if (url.origin !== origin && url.protocol !== "https:") return null;
+      if (url.protocol !== "https:") return null;
+      return url.toString();
+    } catch {
+      return null;
+    }
+  };
+
+  for (const item of notices.data ?? []) {
+    const link = safeLink(item.canonical_url || item.original_url);
+    if (!link || (trustedOnly && item.authority_type !== "official")) continue;
+    results.push({
+      title: item.title,
+      link,
+      snippet: item.summary || [item.category, item.published_at].filter(Boolean).join(" · "),
+      source: item.source_name || "Exam notice",
+    });
+  }
+  for (const item of exams.data ?? []) {
+    const link = safeLink(item.official_notice_url);
+    if (!link) continue;
+    results.push({
+      title: item.title || item.exam_name,
+      link,
+      snippet: [item.event_type, item.event_date, item.date_status].filter(Boolean).join(" · "),
+      source: "Verified exam calendar",
+    });
+  }
+  for (const item of opportunities.data ?? []) {
+    const link = safeLink(item.official_notice_url);
+    if (!link) continue;
+    results.push({
+      title: item.title,
+      link,
+      snippet: [item.summary, item.eligibility, item.location, item.deadline].filter(Boolean).join(" · "),
+      source: "Verified opportunity",
+    });
+  }
+  for (const item of scholarships.data ?? []) {
+    const link = safeLink(item.official_notice_url);
+    if (!link) continue;
+    results.push({
+      title: item.title,
+      link,
+      snippet: [item.summary, item.eligibility, item.location, item.deadline].filter(Boolean).join(" · "),
+      source: "Verified scholarship",
+    });
+  }
+  for (const item of courses.data ?? []) {
+    results.push({
+      title: item.title,
+      link: new URL(`/courses/${item.id}`, origin).toString(),
+      snippet: [item.subject, item.level, item.description].filter(Boolean).join(" · "),
+      source: "R-Alpha course",
+    });
+  }
+  for (const item of catalogue.data ?? []) {
+    results.push({
+      title: item.title,
+      link: new URL("/learn", origin).toString(),
+      snippet: [item.node_type, item.description].filter(Boolean).join(" · "),
+      source: "Learning catalogue",
+    });
+  }
+
+  const unique = new Map<string, SearchResult>();
+  for (const result of results) {
+    if (!unique.has(result.link)) unique.set(result.link, result);
+  }
+  return [...unique.values()].slice(0, 10);
+}
+
 export async function GET(request: NextRequest) {
   const query = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 160);
   const mode = request.nextUrl.searchParams.get("mode") === "trusted" ? "trusted" : "all";
@@ -131,21 +254,26 @@ export async function GET(request: NextRequest) {
   if (key && cx) {
     try {
       const results = await googleCseSearch(query, key, cx, trustedOnly);
-      return NextResponse.json({ configured: true, results });
+      if (results.length) return NextResponse.json({ configured: true, results });
     } catch (error) {
-      console.error("Google Programmable Search error", error instanceof Error ? error.message : "unknown");
-      return NextResponse.json({ configured: true, results: [], error: "Google search is temporarily unavailable." }, { status: 502 });
+      console.error("Programmable search fallback", error instanceof Error ? error.message : "unknown");
     }
   }
 
-  if (!trustedOnly) return NextResponse.json({ configured: false, results: [] });
+  if (trustedOnly) {
+    try {
+      const results = await vertexTrustedSearch(query);
+      if (results?.length) return NextResponse.json({ configured: true, results });
+    } catch (error) {
+      console.error("Trusted-source search fallback", error instanceof Error ? error.message : "unknown");
+    }
+  }
 
   try {
-    const results = await vertexTrustedSearch(query);
-    if (results === null) return NextResponse.json({ configured: false, results: [] });
+    const results = await databaseSearch(query, trustedOnly, request.nextUrl.origin);
     return NextResponse.json({ configured: true, results });
   } catch (error) {
-    console.error("Vertex AI Search error", error instanceof Error ? error.message : "unknown");
-    return NextResponse.json({ configured: true, results: [], error: "Trusted-source search could not complete. Check Google Cloud configuration." }, { status: 502 });
+    console.error("Education database search error", error instanceof Error ? error.message : "unknown");
+    return NextResponse.json({ configured: false, results: [], error: "Search is temporarily unavailable." }, { status: 503 });
   }
 }
