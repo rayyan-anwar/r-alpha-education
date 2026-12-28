@@ -109,6 +109,9 @@ async function vertexTrustedSearch(query: string): Promise<SearchResult[] | null
     try {
       const url = new URL(data.link);
       if (url.protocol !== "https:") return [];
+      const host = url.hostname.replace(/^www\\./, "");
+      if (!host.endsWith(".gov.in") && !host.endsWith(".ac.in") && !host.endsWith(".edu.in")
+        && !trustedHosts.has(host)) return [];
       return [{
         title: data.title,
         link: url.toString(),
@@ -276,7 +279,7 @@ export async function GET(request: NextRequest) {
   if (trustedOnly) {
     try {
       const results = await vertexTrustedSearch(query);
-      if (results?.length) return NextResponse.json({ configured: true, results });
+      if (results?.length) return NextResponse.json({ configured: true, results }, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } });
     } catch (error) {
       console.error("Trusted-source search fallback", error instanceof Error ? error.message : "unknown");
     }
@@ -284,7 +287,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const results = await databaseSearch(query, trustedOnly, request.nextUrl.origin);
-    return NextResponse.json({ configured: true, results });
+    return NextResponse.json({ configured: true, results }, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } });
   } catch (error) {
     console.error("Education database search error", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ configured: false, results: [], error: "Search is temporarily unavailable." }, { status: 503 });
