@@ -36,7 +36,7 @@
 
 ## Current baseline
 
-The live Supabase migration ledger contains **112** applied migrations through `20261227161713_add_coaching_foreign_key_indexes`. The repository contains the corresponding ordered SQL migration history. The production schema has been inspected with the Supabase schema tooling; this documentation does not claim that a backup export or restore drill has been completed.
+The live Supabase migration ledger contains **122** applied migrations through `20261227161713_add_coaching_foreign_key_indexes`. The repository contains the corresponding ordered SQL migration history. The production schema has been inspected with the Supabase schema tooling; this documentation does not claim that a backup export or restore drill has been completed.
 
 ## Routine commands
 
