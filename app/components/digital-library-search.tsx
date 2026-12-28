@@ -150,13 +150,13 @@ export function DigitalLibrarySearch() {
       const needsVideos = provider === "all" || provider === "youtube";
       const [catalogueResult, videoResult] = await Promise.allSettled([
         needsCatalogue
-          ? fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => {
+          ? fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store", signal: AbortSignal.timeout(18000) }).then(async (response) => {
               if (!response.ok) throw new Error("Book and research search is temporarily unavailable.");
               return await response.json() as SearchPayload;
             })
           : Promise.resolve({ papers: [], books: [] } as SearchPayload),
         needsVideos
-          ? fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store" }).then(async (response) => {
+          ? fetch("/api/youtube-search?q=" + encodeURIComponent(q), { cache: "no-store", signal: AbortSignal.timeout(18000) }).then(async (response) => {
               if (!response.ok) throw new Error("YouTube search is temporarily unavailable.");
               return await response.json() as VideoPayload;
             })
@@ -179,6 +179,14 @@ export function DigitalLibrarySearch() {
       setMessage(error instanceof Error ? error.message : "Search could not be completed.");
     } finally { setBusy(false); }
   }
+
+  useEffect(() => {
+    if (!submitted) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById("digital-library-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [submitted]);
 
   const filtered = useMemo(() => ({
     videos: videos,
@@ -210,7 +218,7 @@ export function DigitalLibrarySearch() {
       </div>
     </form>
 
-    {submitted && <div className="digital-library-results" aria-live="polite" aria-busy={busy}>
+    {submitted && <div id="digital-library-results" className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
       {provider === "all" && <section className="digital-library-group digital-library-web-results" aria-label="Additional learning resources">
         <div id="web-results" className="gcse-searchresults-only" data-gname="webResults" />
