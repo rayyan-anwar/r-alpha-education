@@ -38,7 +38,7 @@ RUN_BUDGET_SECONDS = 24 * 60
 KEYWORDS = re.compile(
     r"(exam|examination|recruitment|notification|calendar|admit.?card|answer.?key|"
     r"result|application|registration|corrigendum|postpon|schedule|vacan|scholarship|"
-    r"admission|university|syllabus|counselling|counseling|merit.?list|board.?exam|"
+    r"admission|university|syllabus|counselling|counseling|merit.?list|board.?exam|jobs?|forms?|"
     r"jee|neet|cuet|ugc.?net|ctet|nda|cds|cgl|chsl|rrb|ibps|po/mt|"
     r"preliminary|mains|civil services|notice board)", re.I
 )
@@ -54,9 +54,9 @@ TYPE_RULES = [
     ("scholarship", r"scholarship|fellowship|stipend"),
     ("admission", r"admission|counselling|counseling|seat.?allotment|university.?entrance"),
     ("syllabus", r"syllabus|exam.?pattern|scheme.?of.?exam"),
-    ("application", r"application|registration|apply.?online|last.?date"),
+    ("application", r"application|registration|apply.?online|online.?form|last.?date"),
     ("exam_schedule", r"exam|examination|calendar|schedule|postpon"),
-    ("recruitment", r"recruitment|vacan|selection|advertisement"),
+    ("recruitment", r"recruitment|jobs?|vacan|selection|advertisement"),
 ]
 ROBOTS_CACHE: dict[str, RobotFileParser | None] = {}
 
