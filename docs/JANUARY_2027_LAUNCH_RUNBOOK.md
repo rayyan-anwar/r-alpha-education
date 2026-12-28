@@ -198,3 +198,12 @@ Collected notices are not equivalent to editorially verified and published catal
 ### Release decision
 
 **NOT READY for official v1.0.0 announcement.** Production deployment and code quality are now confirmed, but content, account/provider setup, backup recovery, end-to-end operational acceptance, public-browser QA and legal review remain incomplete. Move the launch date if any stop-ship gate is still open.
+
+### Source registry and migration parity follow-up (28 December 2026)
+
+- Corrected the UPSC source registry URL to `https://www.upsc.gov.in/examination-calendar/`, confirmed against the current official UPSC Examination Calendar page. The config file and Supabase registry row now use this route.
+- The SSC source registry remains `https://ssc.gov.in/for-candidates/examination-calendar`, matching the official SSC calendar page.
+- The UPSC source URL update is recorded in Supabase migration `20261228172215_update_upsc_official_calendar_url`.
+- Reconciled the migration filename for `coaching_staff_self_login_access` with the already-applied remote version `20261227075727`. No migration was re-run and no data was changed by this filename correction.
+- Rechecked migration history: 126 local migration filenames and 126 remote migration versions; zero local-only and zero remote-only versions.
+- The source watcher issue remains open. Browser-search access to the official UPSC/SSC pages does not prove GitHub Actions fetch access, and neither fetch success nor calendar text changes authorize automatic publication. Continue human editorial review.
