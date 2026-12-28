@@ -138,3 +138,14 @@ The official-source watcher completed successfully on 28 December (run `52290323
 - Repository branch inventory: 49 branches total (48 non-main). No open pull requests existed at the time of inspection. The reviewed feature branches are divergent and materially behind `main`; the largest inspected gaps were approximately 500 commits. No mass merge was attempted because the diffs overlap current pages, styles and database migrations and could revert newer code or duplicate schema changes. Branch-by-branch integration requires rebasing/cherry-picking and CI review, not direct merge.
 - Current main commit at this verification: `a7383575347f3fb60d405dd959bf76390bc94b18`.
 - Passing CI validates code quality only. It does not resolve production deployment access, live collector secrets, real account onboarding, content review, backups, accessibility or legal approval.
+
+
+## Latest repository verification (28 December 2026, 12:56 UTC)
+
+- Current `main` commit: `417f981a16911ea4016aa463c234c59acea19373`.
+- Frontend quality workflow run `52296951528` completed successfully. The validation job passed official-source watcher syntax, collector syntax and tests, dependency audit gate, lint, TypeScript and production build.
+- The latest repository inventory contains 49 branches including `main`, with zero open pull requests. The remaining branch candidates are substantially behind and divergent; targeted comparisons confirmed the SSC source URL correction, student-dashboard CSS scope, and teacher-application submission hardening are already represented on `main`. Do not mass-merge stale branches.
+- Supabase security advisors were refreshed at 12:56 UTC: eight RLS-without-policy informational findings remain (six private/internal tables and two collector tables), and leaked-password protection remains disabled. Performance advisors still report three coaching RLS init-plan warnings, eleven multiple-permissive-policy warnings and 103 unused-index notices. Keep private answer-key/rate-limit isolation; do not add permissive policies or drop unused indexes without access-model and workload tests.
+- The current official-source issue remains open: the latest recorded fetch failures include UPSC HTTP 403 and SSC fetch failure. The earlier successful watcher snapshot is not proof that every source is currently healthy or that notices have passed editorial review.
+- Production deployment remains unverified because Vercel inspection returned 403 Not Authorized; an earlier deployment attempt also hit the free daily quota (402). No production deploy or environment changes are claimed.
+- The successful CI run validates the repository build only. Auth/provider setup, editor and teacher onboarding, real reviewed launch content, live collector credentials, backup restore, E2E/accessibility/legal checks and current production smoke tests remain release gates.
