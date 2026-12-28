@@ -22,12 +22,7 @@ export default async function AdminOverviewPage() {
   const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
   if (!(roles ?? []).some((row) => row.role === "admin")) redirect("/dashboard");
 
-  const count = async (table: string, filters?: (query: any) => any) => {
-    let query = supabase.from(table).select("*", { count: "exact", head: true });
-    if (filters) query = filters(query);
-    const result = await query;
-    return result.count ?? 0;
-  };
+  const countRows = async (query: PromiseLike<{ count: number | null }>) => (await query).count ?? 0;
 
   const [
     users, publishedCourses, draftCourses, publishedExams, draftExams,
@@ -35,19 +30,19 @@ export default async function AdminOverviewPage() {
     questionBanks, quizAttempts, lessonViews, enrollments, sources,
     latestRuns, recentAudit, recentNotices,
   ] = await Promise.all([
-    count("profiles"),
-    count("courses", (q) => q.eq("status", "published")),
-    count("courses", (q) => q.eq("status", "draft")),
-    count("exam_events", (q) => q.eq("status", "published")),
-    count("exam_events", (q) => q.eq("status", "draft")),
-    count("opportunities", (q) => q.eq("status", "published")),
-    count("scholarships", (q) => q.eq("status", "published")),
-    count("collected_notices", (q) => q.eq("status", "active")),
-    count("education_catalog_nodes"),
-    count("question_banks", (q) => q.eq("status", "published")),
-    count("quiz_attempts"),
-    count("lesson_views"),
-    count("course_enrollments"),
+    countRows(supabase.from("profiles").select("*", { count: "exact", head: true })),
+    countRows(supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "published")),
+    countRows(supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "draft")),
+    countRows(supabase.from("exam_events").select("*", { count: "exact", head: true }).eq("status", "published")),
+    countRows(supabase.from("exam_events").select("*", { count: "exact", head: true }).eq("status", "draft")),
+    countRows(supabase.from("opportunities").select("*", { count: "exact", head: true }).eq("status", "published")),
+    countRows(supabase.from("scholarships").select("*", { count: "exact", head: true }).eq("status", "published")),
+    countRows(supabase.from("collected_notices").select("*", { count: "exact", head: true }).eq("status", "active")),
+    countRows(supabase.from("education_catalog_nodes").select("*", { count: "exact", head: true })),
+    countRows(supabase.from("question_banks").select("*", { count: "exact", head: true }).eq("status", "published")),
+    countRows(supabase.from("quiz_attempts").select("*", { count: "exact", head: true })),
+    countRows(supabase.from("lesson_views").select("*", { count: "exact", head: true })),
+    countRows(supabase.from("course_enrollments").select("*", { count: "exact", head: true })),
     supabase.from("exam_source_registry").select("id", { count: "exact", head: true }),
     supabase.from("collector_runs").select("id,source_name,authority_type,status,items_seen,error_message,started_at,finished_at").order("started_at", { ascending: false }).limit(60),
     supabase.from("editorial_audit_log").select("id,table_name,record_id,action,changed_at,actor_id").order("changed_at", { ascending: false }).limit(12),
