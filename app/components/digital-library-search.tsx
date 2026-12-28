@@ -2,6 +2,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { GooeyInput } from "@/components/ui/gooey-input";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
 type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
@@ -207,9 +208,8 @@ export function DigitalLibrarySearch() {
     </div>
     <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
       <div className="digital-library-query-row">
-        <label className="sr-only" htmlFor="digital-library-query">Search a subject or topic</label>
-        <input id="digital-library-query" type="search" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" maxLength={120} minLength={2} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" />
-        <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
+        <GooeyInput className="digital-library-gooey-input" collapsedWidth={48} expandedWidth={420} value={query} onValueChange={setQuery} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" ariaLabel="Search books, videos and research resources" />
+        <button className="digital-library-submit" type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
       </div>
       <div className="digital-library-filter-grid" aria-label="Refine learning search">
         <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
