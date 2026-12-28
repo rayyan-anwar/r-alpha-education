@@ -2806,3 +2806,44 @@ html[data-theme="dark"] .calendar-event p{color:#d1dbd1!important}
 html[data-theme="dark"] .calendar-event a{color:#a9e2b1!important;font-weight:700}
 .calendar-event-date,.calendar-event>div:last-child{min-width:0}
 .calendar-event h2,.calendar-event p,.calendar-event .eyebrow,.calendar-event a{opacity:1!important;visibility:visible!important}
+
+
+/* Final calendar contrast override: scoped above legacy theme rules. */
+html[data-theme="light"] body main .calendar-events article.calendar-event,
+html[data-theme="light"] body main .calendar-events article.calendar-event > div,
+html[data-theme="light"] body main .calendar-events article.calendar-event .calendar-event-date,
+html[data-theme="light"] body main .calendar-events article.calendar-event .calendar-event-date span,
+html[data-theme="light"] body main .calendar-events article.calendar-event .calendar-event-date small,
+html[data-theme="light"] body main .calendar-events article.calendar-event .eyebrow,
+html[data-theme="light"] body main .calendar-events article.calendar-event h2,
+html[data-theme="light"] body main .calendar-events article.calendar-event p,
+html[data-theme="light"] body main .calendar-events article.calendar-event a {
+  opacity:1!important;
+  visibility:visible!important;
+}
+html[data-theme="light"] body main .calendar-events article.calendar-event {
+  background:#fff!important;
+  color:#17251c!important;
+  border:1px solid #d8e0d8!important;
+}
+html[data-theme="light"] body main .calendar-events article.calendar-event .calendar-event-date,
+html[data-theme="light"] body main .calendar-events article.calendar-event .calendar-event-date span,
+html[data-theme="light"] body main .calendar-events article.calendar-event h2 {color:#17251c!important}
+html[data-theme="light"] body main .calendar-events article.calendar-event .calendar-event-date small,
+html[data-theme="light"] body main .calendar-events article.calendar-event p {color:#405448!important}
+html[data-theme="light"] body main .calendar-events article.calendar-event .eyebrow {color:#286b43!important;font-weight:800!important}
+html[data-theme="light"] body main .calendar-events article.calendar-event a {color:#075f32!important;font-weight:800!important}
+
+html[data-theme="dark"] body main .calendar-events article.calendar-event {
+  background:#17251d!important;
+  color:#f5f8f2!important;
+  border:1px solid #526958!important;
+}
+html[data-theme="dark"] body main .calendar-events article.calendar-event .calendar-event-date,
+html[data-theme="dark"] body main .calendar-events article.calendar-event .calendar-event-date span,
+html[data-theme="dark"] body main .calendar-events article.calendar-event h2 {color:#f7faf5!important}
+html[data-theme="dark"] body main .calendar-events article.calendar-event .calendar-event-date small,
+html[data-theme="dark"] body main .calendar-events article.calendar-event p {color:#d7e2d8!important}
+html[data-theme="dark"] body main .calendar-events article.calendar-event .eyebrow {color:#b5e8bb!important;font-weight:800!important}
+html[data-theme="dark"] body main .calendar-events article.calendar-event a {color:#baf0c3!important;font-weight:800!important}
+html[data-theme="dark"] body main .calendar-events article.calendar-event .calendar-event-date {border-color:#526958!important}
