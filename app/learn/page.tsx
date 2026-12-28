@@ -51,17 +51,20 @@ export default async function LearnPage() {
           <Link className="underlined-link" href={tool.href}>{tool.action} ↗</Link>
         </article>)}
       </div>
-      <details className="learning-more-tools">
-        <summary>More learning tools <span>See additional options</span></summary>
+      <section className="learning-more-tools" aria-labelledby="more-learning-tools-title">
+        <div className="section-intro compact">
+          <div><span className="eyebrow">MORE WAYS TO LEARN</span><h2 id="more-learning-tools-title">Other learning<br /><em>tools and support.</em></h2></div>
+          <p>All available tools are shown here. A few personal workspace features ask you to sign in first, so you can see what is available before creating an account.</p>
+        </div>
         <div className="learning-tool-grid">
-          {moreLearningTools.filter((tool) => isSignedIn || !tool.requiresSignIn).map((tool) => <article className="learning-tool-card" key={tool.number}>
-            <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.tag}</small></div>
+          {moreLearningTools.map((tool) => <article className="learning-tool-card" key={tool.number}>
+            <div className="learning-tool-top"><span>{tool.number}</span><small>{tool.requiresSignIn ? "SIGN IN REQUIRED" : tool.tag}</small></div>
             <h2>{tool.title}</h2>
             <p>{tool.description}</p>
-            <Link className="underlined-link" href={tool.href}>{tool.action} ↗</Link>
+            <Link className="underlined-link" href={tool.href}>{tool.requiresSignIn && !isSignedIn ? "Sign in to open" : tool.action} ↗</Link>
           </article>)}
         </div>
-      </details>
+      </section>
     </section>
     <section className="principle-band">
       <div className="page-wrap principle-inner">
