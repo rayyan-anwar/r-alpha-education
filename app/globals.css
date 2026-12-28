@@ -2546,14 +2546,14 @@ html[data-theme="dark"] :is(
 html[data-theme="dark"] .youtube-action,
 html[data-theme="light"] .youtube-action{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:42px;padding:10px 16px;border:1px solid #ff0033;
-  border-radius:999px;background:#ff0033;color:#fff!important;
+  min-height:42px;padding:10px 16px;border:1px solid #18b9ad;
+  border-radius:999px;background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff!important;
   font:700 10px/1.2 var(--sans);letter-spacing:.035em;text-decoration:none;
-  box-shadow:0 7px 18px rgba(255,0,51,.18);
+  box-shadow:0 7px 18px rgba(8,127,140,.22);
   transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
 }
-.youtube-action:hover{transform:translateY(-2px);background:#d9002b;box-shadow:0 10px 24px rgba(255,0,51,.26)}
-.youtube-action:focus-visible{outline:3px solid #ff6684;outline-offset:3px}
+.youtube-action:hover{transform:translateY(-2px);background:linear-gradient(135deg,#066b78,#0e9f91);box-shadow:0 10px 24px rgba(8,127,140,.3)}
+.youtube-action:focus-visible{outline:3px solid #45d6c8;outline-offset:3px}
 .youtube-action:active{transform:translateY(0) scale(.98)}
 .digital-library-youtube-fallback{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .digital-library-youtube-fallback p{color:var(--muted);line-height:1.7}
