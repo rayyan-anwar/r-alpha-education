@@ -117,7 +117,14 @@ export function DigitalLibrarySearch() {
             cse.render?.({ div: "web-results", tag: "searchresults-only", gname: "webResults" });
             webElement = cse.getElement?.("webResults");
           }
-          if (webElement) { webElement.execute(submitted); webReady = true; }
+          let collectionElement = cse.getElement?.("partnerResults");
+          if (!collectionElement) {
+            cse.render?.({ div: "partner-results", tag: "searchresults-only", gname: "partnerResults" });
+            collectionElement = cse.getElement?.("partnerResults");
+          }
+          if (webElement) webElement.execute(submitted);
+          if (collectionElement) collectionElement.execute(submitted + " site:ndl.iitkgp.ac.in");
+          webReady = Boolean(webElement && collectionElement);
         }
         if (webReady) window.clearInterval(timer);
       }
@@ -222,6 +229,10 @@ export function DigitalLibrarySearch() {
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
       {provider === "all" && <section className="digital-library-group digital-library-web-results" aria-label="Additional learning resources">
         <div id="web-results" className="gcse-searchresults-only" data-gname="webResults" />
+        <div className="digital-library-partner-results">
+          <h3>More learning resources</h3>
+          <div id="partner-results" className="gcse-searchresults-only" data-gname="partnerResults" />
+        </div>
       </section>}
 
       <div className="digital-library-tabs" role="tablist" aria-label="Filter resource type">
