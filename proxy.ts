@@ -1,11 +1,32 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const protectedPrefixes = [
+  "/dashboard",
+  "/admin",
+  "/account",
+  "/teach",
+  "/teacher",
+  "/passport",
+  "/roadmap",
+  "/coaching/dashboard",
+  "/coaching/student",
+  "/coaching/staff",
+  "/messages",
+  "/notifications",
+  "/assignments",
+  "/classroom",
+  "/settings/notifications",
+  "/saved-courses",
+];
+
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const path = request.nextUrl.pathname;
-  const protectedRoute = path.startsWith("/dashboard") || path.startsWith("/admin") || path.startsWith("/account") || path.startsWith("/teach/apply");
+  const protectedRoute = protectedPrefixes.some(
+    (prefix) => path === prefix || path.startsWith(prefix + "/"),
+  );
 
   if (!url || !key) {
     if (protectedRoute) {
@@ -48,8 +69,18 @@ export const config = {
     "/admin/:path*",
     "/account/:path*",
     "/teach/:path*",
+    "/teacher/:path*",
     "/passport/:path*",
     "/roadmap/:path*",
+    "/coaching/dashboard/:path*",
+    "/coaching/student/:path*",
+    "/coaching/staff/:path*",
+    "/messages/:path*",
+    "/notifications/:path*",
+    "/assignments/:path*",
+    "/classroom/:path*",
+    "/settings/notifications/:path*",
+    "/saved-courses/:path*",
     "/login",
     "/auth/:path*",
     "/api/passport",
