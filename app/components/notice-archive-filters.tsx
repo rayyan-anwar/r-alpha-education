@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Update = {
   id: string;
@@ -15,6 +16,19 @@ type Update = {
   revision_count: number;
 };
 
+function displayCategory(item: Update) {
+  const title = item.title.replace(/sarkari\\s*result/gi, " ").replace(/sarkariresult/gi, " ");
+  if (/admit.?card|hall.?ticket|call.?letter|e-admit/i.test(title)) return "Admit card";
+  if (/answer.?key|response.?sheet|objection|challenge/i.test(title)) return "Answer key";
+  if (/(^|[^a-z])result([^a-z]|$)|score.?card|merit.?list|selection.?list/i.test(title)) return "Result";
+  if (/scholarship|fellowship|stipend/i.test(title)) return "Scholarship";
+  if (/admission|counselling|counseling|seat.?allotment|entrance/i.test(title)) return "Admission";
+  if (/exam.?calendar|exam.?date|timetable|time.?table|schedule|postpon/i.test(title)) return "Exam schedule";
+  if (/syllabus|exam.?pattern|previous.?paper/i.test(title)) return "Study resource";
+  if (/recruitment|vacan|apply.?online|application|online.?form|walk.?in|walkin/i.test(title)) return "Recruitment";
+  return "Other notice";
+}
+
 function formatDate(value: string | null) {
   if (!value) return "Publication time not supplied";
   const date = new Date(value);
@@ -24,10 +38,15 @@ function formatDate(value: string | null) {
 }
 
 export function NoticeArchiveFilters({ updates }: { updates: Update[] }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [source, setSource] = useState("all");
-  const categories = useMemo(() => [...new Set(updates.map((item) => item.category))].sort(), [updates]);
+  useEffect(() => {
+    const refresh = window.setInterval(() => router.refresh(), 60_000);
+    return () => window.clearInterval(refresh);
+  }, [router]);
+  const categories = useMemo(() => [...new Set(updates.map(displayCategory))].sort(), [updates]);
   const sources = useMemo(() => [...new Set(updates.map((item) => item.source_name))].sort(), [updates]);
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -35,7 +54,7 @@ export function NoticeArchiveFilters({ updates }: { updates: Update[] }) {
       const matchesQuery = !needle || [item.title, item.summary, item.source_name, item.category]
         .some((value) => value.toLocaleLowerCase().includes(needle));
       return matchesQuery
-        && (category === "all" || item.category === category)
+        && (category === "all" || displayCategory(item) === category)
         && (source === "all" || item.source_name === source);
     });
   }, [updates, query, category, source]);
@@ -73,7 +92,7 @@ export function NoticeArchiveFilters({ updates }: { updates: Update[] }) {
           {filtered.map((item) => (
             <article className="live-listing" key={item.id}>
               <div className="live-listing-top">
-                <span>{item.source_name} · {item.category}</span>
+                <span>{item.source_name} · {displayCategory(item)}</span>
                 <strong>{item.authority_type === "official" ? "Official feed" : "Discovery feed"}</strong>
               </div>
               <h3><a href={item.original_url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3>
@@ -83,7 +102,7 @@ export function NoticeArchiveFilters({ updates }: { updates: Update[] }) {
                 <span>Last collected: {formatDate(item.last_seen_at)}</span>
                 {item.revision_count > 1 && <span>Updated {item.revision_count} times</span>}
               </div>
-              <a className="underlined-link" href={item.original_url} target="_blank" rel="noopener noreferrer">Open source link ↗</a>
+              <a className="underlined-link" href={item.original_url} target="_blank" rel="noopener noreferrer">{item.authority_type === "official" ? "Open official notice ↗" : "Open discovered update ↗"}</a>
             </article>
           ))}
         </div>
