@@ -69,7 +69,7 @@ export function EducationSearch() {
         <button type="button" className={mode === "trusted" ? "is-active" : ""} aria-pressed={mode === "trusted"} onClick={() => setMode("trusted")}>Trusted education sources</button>
       </div>
       <form className="education-search-form" onSubmit={submit}>
-        <GooeyInput className="education-gooey-input" collapsedWidth={48} expandedWidth={360} value={query} onValueChange={setQuery} placeholder="Search exams, scholarships, subjects, careers…" ariaLabel="Search education topics and resources" />
+        <GooeyInput className="education-gooey-input" collapsedWidth={48} expandedWidth="100%" value={query} onValueChange={setQuery} placeholder="Search exams, scholarships, subjects, careers…" ariaLabel="Search education topics and resources" />
         <button type="submit" disabled={query.trim().length < 2 || loading}>{loading ? "Searching…" : "Search"}</button>
       </form>
       {mode === "trusted" && (
