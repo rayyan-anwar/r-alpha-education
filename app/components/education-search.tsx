@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { GooeyInput } from "@/components/ui/gooey-input";
 
 type Result = { title: string; link: string; snippet: string; source: string };
@@ -8,10 +8,17 @@ type Payload = { configured?: boolean; results?: Result[]; error?: string };
 type SearchMode = "all" | "trusted";
 
 const sites = [
-  ["Government notices", "gov.in"], ["UPSC", "upsc.gov.in"],
-  ["SSC", "ssc.gov.in"], ["Scholarships", "scholarships.gov.in"],
-  ["Career Service", "ncs.gov.in"], ["SWAYAM", "swayam.gov.in"],
+  ["Government notices", "gov.in"], ["Universities", "ac.in"],
+  ["UPSC", "upsc.gov.in"], ["SSC", "ssc.gov.in"],
+  ["Scholarships", "scholarships.gov.in"], ["Career services", "ncs.gov.in"],
 ];
+
+const trustedQuery = "site:gov.in OR site:ac.in OR site:upsc.gov.in OR site:ssc.gov.in OR site:nta.ac.in OR site:scholarships.gov.in OR site:rbi.org.in OR site:ncs.gov.in";
+
+type CseWindow = Window & { google?: { search?: { cse?: { element?: {
+  getElement?: (name: string) => { execute: (query: string) => void } | null;
+  render?: (config: { div: string; tag: string; gname: string }) => void;
+} } } } };
 
 export function EducationSearch() {
   const [query, setQuery] = useState("");
@@ -20,40 +27,65 @@ export function EducationSearch() {
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [searchRun, setSearchRun] = useState(0);
 
-  const google = (q: string, domain?: string) =>
-    "https://www.google.com/search?q=" + encodeURIComponent(q + (domain ? " site:" + domain : ""));
+  useEffect(() => {
+    const scriptId = "r-alpha-home-search-script";
+    if (document.getElementById(scriptId)) return;
+    const script = document.createElement("script");
+    script.id = scriptId;
+    script.async = true;
+    script.src = "https://cse.google.com/cse.js?cx=65638738b484c4cb6";
+    document.body.appendChild(script);
+  }, []);
+
+  useEffect(() => {
+    if (!submitted) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      const cse = (window as CseWindow).google?.search?.cse?.element;
+      if (cse) {
+        let element = cse.getElement?.("homeResults");
+        if (!element) {
+          cse.render?.({ div: "home-web-results", tag: "searchresults-only", gname: "homeResults" });
+          element = cse.getElement?.("homeResults");
+        }
+        if (element) {
+          element.execute(mode === "trusted" ? submitted + " " + trustedQuery : submitted);
+          window.clearInterval(timer);
+        }
+      }
+      attempts += 1;
+      if (attempts >= 24) window.clearInterval(timer);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [submitted, mode, searchRun]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const q = query.trim().slice(0, 160);
     if (q.length < 2 || loading) return;
     setSubmitted(q);
+    setSearchRun((value) => value + 1);
     setLoading(true);
     setMessage("");
     setResults([]);
-    setConfigured(null);
     try {
-      const response = await fetch(
-        "/api/education-search?q=" + encodeURIComponent(q) + "&mode=" + mode,
-        { cache: "no-store" },
-      );
+      const response = await fetch("/api/education-search?q=" + encodeURIComponent(q) + "&mode=" + mode, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(14000),
+      });
       const payload = await response.json() as Payload;
-      if (!response.ok) throw new Error(payload.error || "Search is temporarily unavailable.");
-      setConfigured(Boolean(payload.configured));
+      if (!response.ok && response.status !== 502) throw new Error(payload.error || "Search is temporarily unavailable.");
       setResults(payload.results ?? []);
-      if (!payload.configured) {
-        setMessage(mode === "all"
-          ? "Google results need the administrator to configure Google Programmable Search. You can still open the same query on Google."
-          : "Trusted-source search needs Google Programmable Search or Vertex AI Search credentials. Use the official-source links below meanwhile.");
-      } else if (!payload.results?.length) {
-        setMessage("No results were returned. Try a broader phrase or open the search directly on Google.");
-      }
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Search could not be completed.");
+      if (payload.error) setMessage("Some catalogue results could not be loaded. The in-page search below may still return matches.");
+      else if (!payload.configured) setMessage("The in-page search is available below. Some enhanced catalogue results need administrator configuration.");
+      else if (!payload.results?.length) setMessage("No catalogue matches yet. Check the in-page results below or try a broader phrase.");
+    } catch {
+      setMessage("The catalogue service did not respond. The in-page search below is still available.");
     } finally {
       setLoading(false);
+      window.setTimeout(() => document.getElementById("home-search-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
     }
   }
 
@@ -62,42 +94,43 @@ export function EducationSearch() {
       <div className="education-search-heading">
         <span className="eyebrow">RESEARCH & DISCOVERY</span>
         <h2 id="education-search-title">Find what you <em>need to know.</em></h2>
-        <p>Search the web and see available results here, or narrow discovery to trusted education and official sources.</p>
+        <p>Search learning topics, exam notices, scholarships and trusted education resources in one place.</p>
       </div>
-      <div className="education-search-tabs" role="group" aria-label="Search type">
-        <button type="button" className={mode === "all" ? "is-active" : ""} aria-pressed={mode === "all"} onClick={() => setMode("all")}>Google Search</button>
-        <button type="button" className={mode === "trusted" ? "is-active" : ""} aria-pressed={mode === "trusted"} onClick={() => setMode("trusted")}>Trusted education sources</button>
+      <div className="education-search-tabs" role="group" aria-label="Search scope">
+        <button type="button" className={mode === "all" ? "is-active" : ""} aria-pressed={mode === "all"} onClick={() => setMode("all")}>Everything</button>
+        <button type="button" className={mode === "trusted" ? "is-active" : ""} aria-pressed={mode === "trusted"} onClick={() => setMode("trusted")}>Official & trusted sources</button>
       </div>
-      <form className="education-search-form" onSubmit={submit}>
+      <form className="education-search-form" onSubmit={submit} aria-busy={loading}>
         <GooeyInput className="education-gooey-input" collapsedWidth={48} expandedWidth="100%" value={query} onValueChange={setQuery} placeholder="Search exams, scholarships, subjects, careers…" ariaLabel="Search education topics and resources" />
         <button type="submit" disabled={query.trim().length < 2 || loading}>{loading ? "Searching…" : "Search"}</button>
       </form>
       {mode === "trusted" && (
         <div className="trusted-source-chips">
-          {sites.map(([label, domain]) => <a key={domain} href={google(query || "education", domain)} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
+          {sites.map(([label, domain]) => <a key={domain} href={"https://www.google.com/search?q=" + encodeURIComponent((query || "education") + " site:" + domain)} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
         </div>
       )}
-      {loading && <div className="education-search-loading" role="status"><span /> Searching {mode === "all" ? "Google" : "trusted sources"}…</div>}
+      {loading && <div className="education-search-loading" role="status"><span /> Searching resources…</div>}
       {message && <p className="education-search-message" role="status">{message}</p>}
-      {results.length > 0 && (
-        <div className="education-search-results" aria-live="polite">
-          <div className="education-search-results-heading"><strong>{results.length} results</strong><span>{mode === "all" ? "WEB SEARCH" : "TRUSTED SOURCES"}</span></div>
-          {results.map((result, index) => (
-            <article key={result.link || index}>
-              <span>{result.source}</span>
-              <h3><a href={result.link} target="_blank" rel="noopener noreferrer">{result.title}</a></h3>
-              <p>{result.snippet || "Open the source to read the full information."}</p>
-              <a className="education-result-open" href={result.link} target="_blank" rel="noopener noreferrer">Open source ↗</a>
-            </article>
-          ))}
+      {submitted && (
+        <div id="home-search-results" className="education-search-results-wrap" aria-live="polite">
+          {results.length > 0 && <div className="education-search-results">
+            <div className="education-search-results-heading"><strong>{results.length} catalogue results</strong><span>{mode === "all" ? "LEARNING RESOURCES" : "TRUSTED SOURCES"}</span></div>
+            {results.map((result, index) => (
+              <article key={result.link || index}>
+                <span>{result.source}</span>
+                <h3><a href={result.link} target="_blank" rel="noopener noreferrer">{result.title}</a></h3>
+                <p>{result.snippet || "Open the source to read the full information."}</p>
+                <a className="education-result-open" href={result.link} target="_blank" rel="noopener noreferrer">Open source ↗</a>
+              </article>
+            ))}
+          </div>}
+          <section className="education-search-results education-search-embedded" aria-label="More search results">
+            <div className="education-search-results-heading"><strong>More matching resources</strong><span>SEARCH RESULTS</span></div>
+            <div id="home-web-results" className="gcse-searchresults-only" data-gname="homeResults" />
+          </section>
         </div>
       )}
-      {submitted && (
-        <a className="underlined-link education-google-fallback" href={google(submitted)} target="_blank" rel="noopener noreferrer">
-          {configured && results.length ? "View more results on Google ↗" : "Open this search directly on Google ↗"}
-        </a>
-      )}
-      <p className="education-search-note">Search snippets and links are provided by external search services. Verify exam dates, eligibility, fees and application instructions on the issuing organisation’s official website.</p>
+      <p className="education-search-note">Always verify exam dates, eligibility, fees and application instructions on the issuing organisation’s official website.</p>
     </section>
   );
 }
