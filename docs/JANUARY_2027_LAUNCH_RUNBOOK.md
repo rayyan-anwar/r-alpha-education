@@ -130,3 +130,11 @@ The first official release may launch with free learning/discovery workflows onl
 The historical deployment record above is retained for audit history only. During the 28 December review, Vercel deployment/runtime inspection returned `403 Not Authorized`, and the deployment quota had previously returned `402 payment_required`. Therefore the current `main` deployment cannot be confirmed from the available integration. Do not treat the historical READY deployment as evidence that the current `main` commit is live.
 
 The official-source watcher completed successfully on 28 December (run `52290323772`). Its recorded NTA and UPSC pages returned HTTP 200. This confirms fetch availability only, not editorial review of changed content or SSC calendar availability. Keep the official-source issue open until an editor verifies the original notices and SSC source.
+
+
+## Follow-up verification (28 December 2026, 12:24 UTC)
+
+- Runbook commit `a7383575347f3fb60d405dd959bf76390bc94b18` passed Frontend quality workflow run `52294010507`: official watcher syntax, Python collector syntax/tests, dependency audit gate, lint, type-check and production build all passed.
+- Repository branch inventory: 49 branches total (48 non-main). No open pull requests existed at the time of inspection. The reviewed feature branches are divergent and materially behind `main`; the largest inspected gaps were approximately 500 commits. No mass merge was attempted because the diffs overlap current pages, styles and database migrations and could revert newer code or duplicate schema changes. Branch-by-branch integration requires rebasing/cherry-picking and CI review, not direct merge.
+- Current main commit at this verification: `a7383575347f3fb60d405dd959bf76390bc94b18`.
+- Passing CI validates code quality only. It does not resolve production deployment access, live collector secrets, real account onboarding, content review, backups, accessibility or legal approval.
