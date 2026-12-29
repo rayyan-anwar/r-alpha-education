@@ -5,9 +5,27 @@ import { usePathname } from "next/navigation";
 
 type Theme = "light" | "dark";
 
+function applyTheme(theme: Theme, persist = false) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) meta.content = theme === "dark" ? "#101812" : "#f8f8f3";
+  if (persist) {
+    try { window.localStorage.setItem("r-alpha-theme", theme); } catch { /* Theme still applies for this session. */ }
+  }
+  window.dispatchEvent(new Event("r-alpha-theme-change"));
+}
 function subscribeToTheme(callback: () => void) {
   window.addEventListener("r-alpha-theme-change", callback);
-  return () => window.removeEventListener("r-alpha-theme-change", callback);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === "r-alpha-theme") applyTheme(event.newValue === "dark" ? "dark" : "light");
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener("r-alpha-theme-change", callback);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 function getThemeSnapshot(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -20,16 +38,13 @@ export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("r-alpha-theme");
-    document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
-    window.dispatchEvent(new Event("r-alpha-theme-change"));
+    let saved: string | null = null;
+    try { saved = window.localStorage.getItem("r-alpha-theme"); } catch { /* Use the light default. */ }
+    applyTheme(saved === "dark" ? "dark" : "light");
   }, []);
 
   function toggleTheme() {
-    const next: Theme = getThemeSnapshot() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("r-alpha-theme", next);
-    window.dispatchEvent(new Event("r-alpha-theme-change"));
+    applyTheme(getThemeSnapshot() === "dark" ? "light" : "dark", true);
   }
 
   return (
