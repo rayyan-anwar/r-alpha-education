@@ -1890,7 +1890,7 @@ html[data-theme="dark"] .home-hero-glass {
 
 
 /* Accessible interaction layer: reveal, loading, sliding filters and library actions. */
-.reveal-on-scroll{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.75,.25,1)}
+.reveal-on-scroll{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.75,.25,1)}
 .reveal-on-scroll.is-revealed{opacity:1;transform:translateY(0)}
 .digital-library-form.is-loading{position:relative;overflow:hidden}
 .digital-library-form.is-loading:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.38) 45%,transparent 65%);transform:translateX(-100%);animation:ra-loading-shimmer 1.15s ease-in-out infinite}
@@ -1941,7 +1941,7 @@ html[data-theme="dark"] .floating-header-actions .header-signup{background:#d7b8
 .global-menu-panel .global-menu-auth{padding:25px 0}
 .global-menu-panel .global-menu-group:last-child{border-bottom:0}
 #main-content{animation:ra-fullpage-enter .8s cubic-bezier(.2,.75,.25,1) both}
-main>section,.page-hero,.content-section,.site-footer{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.25,1)}
+main>section,.page-hero,.content-section,.site-footer{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.25,1)}
 main>section.is-revealed,.page-hero.is-revealed,.content-section.is-revealed,.site-footer.is-revealed{opacity:1;transform:translateY(0)}
 @keyframes ra-menu-backdrop{from{opacity:0}to{opacity:1}}
 @keyframes ra-menu-from-dots{0%{clip-path:circle(0 at calc(100% - 40px) 38px);opacity:.8}100%{clip-path:circle(160vmax at calc(100% - 40px) 38px);opacity:1}}
