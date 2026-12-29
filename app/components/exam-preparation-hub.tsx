@@ -33,13 +33,13 @@ export function ExamPreparationHub() {
   const [selected,setSelected]=useState("upsc-cse");
   const [targetDate,setTargetDate]=useState("");
   const [done,setDone]=useState<string[]>([]);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const value=JSON.parse(raw);if(typeof value.selected==="string")setSelected(value.selected);if(typeof value.targetDate==="string")setTargetDate(value.targetDate);if(Array.isArray(value.done))setDone(value.done.filter((x:unknown)=>typeof x==="string"));}}catch{}setReady(true);},[]);
+  const [ready,setReady]=useState(false);\n  const [daysLeft,setDaysLeft]=useState<number|null>(null);
+  useEffect(()=>{const timer=window.setTimeout(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const value=JSON.parse(raw);if(typeof value.selected==="string")setSelected(value.selected);if(typeof value.targetDate==="string"){setTargetDate(value.targetDate);setDaysLeft(Math.ceil((new Date(value.targetDate+"T23:59:59").getTime()-Date.now())/86400000));}if(Array.isArray(value.done))setDone(value.done.filter((x:unknown)=>typeof x==="string"));}}catch{}setReady(true);},0);return()=>window.clearTimeout(timer);},[]);
   useEffect(()=>{if(ready){try{localStorage.setItem(storageKey,JSON.stringify({selected,targetDate,done}));}catch{}}},[selected,targetDate,done,ready]);
   const filtered=useMemo(()=>pathways.filter(p=>(category==="All"||p.category===category)&&[p.name,p.category,p.level,p.authority,...p.subjects].join(" ").toLowerCase().includes(query.toLowerCase())),[category,query]);
   const exam=pathways.find(p=>p.id===selected)??pathways[0];
   const completion=exam.subjects.length?Math.round(exam.subjects.filter(s=>done.includes(exam.id+":"+s)).length/exam.subjects.length*100):0;
-  const daysLeft=targetDate?Math.ceil((new Date(targetDate+"T23:59:59").getTime()-Date.now())/86400000):null;
+  
   function toggle(subject:string){const key=exam.id+":"+subject;setDone(current=>current.includes(key)?current.filter(x=>x!==key):[...current,key]);}
   return <div className="exam-prep-hub">
     <div className="account-grid exam-prep-metrics">
@@ -57,7 +57,7 @@ export function ExamPreparationHub() {
     <section className="exam-prep-detail">
       <div className="section-intro compact"><div><span className="eyebrow">YOUR SELECTED PATHWAY</span><h2>{exam.name.split(" ").slice(0,3).join(" ")}<br /><em>preparation.</em></h2></div><p>{exam.description}</p></div>
       <div className="exam-prep-actions"><a className="button button-dark" href="/practice">Start practice ↗</a><a className="button button-outline" href="/roadmap">Build study roadmap ↗</a><a className="button button-outline" href="/analytics">View analytics ↗</a><a className="button button-outline" href="/calendar">Exam calendar ↗</a></div>
-      <div className="exam-prep-target"><label><span className="eyebrow">MY TARGET EXAM DATE</span><input type="date" value={targetDate} onChange={e=>setTargetDate(e.target.value)} min={new Date().toISOString().slice(0,10)} /></label><p>{daysLeft===null?"Set a target date to see your preparation countdown.":daysLeft<0?"Your target date has passed. Update it for your next attempt.":daysLeft===0?"Your target date is today.":daysLeft+" days remaining until your target date."}</p></div>
+      <div className="exam-prep-target"><label><span className="eyebrow">MY TARGET EXAM DATE</span><input type="date" value={targetDate} onChange={e=>{const value=e.target.value;setTargetDate(value);setDaysLeft(value?Math.ceil((new Date(value+"T23:59:59").getTime()-Date.now())/86400000):null);}} min={new Date().toISOString().slice(0,10)} /></label><p>{daysLeft===null?"Set a target date to see your preparation countdown.":daysLeft<0?"Your target date has passed. Update it for your next attempt.":daysLeft===0?"Your target date is today.":daysLeft+" days remaining until your target date."}</p></div>
       <div className="admin-calendar-section"><div className="section-intro compact"><div><span className="eyebrow">SUBJECT CHECKLIST</span><h2>Track your<br /><em>coverage.</em></h2></div><p>This is a planning checklist, not an official syllabus. Compare it with the latest syllabus PDF from the examination authority.</p></div>
         {exam.subjects.map(subject=><label className="syllabus-topic" key={subject}><input type="checkbox" checked={done.includes(exam.id+":"+subject)} onChange={()=>toggle(subject)} /><span>{subject}</span><small>{done.includes(exam.id+":"+subject)?"Reviewed":"To review"}</small></label>)}
         <div className="progress-track" role="progressbar" aria-label="Selected pathway checklist progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion}><span style={{width:completion+"%"}}/></div>
