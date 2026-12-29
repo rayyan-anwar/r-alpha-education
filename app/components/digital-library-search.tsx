@@ -129,7 +129,7 @@ export function DigitalLibrarySearch() {
             collectionElement = cse.getElement?.("learningCollections");
           }
           if (collectionElement) {
-            collectionElement.execute(submitted + " (site:ndl.iitkgp.ac.in OR site:diksha.gov.in OR site:swayam.gov.in OR site:ncert.nic.in OR site:nroer.gov.in)");
+            collectionElement.execute(submitted + " site:ndl.iitkgp.ac.in");
             collectionsReady = true;
           }
         }
@@ -227,17 +227,15 @@ export function DigitalLibrarySearch() {
         <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Subject<select value={selectedSubject} onChange={(event) => setSelectedSubject(event.target.value)}><option value="">All subjects</option>{["Mathematics","Physics","Chemistry","Biology","Computer Science","English","History","Geography","Economics","General Knowledge"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>Language<select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}><option value="">Any language</option>{["English","Hindi","Urdu","Bengali","Tamil","Telugu","Marathi","Malayalam","Gujarati","Punjabi"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-        <label>Resource type<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All resources</option><option value="collections">Institutional collections</option><option value="youtube">Video lessons</option><option value="openlibrary">Books</option><option value="openalex">Research papers</option></select></label>
+        <label>Resource type<select value={provider} onChange={(event) => setProvider(event.target.value)}><option value="all">All resources</option><option value="collections">NDLI resources</option><option value="youtube">Video lessons</option><option value="openlibrary">Books</option><option value="openalex">Research papers</option></select></label>
       </div>
     </form>
 
     {submitted && <div id="digital-library-results" className="digital-library-results" aria-live="polite" aria-busy={busy}>
       <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
-      {(provider === "all" || provider === "collections") && <section className="digital-library-group digital-library-web-results" aria-label="Partner and institutional learning collections">
-        <div className="digital-library-result-head"><span className="eyebrow">PARTNER & PUBLIC COLLECTIONS</span><strong>Learning resources from institutional collections</strong></div>
-        <p className="digital-library-small-note">Searches relevant learning material across partner and public education collections. Original source links, attribution and access conditions remain attached to each result.</p>
+      {(provider === "all" || provider === "collections") && <div className="digital-library-list digital-library-ndli-results" aria-label="NDLI search results">
         <div id="learning-collections-results" className="gcse-searchresults-only" data-gname="learningCollections" />
-      </section>}
+      </div>}
       {provider === "all" && <section className="digital-library-group digital-library-web-results" aria-label="Additional learning resources">
         <div id="web-results" className="gcse-searchresults-only" data-gname="webResults" />
       </section>}
