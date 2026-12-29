@@ -8,7 +8,7 @@ const sources = [
   { id: "nta-exams", name: "NTA examination pages", url: "https://examination.nta.gov.in/exams/" },
   { id: "nta-notices", name: "NTA notices", url: "https://examination.nta.gov.in/notices/" },
   { id: "nta-documents", name: "NTA official documents", url: "https://examination.nta.gov.in/documents/" },
-  { id: "ssc-calendar", name: "SSC examination calendar", url: "https://ssc.gov.in/for-candidates/examination-calendar" },
+  { id: "ssc-calendar", name: "SSC examination calendar", url: "https://ssc.gov.in/for-candidates/examination-calendar", fallbackUrls: ["https://ssc.gov.in/for-candidates/examination-calendar/", "https://ssc.gov.in/"] },
 ];
 
 const newline = String.fromCharCode(10);
