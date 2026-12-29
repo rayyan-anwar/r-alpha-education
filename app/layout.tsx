@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const themeInit = `(function(){try{var t=localStorage.getItem("r-alpha-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();`;
+const themeInit = `(function(){var t="light";try{t=localStorage.getItem("r-alpha-theme")==="dark"?"dark":"light"}catch(e){}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head><body><ScrollProgress />{children}<Analytics /><Link className="floating-feedback-link" href="/feedback" aria-label="Send feedback to R-Alpha Education">Feedback <span aria-hidden="true">↗</span></Link></body></html>;
+  return <html lang="en-IN" suppressHydrationWarning><head><meta name="theme-color" content="#f8f8f3" /><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head><body><ScrollProgress />{children}<Analytics /><Link className="floating-feedback-link" href="/feedback" aria-label="Send feedback to R-Alpha Education">Feedback <span aria-hidden="true">↗</span></Link></body></html>;
 }
