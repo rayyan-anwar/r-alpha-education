@@ -3073,3 +3073,81 @@ html[data-theme="dark"] .digital-library-search :is(.digital-library-tabs button
  html{scroll-behavior:auto}
  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Theme contrast repair: remove legacy dark-only text colors from shared content surfaces. */
+html[data-theme="light"] .digital-library-search :where(*) ,
+html[data-theme="dark"] .digital-library-search :where(*) {
+  color: inherit;
+}
+html[data-theme="light"] .digital-library-search,
+html[data-theme="dark"] .digital-library-search {
+  color: var(--ink) !important;
+}
+html[data-theme="light"] .digital-library-search :where(h1,h2,h3,h4,h5,h6,p,li,span,strong,b,small,label,figcaption),
+html[data-theme="dark"] .digital-library-search :where(h1,h2,h3,h4,h5,h6,p,li,span,strong,b,small,label,figcaption) {
+  color: inherit !important;
+}
+html[data-theme="light"] .digital-library-search :where(a),
+html[data-theme="dark"] .digital-library-search :where(a) {
+  color: var(--moss) !important;
+}
+html[data-theme="light"] .digital-library-search :where(button),
+html[data-theme="dark"] .digital-library-search :where(button) {
+  color: var(--control-text) !important;
+}
+html[data-theme="dark"] .digital-library-search :where(button:not(.digital-library-submit):not(.gooey-input-trigger):not(.gooey-input-bubble-surface)) {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+html[data-theme="light"] .digital-library-search :where(.digital-library-submit,.gooey-input-trigger,.gooey-input-bubble-surface),
+html[data-theme="dark"] .digital-library-search :where(.digital-library-submit,.gooey-input-trigger,.gooey-input-bubble-surface) {
+  background: var(--forest) !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .digital-library-search :where(.digital-library-submit,.gooey-input-trigger,.gooey-input-bubble-surface) {
+  color: #172018 !important;
+}
+html[data-theme="light"] .digital-library-search :where(.digital-library-message,.digital-library-empty),
+html[data-theme="dark"] .digital-library-search :where(.digital-library-message,.digital-library-empty) {
+  background: var(--surface-muted) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+html[data-theme="light"] .education-search-form .gooey-input-expanded,
+html[data-theme="dark"] .education-search-form .gooey-input-expanded {
+  background: var(--control-bg) !important;
+  color: var(--control-text) !important;
+  border-color: var(--control-border) !important;
+}
+html[data-theme="light"] .education-search-form .gooey-input-expanded :is(input,span,label),
+html[data-theme="dark"] .education-search-form .gooey-input-expanded :is(input,span,label) {
+  color: var(--control-text) !important;
+}
+html[data-theme="light"] .education-search-form .gooey-input-expanded input::placeholder,
+html[data-theme="dark"] .education-search-form .gooey-input-expanded input::placeholder {
+  color: var(--muted) !important;
+  opacity: 1;
+}
+html[data-theme="light"] .education-search-form .gooey-input-trigger,
+html[data-theme="light"] .education-search-form .gooey-input-bubble-surface {
+  color: #fff !important;
+}
+html[data-theme="dark"] .education-search-form .gooey-input-trigger,
+html[data-theme="dark"] .education-search-form .gooey-input-bubble-surface {
+  color: #172018 !important;
+}
+html[data-theme="light"] :is(.form-fields label,.feedback-form label,.filter-label,.stage-control) {
+  color: var(--ink) !important;
+}
+html[data-theme="dark"] :is(.form-fields label,.feedback-form label,.filter-label,.stage-control) {
+  color: var(--ink) !important;
+}
+html[data-theme="light"] :is(.admin-run-status.success,.admin-run-status.failed,.admin-run-status.empty,.admin-error-note),
+html[data-theme="dark"] :is(.admin-run-status.success,.admin-run-status.failed,.admin-run-status.empty,.admin-error-note) {
+  color: inherit;
+}
+html[data-theme="light"] :is(.coaching-alert,.coaching-success),
+html[data-theme="dark"] :is(.coaching-alert,.coaching-success) {
+  background: var(--surface-muted);
+}
