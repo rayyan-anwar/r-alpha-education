@@ -33,7 +33,8 @@ export function ExamPreparationHub() {
   const [selected,setSelected]=useState("upsc-cse");
   const [targetDate,setTargetDate]=useState("");
   const [done,setDone]=useState<string[]>([]);
-  const [ready,setReady]=useState(false);\n  const [daysLeft,setDaysLeft]=useState<number|null>(null);
+  const [ready,setReady]=useState(false);
+  const [daysLeft,setDaysLeft]=useState<number|null>(null);
   useEffect(()=>{const timer=window.setTimeout(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const value=JSON.parse(raw);if(typeof value.selected==="string")setSelected(value.selected);if(typeof value.targetDate==="string"){setTargetDate(value.targetDate);setDaysLeft(Math.ceil((new Date(value.targetDate+"T23:59:59").getTime()-Date.now())/86400000));}if(Array.isArray(value.done))setDone(value.done.filter((x:unknown)=>typeof x==="string"));}}catch{}setReady(true);},0);return()=>window.clearTimeout(timer);},[]);
   useEffect(()=>{if(ready){try{localStorage.setItem(storageKey,JSON.stringify({selected,targetDate,done}));}catch{}}},[selected,targetDate,done,ready]);
   const filtered=useMemo(()=>pathways.filter(p=>(category==="All"||p.category===category)&&[p.name,p.category,p.level,p.authority,...p.subjects].join(" ").toLowerCase().includes(query.toLowerCase())),[category,query]);
