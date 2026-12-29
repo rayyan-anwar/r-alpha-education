@@ -1,4 +1,5 @@
 "use client";
+import "./exam-preparation-hub.css";
 
 import { useEffect, useMemo, useState } from "react";
 
