@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
-import {useCallback,useEffect,useMemo,useState,useSyncExternalStore,useRef} from "react";
+import {useCallback,useEffect,useMemo,useState,useSyncExternalStore} from "react"
 import {createBrowserClient} from "@supabase/ssr";
 import {InfinityMark} from "./infinity-mark";
 import {ThemeToggle} from "./site-effects";
