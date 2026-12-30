@@ -190,6 +190,7 @@ export function DigitalLibrarySearch() {
       const videoData = videoResult.status === "fulfilled" ? videoResult.value : { videos: [], error: "YouTube search is temporarily unavailable." };
       setPapers(catalogue.papers ?? []);
       setBooks(catalogue.books ?? []);
+      setHasMore(Boolean(catalogue.hasMore));
       setVideos(videoData.videos ?? []);
       const hasApiResults = Boolean(catalogue.papers?.length || catalogue.books?.length || videoData.videos?.length);
       const issues: string[] = [];
