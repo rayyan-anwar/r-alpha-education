@@ -1,7 +1,7 @@
 type RedisEnvelope<T> = { value: T };
 
 const redisConfig = () => ({
-  url: process.env.UPSTASH_REDIS_REST_URL?.replace(/\\/$/, ""),
+  url: process.env.UPSTASH_REDIS_REST_URL?.replace(/\/$/, ""),
   token: process.env.UPSTASH_REDIS_REST_TOKEN,
 });
 
