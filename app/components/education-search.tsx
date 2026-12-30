@@ -21,6 +21,7 @@ type CseWindow = Window & { google?: { search?: { cse?: { element?: {
 
 export function EducationSearch() {
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [mode, setMode] = useState<SearchMode>("all");
   const [results, setResults] = useState<Result[]>([]);
@@ -62,7 +63,7 @@ export function EducationSearch() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const q = query.trim().slice(0, 160);
+    const q = debouncedQuery.slice(0, 160);
     if (q.length < 2 || loading) return;
     setSubmitted(q);
     setSearchRun((value) => value + 1);
@@ -101,7 +102,7 @@ export function EducationSearch() {
       </div>
       <form className="education-search-form" onSubmit={submit} aria-busy={loading}>
         <input className="education-search-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search exams, scholarships, subjects, careers…" aria-label="Search education topics and resources" minLength={2} maxLength={160} />
-        <button type="submit" disabled={query.trim().length < 2 || loading}>{loading ? "Searching…" : "Search"}</button>
+        <button type="submit" disabled={query.trim().length < 2 || loading || debouncedQuery !== query.trim()}>{loading ? "Searching…" : "Search"}</button>
       </form>
       {mode === "trusted" && (
         <div className="trusted-source-chips">
