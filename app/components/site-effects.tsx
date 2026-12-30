@@ -43,8 +43,37 @@ export function ThemeToggle() {
     applyTheme(saved === "dark" ? "dark" : "light");
   }, []);
 
-  function toggleTheme() {
-    applyTheme(getThemeSnapshot() === "dark" ? "light" : "dark", true);
+  function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
+    const nextTheme: Theme = getThemeSnapshot() === "dark" ? "light" : "dark";
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion) {
+      applyTheme(nextTheme, true);
+      return;
+    }
+
+    const reveal = document.createElement("div");
+    reveal.className = "theme-origin-reveal";
+    reveal.setAttribute("aria-hidden", "true");
+    reveal.style.setProperty("--theme-origin-x", `${x}px`);
+    reveal.style.setProperty("--theme-origin-y", `${y}px`);
+    reveal.style.background = nextTheme === "dark" ? "#101812" : "#f8f8f3";
+    document.body.appendChild(reveal);
+
+    button.classList.add("theme-toggle-pressed");
+    window.requestAnimationFrame(() => {
+      reveal.classList.add("is-expanding");
+      applyTheme(nextTheme, true);
+    });
+
+    window.setTimeout(() => {
+      reveal.remove();
+      button.classList.remove("theme-toggle-pressed");
+    }, 760);
   }
 
   return (
