@@ -36,8 +36,7 @@ export default async function DashboardPage() {
         const assignmentList = assignmentRows ?? [];
         const studentIds = [...new Set(enrollmentRows.map((item) => item.user_id))];
         const assignmentIds = assignmentList.map((item) => item.id);
-        const [{ data: studentProfiles }, { data: submissionRows }, { data: sectionRows }] = await Promise.all([
-          studentIds.length ? supabase.from("profiles").select("id,display_name,state,education_level").in("id", studentIds) : Promise.resolve({ data: [] }),
+        const [{ data: submissionRows }, { data: sectionRows }] = await Promise.all([
           assignmentIds.length ? supabase.from("assignment_submissions").select("id,assignment_id,student_id,status,score,submitted_at").in("assignment_id", assignmentIds).order("submitted_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
           supabase.from("course_sections").select("id,course_id").in("course_id", courseIds),
         ]);
@@ -53,7 +52,7 @@ export default async function DashboardPage() {
         const { data: viewProfiles } = viewerIds.length
           ? await supabase.from("profiles").select("id,display_name,state,education_level").in("id", viewerIds)
           : { data: [] };
-        const profileMap = new Map((viewProfiles ?? studentProfiles ?? []).map((item) => [item.id, item]));
+        const profileMap = new Map((viewProfiles ?? []).map((item) => [item.id, item]));
         const courseMap = new Map(courseRows.map((item) => [item.id, item]));
         const lessonMap = new Map((lessonRows ?? []).map((item) => [item.id, item]));
         const contentViews = (viewRows ?? []).map((item) => {
