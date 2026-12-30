@@ -3154,30 +3154,17 @@ html[data-theme="dark"] :is(.coaching-alert,.coaching-success) {
 .digital-library-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px 0;border-top:1px solid var(--line)}.digital-library-pagination span{font-size:10px;color:var(--muted)}.digital-library-pagination button{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:11px 16px;font:700 10px Arial,sans-serif;cursor:pointer}.digital-library-pagination button:disabled{opacity:.55;cursor:wait}
 
 
-/* Slow, button-originating theme reveal. View Transitions preserve the old page
-   as a snapshot while the new theme is uncovered progressively from the control. */
-@property --theme-reveal-radius{
-  syntax:"<length>";
-  inherits:false;
-  initial-value:0px;
-}
-::view-transition-group(root){animation-duration:2.25s}
-::view-transition-new(root){animation:none}
-::view-transition-old(root){
-  animation:ra-theme-old-reveal 2.25s cubic-bezier(.2,.72,.18,1) both;
+/* The incoming theme grows directly out of the theme control.
+   Keep the outgoing snapshot still, then expand the new page from the button centre. */
+::view-transition-group(root){animation:none}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){
+  animation:ra-theme-button-ripple 3.4s cubic-bezier(.16,.76,.18,1) both;
   transform-origin:var(--theme-origin-x) var(--theme-origin-y);
 }
-@keyframes ra-theme-old-reveal{
-  from{
-    --theme-reveal-radius:0px;
-    mask-image:radial-gradient(circle at var(--theme-origin-x) var(--theme-origin-y),
-      transparent 0,transparent var(--theme-reveal-radius),#000 calc(var(--theme-reveal-radius) + 2px));
-  }
-  to{
-    --theme-reveal-radius:160vmax;
-    mask-image:radial-gradient(circle at var(--theme-origin-x) var(--theme-origin-y),
-      transparent 0,transparent var(--theme-reveal-radius),#000 calc(var(--theme-reveal-radius) + 2px));
-  }
+@keyframes ra-theme-button-ripple{
+  from{clip-path:circle(0px at var(--theme-origin-x) var(--theme-origin-y))}
+  to{clip-path:circle(160vmax at var(--theme-origin-x) var(--theme-origin-y))}
 }
 .theme-toggle{
   position:relative;overflow:hidden;
