@@ -67,7 +67,7 @@ export function ThemeToggle() {
     if (typeof root.startViewTransition === "function") {
       const transition = root.startViewTransition(() => applyTheme(nextTheme, true));
       transition.finished.finally(() => button.classList.remove("theme-toggle-pressed"));
-      window.setTimeout(() => button.classList.remove("theme-toggle-pressed"), 3500);
+      window.setTimeout(() => button.classList.remove("theme-toggle-pressed"), 5300);
       return;
     }
 
@@ -76,7 +76,7 @@ export function ThemeToggle() {
     window.setTimeout(() => {
       root.classList.remove("theme-transitioning");
       button.classList.remove("theme-toggle-pressed");
-    }, 2900);
+    }, 4900);
   }
 
   return (
