@@ -3159,7 +3159,7 @@ html[data-theme="dark"] :is(.coaching-alert,.coaching-success) {
 ::view-transition-group(root){animation:none}
 ::view-transition-old(root){animation:none}
 ::view-transition-new(root){
-  animation:ra-theme-button-ripple 3.4s cubic-bezier(.16,.76,.18,1) both;
+  animation:ra-theme-button-ripple 5.2s cubic-bezier(.16,.76,.18,1) both;
   transform-origin:var(--theme-origin-x) var(--theme-origin-y);
 }
 @keyframes ra-theme-button-ripple{
@@ -3184,7 +3184,7 @@ html[data-theme="dark"] :is(.coaching-alert,.coaching-success) {
 html.theme-transitioning,html.theme-transitioning *,
 html.theme-transitioning *::before,html.theme-transitioning *::after{
   transition-property:background-color,color,border-color,outline-color,box-shadow,fill,stroke;
-  transition-duration:2.8s;
+  transition-duration:4.8s;
   transition-timing-function:cubic-bezier(.16,.76,.18,1);
 }
 @media(prefers-reduced-motion:reduce){
