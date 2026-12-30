@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { redisGet, redisSet } from "@/lib/redis-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -37,14 +38,18 @@ function safeHttpUrl(value?: string) {
 
 export async function GET(request: NextRequest) {
   const q = (request.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 120);
-  if (q.length < 2) return NextResponse.json({ papers: [], books: [] });
+  const page = Math.min(100, Math.max(1, Number(request.nextUrl.searchParams.get("page")) || 1));
+  if (q.length < 2) return NextResponse.json({ papers: [], books: [], page, hasMore: false });
+  const cacheKey = "library-search:v2:" + encodeURIComponent(q.toLowerCase()) + ":" + page;
+  const cached = await redisGet<{ papers: unknown[]; books: unknown[]; availability: { papers: boolean; books: boolean }; note: string; page: number; hasMore: boolean }>(cacheKey);
+  if (cached) return NextResponse.json(cached, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600", "X-Cache": "REDIS-HIT" } });
 
   const [paperResult, bookResult] = await Promise.allSettled([
     fetch("https://api.openalex.org/works?" + new URLSearchParams({
-      search: q, per_page: "10",
+      search: q, per_page: "10", page: String(page),
     }), { headers: { "User-Agent": "R-Alpha-Education/1.0 (student resource discovery)" }, next: { revalidate: 1800 }, signal: AbortSignal.timeout(12000) }),
     fetch("https://openlibrary.org/search.json?" + new URLSearchParams({
-      q, limit: "10", fields: "key,title,author_name,first_publish_year,edition_key,cover_i",
+      q, limit: "10", page: String(page), fields: "key,title,author_name,first_publish_year,edition_key,cover_i",
     }), { next: { revalidate: 1800 }, signal: AbortSignal.timeout(9000) }),
   ]);
 
@@ -68,7 +73,7 @@ export async function GET(request: NextRequest) {
 
   if (paperResult.status !== "fulfilled" || !paperResult.value.ok || papers.length === 0) {
     try {
-      const crossrefResponse = await fetch("https://api.crossref.org/works?" + new URLSearchParams({ query: q, rows: "10", select: "DOI,title,author,published,URL" }), {
+      const crossrefResponse = await fetch("https://api.crossref.org/works?" + new URLSearchParams({ query: q, rows: "10", offset: String((page - 1) * 10), select: "DOI,title,author,published,URL" }), {
         headers: { "User-Agent": "R-Alpha-Education/1.0 (mailto:hello@r-alpha.education)" },
         next: { revalidate: 1800 }, signal: AbortSignal.timeout(10000),
       });
@@ -103,12 +108,15 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  return NextResponse.json({
-    papers, books,
+  const payload = {
+    papers, books, page,
+    hasMore: papers.length === 10 || books.length === 10,
     availability: {
       papers: papers.length > 0,
       books: bookResult.status === "fulfilled" && bookResult.value.ok,
     },
     note: "Research metadata is supplied by OpenAlex or Crossref; book metadata is supplied by Open Library. Access and reuse rights remain with each publisher or rights holder.",
-  }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
+  };
+  await redisSet(cacheKey, payload, 900);
+  return NextResponse.json(payload, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600", "X-Cache": "MISS" } });
 }
