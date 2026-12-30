@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSign } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { redisGet, redisSet } from "@/lib/redis-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -264,13 +265,16 @@ export async function GET(request: NextRequest) {
   const mode = request.nextUrl.searchParams.get("mode") === "trusted" ? "trusted" : "all";
   const trustedOnly = mode === "trusted";
   if (query.length < 2) return NextResponse.json({ configured: true, results: [] });
+  const cacheKey = "education-search:v2:" + mode + ":" + encodeURIComponent(query.toLowerCase());
+  const cached = await redisGet<{ configured: boolean; results: SearchResult[] }>(cacheKey);
+  if (cached) return NextResponse.json(cached, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600", "X-Cache": "REDIS-HIT" } });
 
   const key = process.env.GOOGLE_CSE_API_KEY;
   const cx = process.env.GOOGLE_CSE_ID;
   if (key && cx) {
     try {
       const results = await googleCseSearch(query, key, cx, trustedOnly);
-      if (results.length) return NextResponse.json({ configured: true, results });
+      if (results.length) { const payload = { configured: true, results }; await redisSet(cacheKey, payload, 180); return NextResponse.json(payload, { headers: { "Cache-Control": "public, s-maxage=180, stale-while-revalidate=900", "X-Cache": "MISS" } }); }
     } catch (error) {
       console.error("Programmable search fallback", error instanceof Error ? error.message : "unknown");
     }
@@ -279,7 +283,7 @@ export async function GET(request: NextRequest) {
   if (trustedOnly) {
     try {
       const results = await vertexTrustedSearch(query);
-      if (results?.length) return NextResponse.json({ configured: true, results }, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } });
+      if (results?.length) { const payload = { configured: true, results }; await redisSet(cacheKey, payload, 180); return NextResponse.json(payload, { headers: { "Cache-Control": "public, s-maxage=180, stale-while-revalidate=900", "X-Cache": "MISS" } }); }
     } catch (error) {
       console.error("Trusted-source search fallback", error instanceof Error ? error.message : "unknown");
     }
@@ -287,7 +291,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const results = await databaseSearch(query, trustedOnly, request.nextUrl.origin);
-    return NextResponse.json({ configured: true, results }, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } });
+    const payload = { configured: true, results };
+    await redisSet(cacheKey, payload, 180);
+    return NextResponse.json(payload, { headers: { "Cache-Control": "public, s-maxage=180, stale-while-revalidate=900", "X-Cache": "MISS" } });
   } catch (error) {
     console.error("Education database search error", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ configured: false, results: [], error: "Search is temporarily unavailable." }, { status: 503 });
