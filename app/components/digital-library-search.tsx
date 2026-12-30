@@ -158,7 +158,7 @@ export function DigitalLibrarySearch() {
     const baseQuery = query.trim().slice(0, 120);
     if (baseQuery.length < 2) return;
     const refinements = [selectedClass, selectedSubject, selectedLanguage].filter(Boolean);
-    const q = [baseQuery, ...refinements].join(" ").slice(0, 180);
+    const q = (requestedPage > 1 ? baseQuery : [baseQuery, ...refinements].join(" ")).slice(0, 180);
     setSearchRun((current) => current + 1);
     setSubmitted(q); setBusy(true); setMessage(""); setActivePdf(null);
     setPapers([]); setBooks([]); setVideos([]);
