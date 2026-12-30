@@ -46,6 +46,7 @@ function CountUp({ value }: { value: number }) {
 
 export function DigitalLibrarySearch() {
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("");
@@ -224,7 +225,7 @@ export function DigitalLibrarySearch() {
     <form className={`digital-library-form${busy ? " is-loading" : ""}`} onSubmit={search} aria-busy={busy}>
       <div className="digital-library-query-row">
         <input className="digital-library-native-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try: Class 10 Physics, photosynthesis, machine learning…" aria-label="Search books, videos and research resources" autoComplete="off" minLength={2} />
-        <button className="digital-library-submit" type="submit" disabled={busy || query.trim().length < 2}>{busy ? "Searching…" : "Search library"}</button>
+        <button className="digital-library-submit" type="submit" disabled={busy || query.trim().length < 2 || debouncedQuery !== query.trim()}>{busy ? "Searching…" : "Search library"}</button>
       </div>
       <div className="digital-library-filter-grid" aria-label="Refine learning search">
         <label>Class / level<select value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="">All classes / levels</option>{["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Competitive exams"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
