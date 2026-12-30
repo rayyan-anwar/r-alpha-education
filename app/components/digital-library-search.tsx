@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- These images use user/provider-controlled remote URLs; keep native loading and avoid remote image-host allowlisting. */
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
 type Book = { key: string; title: string; authors: string; year?: number; url: string; cover?: string };
 type Video = { id: string; title: string; description: string; channel: string; publishedAt: string; thumbnail: string };
-type SearchPayload = { papers?: Paper[]; books?: Book[]; availability?: { papers?: boolean; books?: boolean }; note?: string };
+type SearchPayload = { papers?: Paper[]; books?: Book[]; page?: number; hasMore?: boolean; availability?: { papers?: boolean; books?: boolean }; note?: string };
 type VideoPayload = { configured?: boolean; videos?: Video[]; error?: string };
 type Tab = "all" | "videos" | "books" | "papers" | "pdf";
 
@@ -51,6 +52,8 @@ export function DigitalLibrarySearch() {
   const [provider, setProvider] = useState("all");
   const [submitted, setSubmitted] = useState("");
   const [searchRun, setSearchRun] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
   const [papers, setPapers] = useState<Paper[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
@@ -164,7 +167,7 @@ export function DigitalLibrarySearch() {
       const needsVideos = provider === "all" || provider === "youtube";
       const [catalogueResult, videoResult] = await Promise.allSettled([
         needsCatalogue
-          ? fetch("/api/library-search?q=" + encodeURIComponent(q), { cache: "no-store", signal: AbortSignal.timeout(18000) }).then(async (response) => {
+          ? fetch("/api/library-search?q=" + encodeURIComponent(q) + "&page=" + requestedPage, { cache: "force-cache", signal: AbortSignal.timeout(18000) }).then(async (response) => {
               if (!response.ok) throw new Error("Book and research search is temporarily unavailable.");
               return await response.json() as SearchPayload;
             })
@@ -253,7 +256,7 @@ export function DigitalLibrarySearch() {
       {providerIs("youtube") && filtered.videos.length === 0 && !busy && <section className="digital-library-group digital-library-youtube-fallback"><h3>YouTube lesson search</h3><p>Direct video search is available even when the YouTube Data API is not configured. Results open on YouTube and are provided by the original creators.</p><a className="youtube-action" href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(submitted)} target="_blank" rel="noopener noreferrer">▶ Search on YouTube ↗</a></section>}
       {providerIs("openlibrary") && show("books") && filtered.books.length > 0 && <section className="digital-library-group"><h3>Books & e-books <span><CountUp value={filtered.books.length} /></span></h3><div className="digital-library-list">
         {filtered.books.map((book) => <article className="digital-library-item reveal-on-scroll" key={book.key}>
-          {book.cover ? <img src={book.cover} alt="" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
+          {book.cover ? <Image src={book.cover} alt="" width={84} height={112} sizes="84px" loading="lazy" /> : <div className="digital-library-book-placeholder">BOOK</div>}
           <div className="digital-library-book-copy"><div className="digital-library-card-title"><h4>{book.title}</h4><button className={`library-heart${favourites.includes("book:" + book.key) ? " is-favourite" : ""}`} type="button" aria-label={favourites.includes("book:" + book.key) ? "Remove book from favourites" : "Save book to favourites"} aria-pressed={favourites.includes("book:" + book.key)} onClick={() => toggleFavourite("book:" + book.key)}>♥</button></div><p>{book.authors}{book.year ? " · " + book.year : ""}</p><div className="digital-library-item-actions"><a href={book.url} target="_blank" rel="noopener noreferrer">View catalogue record ↗</a><button className={`library-add-button${flyingBook === book.key ? " is-flying" : ""}`} type="button" onClick={() => addToReadingList(book)} disabled={readingList.some((item) => item.key === book.key)}>{readingList.some((item) => item.key === book.key) ? "Added to reading list" : "＋ Add to reading list"}</button></div></div>
         </article>)}
       </div></section>}
@@ -268,6 +271,7 @@ export function DigitalLibrarySearch() {
         {activePdf && <div className="digital-library-pdf-viewer"><div><strong>{activePdf.title}</strong><button type="button" onClick={() => setActivePdf(null)}>Close reader</button></div><iframe src={activePdf.pdf} title={"PDF preview: " + activePdf.title} loading="lazy" /><a href={activePdf.pdf} target="_blank" rel="noopener noreferrer">Open original PDF ↗</a></div>}
         <div className="digital-library-pdf-links">{filtered.pdfs.map((paper) => <button type="button" key={paper.id} onClick={() => setActivePdf(paper)}>{paper.title} <span>Read PDF</span></button>)}</div>
       </section>}
+      {hasMore && (provider === "all" || provider === "openlibrary" || provider === "openalex") && <div className="digital-library-pagination"><span>Page {page}</span><button type="button" disabled={busy} onClick={() => void search(undefined, page + 1)}>Load more resources</button></div>}
       {(provider === "all" ? !filtered.videos.length && !filtered.books.length && !filtered.papers.length : provider === "openlibrary" ? !filtered.books.length : provider === "openalex" ? !filtered.papers.length : false) && !busy && <p className="digital-library-empty">No results in the selected catalogues for this search.</p>}
     </div>}
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
