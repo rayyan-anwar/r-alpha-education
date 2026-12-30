@@ -51,29 +51,32 @@ export function ThemeToggle() {
     const y = rect.top + rect.height / 2;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    button.classList.add("theme-toggle-pressed");
     if (reducedMotion) {
       applyTheme(nextTheme, true);
+      window.setTimeout(() => button.classList.remove("theme-toggle-pressed"), 220);
       return;
     }
 
-    const reveal = document.createElement("div");
-    reveal.className = "theme-origin-reveal";
-    reveal.setAttribute("aria-hidden", "true");
-    reveal.style.setProperty("--theme-origin-x", `${x}px`);
-    reveal.style.setProperty("--theme-origin-y", `${y}px`);
-    reveal.style.background = nextTheme === "dark" ? "#101812" : "#f8f8f3";
-    document.body.appendChild(reveal);
+    const root = document.documentElement as HTMLElement & {
+      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+    };
+    root.style.setProperty("--theme-origin-x", `${x}px`);
+    root.style.setProperty("--theme-origin-y", `${y}px`);
 
-    button.classList.add("theme-toggle-pressed");
-    window.requestAnimationFrame(() => {
-      reveal.classList.add("is-expanding");
-      applyTheme(nextTheme, true);
-    });
+    if (typeof root.startViewTransition === "function") {
+      const transition = root.startViewTransition(() => applyTheme(nextTheme, true));
+      transition.finished.finally(() => button.classList.remove("theme-toggle-pressed"));
+      window.setTimeout(() => button.classList.remove("theme-toggle-pressed"), 2300);
+      return;
+    }
 
+    root.classList.add("theme-transitioning");
+    applyTheme(nextTheme, true);
     window.setTimeout(() => {
-      reveal.remove();
+      root.classList.remove("theme-transitioning");
       button.classList.remove("theme-toggle-pressed");
-    }, 760);
+    }, 1900);
   }
 
   return (
