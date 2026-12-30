@@ -30,6 +30,11 @@ export function EducationSearch() {
   const [searchRun, setSearchRun] = useState(0);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
     const scriptId = "r-alpha-google-cse-script";
     if (document.getElementById(scriptId)) return;
     const script = document.createElement("script");
