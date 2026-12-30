@@ -3184,8 +3184,8 @@ html[data-theme="dark"] :is(.coaching-alert,.coaching-success) {
 html.theme-transitioning,html.theme-transitioning *,
 html.theme-transitioning *::before,html.theme-transitioning *::after{
   transition-property:background-color,color,border-color,outline-color,box-shadow,fill,stroke;
-  transition-duration:1.8s;
-  transition-timing-function:cubic-bezier(.2,.72,.18,1);
+  transition-duration:2.8s;
+  transition-timing-function:cubic-bezier(.16,.76,.18,1);
 }
 @media(prefers-reduced-motion:reduce){
   ::view-transition-group(root),::view-transition-old(root){animation:none!important}
