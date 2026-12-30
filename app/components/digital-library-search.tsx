@@ -66,6 +66,11 @@ export function DigitalLibrarySearch() {
   const [flyingBook, setFlyingBook] = useState<string | null>(null);
   const [favourites, setFavourites] = useState<string[]>([]);
   useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
     const restoreSavedResources = () => {
       try {
         const saved = JSON.parse(window.localStorage.getItem("r-alpha-library-list") || "[]") as Book[];
@@ -154,13 +159,14 @@ export function DigitalLibrarySearch() {
     document.body.appendChild(script);
   }, []);
 
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const baseQuery = query.trim().slice(0, 120);
+  async function search(event?: FormEvent<HTMLFormElement>, requestedPage = 1) {
+    event?.preventDefault();
+    const baseQuery = (requestedPage > 1 ? submitted : debouncedQuery).trim().slice(0, 120);
     if (baseQuery.length < 2) return;
     const refinements = [selectedClass, selectedSubject, selectedLanguage].filter(Boolean);
     const q = (requestedPage > 1 ? baseQuery : [baseQuery, ...refinements].join(" ")).slice(0, 180);
     setSearchRun((current) => current + 1);
+    setPage(requestedPage);
     setSubmitted(q); setBusy(true); setMessage(""); setActivePdf(null);
     setPapers([]); setBooks([]); setVideos([]);
     try {
