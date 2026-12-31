@@ -23,7 +23,7 @@ function noticeCategory(title: string) {
 
 function isOfficialIssuer(sourceName: string | null) {
   const source = (sourceName ?? "").trim();
-  return /^(?:union public service commission|upsc|staff selection commission|ssc|national testing agency|nta|institute of banking personnel selection|ibps|railway recruitment boards?|rrb|national career service|national scholarship portal|ugc|aicte|ctet|cbse)(?:\\s+(?:official|notice|rss|api|feed|calendar|source|board|website|examination))*$/i.test(source);
+  return /^(?:union public service commission|upsc|staff selection commission|ssc|national testing agency|nta|institute of banking personnel selection|ibps|railway recruitment boards?|rrb|national career service|national scholarship portal|ugc|aicte|ctet|cbse)(?:\s+(?:official|notice|rss|api|feed|calendar|source|board|website|examination))*$/i.test(source);
 }
 
 const pathways = [
