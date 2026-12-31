@@ -12,12 +12,18 @@ function noticeCategory(title: string) {
   const clean = title.replace(/sarkari\s*result/gi, " ").replace(/sarkariresult/gi, " ");
   if (/admit.?card|hall.?ticket|call.?letter|e-admit/i.test(clean)) return "Admit card";
   if (/answer.?key|response.?sheet|objection|challenge/i.test(clean)) return "Answer key";
+  if (/exam.?city|city.?intimation/i.test(clean)) return "Exam city";
   if (/(^|[^a-z])result([^a-z]|$)|score.?card|merit.?list|selection.?list/i.test(clean)) return "Result";
   if (/scholarship|fellowship|stipend/i.test(clean)) return "Scholarship";
   if (/admission|counselling|counseling|seat.?allotment|entrance/i.test(clean)) return "Admission";
   if (/exam.?calendar|exam.?date|timetable|time.?table|schedule|postpon/i.test(clean)) return "Exam schedule";
   if (/recruitment|vacan|apply.?online|application|online.?form|walk.?in|walkin/i.test(clean)) return "Recruitment";
   return "Other notice";
+}
+
+function isOfficialIssuer(sourceName: string | null) {
+  const source = (sourceName ?? "").trim();
+  return /^(?:union public service commission|upsc|staff selection commission|ssc|national testing agency|nta|institute of banking personnel selection|ibps|railway recruitment boards?|rrb|national career service|national scholarship portal|ugc|aicte|ctet|cbse)$/i.test(source);
 }
 
 const pathways = [
@@ -77,8 +83,8 @@ export default async function Home() {
     <section className="home-notification-feed page-wrap" aria-labelledby="home-notification-title">
       <div className="home-notification-heading"><div><span className="eyebrow">LATEST UPDATES</span><h2 id="home-notification-title">Notices that <em>matter.</em></h2></div><Link href="/exam-updates" className="underlined-link">View all updates ↗</Link></div>
       {notices.length > 0 ? <div className="home-notification-list">{notices.map((notice) => <article className="home-notification-item" key={notice.id}>
-        <div><span className="home-notification-category">{noticeCategory(notice.title)}</span><h3>{notice.title}</h3><p>{notice.source_name || "Original source"}{notice.published_at ? " · " + new Date(notice.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""}</p></div>
-        {notice.original_url && <a href={notice.original_url} target="_blank" rel="noopener noreferrer" aria-label={"Open original notice: " + notice.title}>Open notice ↗</a>}
+        <div><span className="home-notification-category">{noticeCategory(notice.title)} · {isOfficialIssuer(notice.source_name) ? "Official issuer" : "Third-party lead"}</span><h3>{notice.title}</h3><p>{notice.source_name || "Source not identified"}{notice.published_at ? " · " + new Date(notice.published_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }) : ""}{!isOfficialIssuer(notice.source_name) ? " · Discovery only. Verify details with the issuing authority." : ""}</p></div>
+        {notice.original_url && <a href={notice.original_url} target="_blank" rel="noopener noreferrer" aria-label={"Open source link: " + notice.title}>{isOfficialIssuer(notice.source_name) ? "Open official notice ↗" : "Open discovery result ↗"}</a>}
       </article>)}</div> : <p className="home-notification-empty">No new notices are available right now. Check the updates page for the latest published information.</p>}
     </section>
 
