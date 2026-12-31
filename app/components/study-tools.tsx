@@ -21,7 +21,7 @@ const unitGroups = {
   Data: { B: 1, KB: 1000, MB: 1000000, GB: 1000000000, KiB: 1024, MiB: 1048576, GiB: 1073741824 },
 } as const;
 
-type UnitGroup = keyof typeof unitGroups;
+type UnitGroup = keyof typeof unitGroups | "Temperature";
 type Flashcard = { id: number; front: string; back: string };
 
 function convert(value: number, group: UnitGroup, from: string, to: string) {
@@ -48,6 +48,7 @@ export function StudyTools() {
   const [toUnit, setToUnit] = useState("m");
   const [writing, setWriting] = useState("");
   const [cards, setCards] = useState<Flashcard[]>([]);
+  const [cardsReady, setCardsReady] = useState(false);
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [cardIndex, setCardIndex] = useState(0);
@@ -74,11 +75,12 @@ export function StudyTools() {
     if (saved) {
       try { const parsed = JSON.parse(saved) as Flashcard[]; if (Array.isArray(parsed)) setCards(parsed); } catch { /* ignore invalid local data */ }
     }
+    setCardsReady(true);
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem("ra-study-flashcards-v1", JSON.stringify(cards));
-  }, [cards]);
+    if (cardsReady) window.localStorage.setItem("ra-study-flashcards-v1", JSON.stringify(cards));
+  }, [cards, cardsReady]);
 
   const unitOptions = unitGroup === "Temperature" ? ["°C", "°F", "K"] : Object.keys(unitGroups[unitGroup]);
   const converted = useMemo(() => convert(Number(unitValue), unitGroup, fromUnit, toUnit), [unitValue, unitGroup, fromUnit, toUnit]);
