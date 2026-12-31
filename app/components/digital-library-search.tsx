@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- These images use user/provider-controlled remote URLs; keep native loading and avoid remote image-host allowlisting. */
 "use client";
 
 import Image from "next/image";
