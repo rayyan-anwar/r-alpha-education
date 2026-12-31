@@ -3191,3 +3191,82 @@ html.theme-transitioning *::before,html.theme-transitioning *::after{
   ::view-transition-group(root),::view-transition-old(root){animation:none!important}
   .theme-toggle,.theme-toggle span{transition:none!important}
 }
+
+
+/* R-Alpha Education theme consistency patch
+   One token system drives public pages, account screens and student workspaces. */
+html[data-theme="light"]{
+  color-scheme:light;
+  --ink:#202820;--muted:#687268;--paper:#f8f8f3;--white:#fff;
+  --line:#dfe4da;--forest:#203b30;--moss:#74875d;--pale:#edf0e8;
+  --surface:#fff;--surface-muted:#edf0e8;--wash:#edf0e8;--accent:#74875d;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#edf2e9;--muted:#a8b5a8;--paper:#101812;--white:#17231b;
+  --line:#304234;--forest:#c5d3b2;--moss:#a9bd8d;--pale:#1b2920;
+  --surface:#17231b;--surface-muted:#1b2920;--wash:#1b2920;--accent:#c5d3b2;
+}
+html[data-theme] body{background:var(--paper);color:var(--ink);transition:background-color .55s ease,color .55s ease}
+html[data-theme] body:has(.student-sidebar){background:var(--paper);color:var(--ink)}
+html[data-theme] .site-header{background:color-mix(in srgb,var(--paper) 94%,transparent);border-color:var(--line);color:var(--ink)}
+html[data-theme] .wordmark-type{color:var(--ink)}
+html[data-theme] .wordmark-type small{color:var(--muted)}
+html[data-theme] .main-nav a,html[data-theme] .header-action{color:var(--muted)}
+html[data-theme] .header-action,html[data-theme] .theme-toggle{border-color:var(--line);color:var(--ink);background:var(--surface)}
+html[data-theme] .home-hero h1,html[data-theme] .page-hero h1,html[data-theme] .section-intro h2,html[data-theme] .source-copy h2,
+html[data-theme] .auth-card h1,html[data-theme] .account-page>h1,html[data-theme] .practice-heading h2,html[data-theme] .practice-sidebar h2{color:var(--ink)}
+html[data-theme] .hero-kicker,html[data-theme] .eyebrow,html[data-theme] .aside-label,html[data-theme] .pathway-number,html[data-theme] .directory-number{color:var(--accent)}
+html[data-theme] .hero-intro,html[data-theme] .page-lead,html[data-theme] .section-intro>p,html[data-theme] .source-copy>p,
+html[data-theme] .pathway-description,html[data-theme] .teacher-card p,html[data-theme] .course-card>p,html[data-theme] .detail-grid p{color:var(--muted)}
+html[data-theme] .hero-aside p,html[data-theme] .pathway-title,html[data-theme] .source-directory>a,html[data-theme] .course-card h2,
+html[data-theme] .teacher-card h2,html[data-theme] .detail-grid h3{color:var(--ink)}
+html[data-theme] .pathway-list,html[data-theme] .pathway-row,html[data-theme] .source-directory,html[data-theme] .source-directory>a,
+html[data-theme] .page-hero,html[data-theme] .detail-grid,html[data-theme] .detail-grid article+article{border-color:var(--line)}
+html[data-theme] .pathway-row:hover,html[data-theme] .source-directory>a:hover{background:color-mix(in srgb,var(--surface-muted) 70%,transparent)}
+html[data-theme] .detail-grid article,html[data-theme] .teacher-card,html[data-theme] .course-card,html[data-theme] .account-grid>a,
+html[data-theme] .auth-card,html[data-theme] .passport-form,html[data-theme] .question-bank,html[data-theme] .question-source-card,
+html[data-theme] .partner-form-card,html[data-theme] .partner-ad-card,html[data-theme] .youtube-video-card,
+html[data-theme] .practice-sidebar,html[data-theme] .teacher-section{background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme] .status-note,html[data-theme] .workspace-notice,html[data-theme] .calendar-empty,html[data-theme] .policy-review-note{
+  background:var(--surface-muted);color:var(--ink);border-color:var(--line)
+}
+html[data-theme] .status-note p,html[data-theme] .workspace-notice span,html[data-theme] .calendar-empty p{color:var(--muted)}
+html[data-theme] input,html[data-theme] select,html[data-theme] textarea{
+  background:var(--surface);color:var(--ink);border-color:var(--line)
+}
+html[data-theme] input::placeholder,html[data-theme] textarea::placeholder{color:var(--muted);opacity:1}
+html[data-theme] .practice-options label,html[data-theme] .bank-options label{background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme] .practice-explanation{background:var(--surface-muted);color:var(--muted)}
+html[data-theme] .site-footer{background:#172d24;color:#f3f3e9}
+html[data-theme] .site-footer>p,html[data-theme] .site-footer>small{color:#bdc8bd}
+html[data-theme] .principle-band{background:#203b30;color:#f5f4eb}
+html[data-theme] .principle-inner>p{color:#d1d9cf}
+html[data-theme="dark"] .site-footer{background:#09110c;color:#edf2e9;border-color:var(--line)}
+html[data-theme="dark"] .principle-band{background:linear-gradient(135deg,#17291d,#101812);border-color:var(--line)}
+html[data-theme="dark"] .button-dark{background:var(--forest);color:#142017;border-color:var(--forest)}
+html[data-theme="dark"] .button-dark span{color:#142017}
+html[data-theme="light"] .button-dark{background:var(--forest);color:#fff;border-color:var(--forest)}
+html[data-theme="dark"] .wordmark-symbol,html[data-theme="dark"] .footer-wordmark .wordmark-symbol{background:var(--moss);color:#142017}
+html[data-theme="light"] body:has(.student-sidebar) .student-sidebar{background:#203b30;color:#f3f3e9}
+html[data-theme="dark"] body:has(.student-sidebar) .student-sidebar{background:#17291d;color:#edf2e9}
+html[data-theme="light"] body:has(.student-sidebar) .student-sidebar a{color:#d6ded4}
+html[data-theme="dark"] body:has(.student-sidebar) .student-sidebar a{color:#dce7d8}
+html[data-theme="light"] body:has(.student-sidebar) .live-command-centre,
+html[data-theme="dark"] body:has(.student-sidebar) .live-command-centre{color:#e9edf4}
+html[data-theme="light"] body:has(.student-sidebar) .live-command-centre{border-color:rgba(197,164,105,.42)}
+html[data-theme="light"] body:has(.student-sidebar) .site-header{background:rgba(248,248,243,.96);color:#202820}
+html[data-theme="dark"] body:has(.student-sidebar) .site-header{background:rgba(16,24,18,.94);color:#edf2e9}
+html[data-theme] .floating-feedback-link{background:var(--forest);color:#fff;border-color:var(--moss)}
+html[data-theme="dark"] .floating-feedback-link{background:var(--moss);color:#142017}
+html[data-theme] .theme-toggle{transition:background-color .45s ease,color .45s ease,border-color .45s ease,transform .2s ease}
+@media(prefers-reduced-motion:reduce){html[data-theme] body{transition:none}}
+@supports (view-transition-name:root){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:none}
+  ::view-transition-new(root){animation:ra-theme-reveal 4.8s cubic-bezier(.2,.72,.18,1) both}
+  @keyframes ra-theme-reveal{
+    from{clip-path:circle(0 at var(--theme-origin-x,50%) var(--theme-origin-y,50%))}
+    to{clip-path:circle(150vmax at var(--theme-origin-x,50%) var(--theme-origin-y,50%))}
+  }
+}
