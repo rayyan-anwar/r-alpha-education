@@ -29,6 +29,7 @@ function isOfficialIssuer(sourceName: string | null) {
 const pathways = [
   { n: "01", title: "Learn", desc: "Find courses, classes and study material in one place.", href: "/learn", action: "Start learning" },
   { n: "02", title: "Practice", desc: "Try questions, revise topics and check your answers.", href: "/practice", action: "Start practicing" },
+  { n: "03", title: "Free study tools", desc: "Use a focus timer, unit converter, flashcards and writing helpers.", href: "/tools", action: "Open free tools" },
   { n: "03", title: "Exams", desc: "Find exam notices, admit cards, results and important dates.", href: "/exam-updates", action: "Find exam updates" },
   { n: "04", title: "Opportunities", desc: "Explore jobs, admissions and scholarships with original sources.", href: "/opportunities", action: "Explore opportunities" },
 ];
