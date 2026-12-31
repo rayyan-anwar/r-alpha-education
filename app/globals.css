@@ -3270,3 +3270,33 @@ html[data-theme] .theme-toggle{transition:background-color .45s ease,color .45s 
     to{clip-path:circle(150vmax at var(--theme-origin-x,50%) var(--theme-origin-y,50%))}
   }
 }
+
+
+/* Final mobile header spacing and dark-green control token alignment. */
+html[data-theme="dark"]{
+ --surface-raised:#223128;
+ --control-bg:#152019;
+ --control-border:#465849;
+ --control-text:#edf2eb;
+ --theme-focus:#a9bd8d;
+}
+html[data-theme="light"]{
+ --surface-raised:#fff;
+ --control-bg:#fff;
+ --control-border:#cbd3c5;
+ --control-text:#202820;
+ --theme-focus:#547a48;
+}
+@media(max-width:600px){
+ .floating-header-actions{top:62px!important;right:12px!important;gap:6px!important}
+ .floating-header-actions .header-action{padding:8px 10px!important;font-size:9px!important}
+ .floating-header-actions .theme-toggle{min-height:34px!important;padding:6px 9px!important}
+ .home-hero{padding-top:118px!important}
+}
+@media(max-width:380px){
+ .floating-header-actions{top:60px!important;right:10px!important;gap:4px!important}
+ .floating-header-actions .header-action{padding:7px 8px!important;font-size:8px!important}
+ .floating-header-actions .theme-toggle{min-height:32px!important;padding:5px 8px!important}
+ .floating-brand{max-width:calc(100vw - 160px)}
+ .floating-brand .wordmark-type{font-size:8px!important}
+}
