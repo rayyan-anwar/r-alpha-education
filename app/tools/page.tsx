@@ -9,6 +9,7 @@ const freeResources = [
   { name: "SWAYAM", category: "India · Online courses", detail: "Government-supported courses from school level to postgraduate study.", url: "https://swayam.gov.in/" },
   { name: "NPTEL", category: "India · Engineering & science", detail: "Open online courses and lectures from IITs and IISc.", url: "https://nptel.ac.in/" },
   { name: "NCERT e-Resources", category: "India · Official resources", detail: "Directory of national school-learning resources and platforms.", url: "https://www.ncert.nic.in/eresources.php?ln=en" },
+  { name: "National Digital Library of India", category: "India · Digital library", detail: "Search educational resources and discover collections across subjects.", url: "https://ndl.iitkgp.ac.in/" },
   { name: "PhET Simulations", category: "Science · Interactive labs", detail: "Free interactive simulations for physics, chemistry, biology and maths.", url: "https://phet.colorado.edu/" },
   { name: "GeoGebra", category: "Mathematics · Graphing", detail: "Free non-commercial maths tools for algebra, geometry, graphing and 3D.", url: "https://www.geogebra.org/" },
   { name: "OpenStax", category: "Books · Open textbooks", detail: "Free peer-reviewed textbooks for many school and college subjects.", url: "https://openstax.org/" },
@@ -20,7 +21,7 @@ const freeResources = [
 
 export const metadata = {
   title: "Free Study Tools",
-  description: "Free browser-based study utilities from R-Alpha Education: focus timer, unit converter, word counter, flashcards, APA citation helper and read-aloud.",
+  description: "Free browser-based study utilities from R-Alpha Education: focus timer, calculator, unit converter, word counter, flashcards, APA citation helper and read-aloud.",
 };
 
 export default function ToolsPage() {
