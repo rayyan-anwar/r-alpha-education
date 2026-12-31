@@ -6,7 +6,7 @@
       "url": "https://examination.nta.gov.in/exams/",
       "checkedUrl": "https://examination.nta.gov.in/exams/",
       "hash": "d638e49e183207bd4315c084098baeddc6cc7577d884eb7d788391f1f8c62659",
-      "checkedAt": "2026-12-30T11:00:02.975Z",
+      "checkedAt": "2026-12-31T11:21:44.229Z",
       "httpStatus": 200,
       "lastModified": "Tue, 29 Dec 2026 19:51:01 GMT",
       "etag": "W/\"6b340f25-7729\""
@@ -16,7 +16,7 @@
       "url": "https://examination.nta.gov.in/notices/",
       "checkedUrl": "https://examination.nta.gov.in/notices/",
       "hash": "fa3e52dd7a0ed389da7c868c3b5958ac607fadb59636ec007dabe36f98cdd956",
-      "checkedAt": "2026-12-30T11:00:19.106Z",
+      "checkedAt": "2026-12-31T11:21:47.298Z",
       "httpStatus": 200,
       "lastModified": "Tue, 29 Dec 2026 19:51:01 GMT",
       "etag": "W/\"6b340f25-bd70\""
@@ -26,7 +26,7 @@
       "url": "https://examination.nta.gov.in/documents/",
       "checkedUrl": "https://examination.nta.gov.in/documents/",
       "hash": "5eb54d17e33a84f9b9ab6708ac77af99b5a1c19c4a900dd625af2211b68fbf0f",
-      "checkedAt": "2026-12-30T11:00:23.936Z",
+      "checkedAt": "2026-12-31T11:21:49.830Z",
       "httpStatus": 200,
       "lastModified": "Tue, 29 Dec 2026 19:51:00 GMT",
       "etag": "W/\"6b340f24-84c1\""
@@ -36,30 +36,30 @@
       "url": "https://www.upsc.gov.in/examination-calendar/",
       "checkedUrl": "https://cms.upsc.gov.in/examination-calendar/",
       "hash": "643e8fde02c99676c1fad852ece2e1f619197123ed1749a18cf8262fc129080a",
-      "checkedAt": "2026-12-30T10:59:53.894Z",
+      "checkedAt": "2026-12-31T11:21:41.182Z",
       "httpStatus": 200,
       "lastModified": null,
-      "etag": "\"vtr1xd3uhn1o0r\""
+      "etag": "\"8kqochm3c1o0r\""
     },
     "upsc-notifications": {
       "name": "UPSC examination notifications",
       "url": "https://www.upsc.gov.in/exam-notification/",
       "checkedUrl": "https://cms.upsc.gov.in/exam-notification/",
       "hash": "718ebb6cc2d499704c9879d96728bfc6f43b4ccee28b62ae6eefa852e56706cd",
-      "checkedAt": "2026-12-30T10:59:54.241Z",
+      "checkedAt": "2026-12-31T11:21:41.520Z",
       "httpStatus": 200,
       "lastModified": null,
-      "etag": "\"5t92tci04a1jo1\""
+      "etag": "\"93akm9jl7n1jo1\""
     },
     "upsc-active-exams": {
       "name": "UPSC active examinations",
       "url": "https://www.upsc.gov.in/active-examinations/",
       "checkedUrl": "https://cms.upsc.gov.in/active-examinations/",
-      "hash": "d2c0c0164c4b04f3f3da861b51c354d8b4eae20d3f1901f13b9db16d1b6ecf88",
-      "checkedAt": "2026-12-30T10:59:54.605Z",
+      "hash": "af462563e7a1bda809dba4d96848a8a9c3311d101102e9019242fa5d796e2b93",
+      "checkedAt": "2026-12-31T11:21:41.834Z",
       "httpStatus": 200,
       "lastModified": null,
-      "etag": "\"115ee53n2oj20c7\""
+      "etag": "\"yykyruns1u20ji\""
     }
   }
 }
