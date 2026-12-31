@@ -71,11 +71,14 @@ export function StudyTools() {
   }, [running]);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("ra-study-flashcards-v1");
-    if (saved) {
-      try { const parsed = JSON.parse(saved) as Flashcard[]; if (Array.isArray(parsed)) setCards(parsed); } catch { /* ignore invalid local data */ }
-    }
-    setCardsReady(true);
+    const hydrate = window.setTimeout(() => {
+      const saved = window.localStorage.getItem("ra-study-flashcards-v1");
+      if (saved) {
+        try { const parsed = JSON.parse(saved) as Flashcard[]; if (Array.isArray(parsed)) setCards(parsed); } catch { /* ignore invalid local data */ }
+      }
+      setCardsReady(true);
+    }, 0);
+    return () => window.clearTimeout(hydrate);
   }, []);
 
   useEffect(() => {
