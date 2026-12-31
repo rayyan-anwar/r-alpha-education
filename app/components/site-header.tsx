@@ -7,7 +7,7 @@ import {InfinityMark} from "./infinity-mark";
 import {ThemeToggle} from "./site-effects";
 type NavLink=readonly [string,string];type NavGroup={title:string;links:NavLink[]};
 const startHere:NavGroup={title:"Start here",links:[
-["Learn","/learn"],["Practice","/practice"],["Find exams & results","/exam-updates"],["Find courses","/courses"],["Books & videos","/library"],["Jobs & opportunities","/opportunities"]
+["Learn","/learn"],["Practice","/practice"],["Free study tools","/tools"],["Find exams & results","/exam-updates"],["Find courses","/courses"],["Books & videos","/library"],["Jobs & opportunities","/opportunities"]
 ]};
 const student:NavGroup={title:"My workspace",links:[
 ["My dashboard","/dashboard"],["My courses","/student"],["My assignments","/assignments"],["My messages","/messages"],["My notifications","/notifications"]
