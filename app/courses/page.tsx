@@ -4,6 +4,8 @@ import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { toggleCourseSave } from "./actions";
 import { YouTubeCourseDiscovery } from "../components/youtube-course-discovery";
+import { CourseSaveButton } from "../components/course-save-button";
+import { EmptyState } from "../components/ui-states";
 
 export const metadata = { title: "Courses", description: "Explore academic classes and other reviewed learning programmes." };
 
@@ -33,7 +35,7 @@ function CourseCard({ course, saved, canSave }: { course: CourseRow; saved: bool
     <div className="course-card-meta"><span>{course.delivery_mode.replace("_", " ")}</span><span>{teacher?.display_name ?? "Provider course"}</span></div>
     <div className="course-card-actions">
       <a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">View course and enrol ↗</a>
-      {canSave && <form action={toggleCourseSave}><input type="hidden" name="courseId" value={course.id} /><button type="submit">{saved ? "Remove saved course" : "Save course"}</button></form>}
+      {canSave && <CourseSaveButton courseId={course.id} saved={saved} />}
     </div>
   </article>;
 }
@@ -80,7 +82,7 @@ export default async function CoursesPage({ searchParams }: Props) {
         {(query || subject || access || kind !== "all") && <Link href={category === "all" ? "/courses" : "/courses?category=" + category}>Clear</Link>}
       </form>
       {(query || subject) && <YouTubeCourseDiscovery initialQuery={[query, subject].filter(Boolean).join(" ")} />}
-      {visible.length === 0 ? <div className="calendar-empty"><span className="eyebrow">{category === "academic" ? "ACADEMIC CLASSES" : category === "other" ? "OTHER LEARNING" : "COURSE DIRECTORY"}</span><h2>Good teaching<br /><em>starts with trust.</em></h2><p>No reviewed courses are listed in this category yet. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link><div className="section-intro compact source-section-heading"><div><span className="eyebrow">EXPLORE EXTERNAL CATALOGUES</span><h2>Keep learning<br /><em>while our catalogue grows.</em></h2></div><p>These established learning providers open in their original websites. Their courses are not hosted, reviewed or sold by R-Alpha unless separately listed in our reviewed catalogue.</p></div><div className="opportunity-directory">{externalLearningSources.map((source,index) => <a href={source.url} target="_blank" rel="noopener noreferrer" key={source.name}><span className="directory-number">{String(index+1).padStart(2,"0")}</span><span><strong>{source.name}</strong><small>{source.detail}</small></span><b>↗</b></a>)}</div></div> :
+      {visible.length === 0 ? <div className="calendar-empty"><span className="eyebrow">{category === "academic" ? "ACADEMIC CLASSES" : category === "other" ? "OTHER LEARNING" : "COURSE DIRECTORY"}</span><EmptyState title="No reviewed courses here yet."><p>No reviewed courses match this selection. An editor can add a programme and assign an approved teacher after reviewing its details.</p><Link className="underlined-link" href="/teachers">Meet reviewed teachers ↗</Link></EmptyState><div className="section-intro compact source-section-heading"><div><span className="eyebrow">EXPLORE EXTERNAL CATALOGUES</span><h2>Keep learning<br /><em>while our catalogue grows.</em></h2></div><p>These established learning providers open in their original websites. Their courses are not hosted, reviewed or sold by R-Alpha unless separately listed in our reviewed catalogue.</p></div><div className="opportunity-directory">{externalLearningSources.map((source,index) => <a href={source.url} target="_blank" rel="noopener noreferrer" key={source.name}><span className="directory-number">{String(index+1).padStart(2,"0")}</span><span><strong>{source.name}</strong><small>{source.detail}</small></span><b>↗</b></a>)}</div></div> :
         category === "all" ? <div className="course-category-sections">
           {academic.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SCHOOL & COLLEGE</span><h2>Academic classes</h2></div><Link href="/courses?category=academic">View all ↗</Link></div><div className="course-directory">{academic.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} canSave={!!userId} />)}</div></section>}
           {other.length > 0 && <section><div className="course-category-heading"><div><span className="eyebrow">SKILLS & SPECIALISATIONS</span><h2>Other learning</h2></div><Link href="/courses?category=other">View all ↗</Link></div><div className="course-directory">{other.map((course) => <CourseCard key={course.id} course={course} saved={savedIds.has(course.id)} canSave={!!userId} />)}</div></section>}
