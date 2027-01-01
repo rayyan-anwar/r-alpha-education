@@ -3422,3 +3422,13 @@ html[data-theme="light"]{
 @media(prefers-reduced-motion:reduce){
  .ra-skeleton-line,.ra-skeleton-block{animation:none;background:var(--surface-muted)}
 }
+
+/* Account profile media and social sign-in */
+.auth-social-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.auth-social-actions form{min-width:0}
+.button-social{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--control-border);border-radius:999px;background:var(--surface-raised);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.button-social:hover{transform:translateY(-2px);border-color:var(--moss);background:var(--surface-muted)}
+.button-social span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-muted);font-weight:800}
+.account-avatar{display:block;width:112px;height:112px;object-fit:cover;border-radius:50%;border:2px solid var(--line);margin:8px 0 18px}
+.auth-form input[type=file]{max-width:100%;padding:10px;border:1px dashed var(--control-border);border-radius:12px;background:var(--surface-muted);color:var(--ink)}
+@media(max-width:520px){.auth-social-actions{grid-template-columns:1fr}.account-avatar{width:96px;height:96px}}
