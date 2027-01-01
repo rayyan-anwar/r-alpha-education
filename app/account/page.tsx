@@ -14,21 +14,24 @@ export default async function AccountPage({ searchParams }: Props) {
   if (error || !claims?.claims) redirect("/login");
   const id = String(claims.claims.sub);
   const [{ data: profile }, { data: requests }] = await Promise.all([
-    supabase.from("profiles").select("display_name,state,education_level").eq("id", id).maybeSingle(),
+    supabase.from("profiles").select("display_name,state,education_level,avatar_url,bio").eq("id", id).maybeSingle(),
     supabase.from("user_data_requests").select("id,request_type,status,created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(10),
   ]);
 
   return <><SiteHeader /><main id="main-content" className="page-wrap auth-page">
     <section className="auth-card">
-      <span className="eyebrow">YOUR STUDENT PROFILE</span>
+      <span className="eyebrow">YOUR PERSONAL PROFILE</span>
       <h1>Make it <em>yours.</em></h1>
-      <p className="auth-lead">Add only the details that help tailor learning and opportunity information. Your profile is private by default.</p>
+      <p className="auth-lead">Add a profile photo, short introduction and learning details. Your profile stays private unless a feature explicitly displays an approved teacher profile.</p>
       {params.saved === "1" && <p className="auth-message" role="status">Profile updated.</p>}
-      {params.error && <p className="auth-error" role="alert">Please check the required name and try saving again.</p>}
-      <form action={updateProfile} className="auth-form">
+      {params.error && <p className="auth-error" role="alert">{params.error === "image" ? "Choose a JPG, PNG or WebP image up to 5 MB." : params.error === "upload" ? "The profile photo could not be uploaded. Check Storage access and try again." : "Please check the required name and try saving again."}</p>}
+      {profile?.avatar_url && <img src={profile.avatar_url} alt="Your profile" width={112} height={112} className="account-avatar" />}
+      <form action={updateProfile} className="auth-form" encType="multipart/form-data">
+        <label htmlFor="avatar">Profile photo <span className="optional">(JPG, PNG or WebP, up to 5 MB)</span></label><input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" />
         <label htmlFor="display_name">Name</label><input id="display_name" name="display_name" required maxLength={120} defaultValue={profile?.display_name ?? ""} />
         <label htmlFor="state">State or union territory</label><input id="state" name="state" maxLength={80} defaultValue={profile?.state ?? ""} placeholder="e.g. Uttar Pradesh" />
         <label htmlFor="education_level">Current education level</label><input id="education_level" name="education_level" maxLength={100} defaultValue={profile?.education_level ?? ""} placeholder="e.g. Undergraduate" />
+        <label htmlFor="bio">About you</label><textarea id="bio" name="bio" maxLength={500} rows={4} defaultValue={profile?.bio ?? ""} placeholder="Your interests, goals, teaching focus or a short introduction." />
         <button className="button button-dark" type="submit">Save profile <span>↗</span></button>
       </form>
       <Link className="underlined-link" href="/dashboard">Back to dashboard</Link>
