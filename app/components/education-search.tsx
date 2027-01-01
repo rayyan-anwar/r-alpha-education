@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { SkeletonCards } from "./ui-states";
 
 type Result = { title: string; link: string; snippet: string; source: string };
 type Payload = { configured?: boolean; results?: Result[]; error?: string };
@@ -74,7 +75,6 @@ export function EducationSearch() {
     setSearchRun((value) => value + 1);
     setLoading(true);
     setMessage("");
-    setResults([]);
     try {
       const response = await fetch("/api/education-search?q=" + encodeURIComponent(q) + "&mode=" + mode, {
         cache: "no-store",
@@ -115,6 +115,7 @@ export function EducationSearch() {
         </div>
       )}
       {loading && <div className="education-search-loading" role="status"><span /> Searching resources…</div>}
+      {loading && results.length === 0 && <SkeletonCards count={3} className="ra-search-skeleton" />}
       {message && <p className="education-search-message" role="status">{message}</p>}
       {submitted && (
         <div id="home-search-results" className="education-search-results-wrap" aria-live="polite">
