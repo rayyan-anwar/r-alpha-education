@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { EmptyState, SkeletonCards } from "./ui-states";
 import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type Paper = { id: string; title: string; authors: string; year?: number; url: string; pdf?: string; openAccess: boolean };
@@ -242,7 +243,8 @@ export function DigitalLibrarySearch() {
     </form>
 
     {submitted && <div id="digital-library-results" className="digital-library-results" aria-live="polite" aria-busy={busy}>
-      <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong></div>
+      <div className="digital-library-result-head"><span className="eyebrow">RESULTS FOR</span><strong>{submitted}</strong>{busy && <span className="ra-refreshing-label">Updating results…</span>}</div>
+      {busy && <SkeletonCards count={3} className="ra-search-skeleton" /> }
       {(provider === "all" || provider === "collections") && <div className="digital-library-list digital-library-ndli-results" aria-label="NDLI search results">
         <div id="learning-collections-results" className="gcse-searchresults-only" data-gname="learningCollections" />
       </div>}
@@ -279,7 +281,7 @@ export function DigitalLibrarySearch() {
         <div className="digital-library-pdf-links">{filtered.pdfs.map((paper) => <button type="button" key={paper.id} onClick={() => setActivePdf(paper)}>{paper.title} <span>Read PDF</span></button>)}</div>
       </section>}
       {hasMore && (provider === "all" || provider === "openlibrary" || provider === "openalex") && <div className="digital-library-pagination"><span>Page {page}</span><button type="button" disabled={busy} onClick={() => void search(undefined, page + 1)}>Load more resources</button></div>}
-      {(provider === "all" ? !filtered.videos.length && !filtered.books.length && !filtered.papers.length : provider === "openlibrary" ? !filtered.books.length : provider === "openalex" ? !filtered.papers.length : false) && !busy && <p className="digital-library-empty">No results in the selected catalogues for this search.</p>}
+      {(provider === "all" ? !filtered.videos.length && !filtered.books.length && !filtered.papers.length : provider === "openlibrary" ? !filtered.books.length : provider === "openalex" ? !filtered.papers.length : false) && !busy && <EmptyState title="No matching resources found."><p>Try a broader topic, change the resource type, or search the original provider directly.</p></EmptyState>}
     </div>}
     {readingList.length > 0 && <aside className="library-sticky-bar" aria-live="polite"><div><span className="eyebrow">YOUR READING LIST</span><strong>{readingList.length} {readingList.length === 1 ? "book" : "books"} saved</strong></div><details><summary>View list</summary><ul>{readingList.map((book) => <li key={book.key}><a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a><button type="button" onClick={() => removeFromReadingList(book.key)} aria-label={`Remove ${book.title}`}>Remove</button></li>)}</ul></details><button className="library-bar-clear" type="button" onClick={() => { setReadingList([]); try { window.localStorage.removeItem("r-alpha-library-list"); } catch { /* Storage is optional. */ } }}>Clear</button></aside>}
     <div className="digital-library-official">
