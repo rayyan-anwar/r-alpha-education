@@ -191,7 +191,7 @@ export function PracticeWorkspace() {
       </fieldset>)}
       <div className="practice-actions">
         {!submitted
-          ? <button className="button button-dark" type="button" onClick={() => void finish()} disabled={answeredCount === 0 || isSaving}>Submit answers <span>↗</span></button>
+          ? <button className="button button-dark" type="button" onClick={() => void finish()} disabled={answeredCount === 0 || isSaving}>{isSaving ? "Saving attempt…" : "Submit answers"} <span>↗</span></button>
           : <><p className="practice-result">Your score <strong>{result.score.toFixed(2)} / {result.maxScore.toFixed(2)}</strong></p><button className="button button-dark" type="button" onClick={reset}>Try again <span>↻</span></button></>}
       </div>
       {submitted && <p className="roadmap-footnote" role="status">{result.correct} correct · {result.wrong} wrong · {result.unanswered} unanswered · {starterQuizConfig.marksPerCorrect} mark per correct answer · {starterQuizConfig.negativeMarkPerWrong} deducted per wrong answer.</p>}
