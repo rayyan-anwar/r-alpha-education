@@ -2,7 +2,6 @@ import Link from "next/link";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { createClient } from "@/lib/supabase/server";
-import { toggleCourseSave } from "./actions";
 import { YouTubeCourseDiscovery } from "../components/youtube-course-discovery";
 import { CourseSaveButton } from "../components/course-save-button";
 import { EmptyState } from "../components/ui-states";
