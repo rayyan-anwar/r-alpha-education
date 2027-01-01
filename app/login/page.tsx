@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { sendMagicLink, signInWithPassword, signUpWithEmail } from "./actions";
+import { sendMagicLink, signInWithPassword, signUpWithEmail, signInWithGoogle, signInWithFacebook } from "./actions";
 import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 
@@ -47,12 +47,15 @@ export default async function LoginPage({ searchParams }: Props) {
       <span className="eyebrow">R-ALPHA EDUCATION · {role.toUpperCase()} ACCESS</span>
       <h1>{isSignup ? <>Create your <em>{roleTitle} account.</em></> : <>Welcome <em>{roleTitle}.</em></>}</h1>
       <p className="auth-lead">{isTeacher ? "Sign in to your educator workspace or apply for teacher verification." : isOwner ? "Use your centre-owner account to manage your coaching institute." : isStaff ? "Sign in with the same email address your coaching centre registered for you." : "Sign in to continue learning, practise and track your progress."}</p>
-      {params.error && <p className="auth-error" role="alert">{params.error === "google" || params.error === "facebook" ? "Social sign-in is not configured yet. Use email sign-in for now." : params.error === "credentials" ? "Email or password is incorrect. Check your details and try again." : params.error === "signup" ? "We could not create the account. Check your details or use another email." : "The request could not be completed. Please try again."}</p>}
+      {params.error && <p className="auth-error" role="alert">{params.error === "google" || params.error === "facebook" ? "This social provider is not enabled in the authentication settings yet. Please use email sign-in until the provider credentials are connected." : params.error === "credentials" ? "Email or password is incorrect. Check your details and try again." : params.error === "signup" ? "We could not create the account. Check your details or use another email." : "The request could not be completed. Please try again."}</p>}
       {params.setup === "1" && <p className="auth-error" role="alert">Account services are being configured. Please try again shortly.</p>}
       {params.verify === "1" && <div className="auth-message" role="status"><strong>Verify your email address.</strong><p>Open the confirmation link to activate your {role} account, then sign in.</p></div>}
       {params.sent === "1" && <div className="auth-message" role="status"><strong>Check your inbox.</strong><p>If the address is registered, a secure sign-in link is on its way.</p></div>}
-      <p className="auth-footnote">Google and Facebook sign-in remain unavailable until their Supabase providers are configured. Use email and password or a secure sign-in link.</p>
-      <div className="auth-divider"><span>CONTINUE WITH EMAIL</span></div>
+      <div className="auth-social-actions">
+        <form action={signInWithGoogle}><input type="hidden" name="role" value={role}/><input type="hidden" name="next" value={params.next ?? destination}/><button className="button button-social" type="submit"><span aria-hidden="true">G</span> Continue with Google</button></form>
+        <form action={signInWithFacebook}><input type="hidden" name="role" value={role}/><input type="hidden" name="next" value={params.next ?? destination}/><button className="button button-social" type="submit"><span aria-hidden="true">f</span> Continue with Facebook</button></form>
+      </div>
+      <div className="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
       {isSignup ? <form action={signUpWithEmail} className="auth-form">
         <input type="hidden" name="role" value={role}/>
         <label htmlFor="name">Full name</label><input id="name" name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name"/>
