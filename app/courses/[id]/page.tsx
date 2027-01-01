@@ -6,7 +6,8 @@ import { SiteHeader } from "@/app/components/site-header";
 import { SiteFooter } from "@/app/components/site-footer";
 import { YouTubeCourseDiscovery } from "@/app/components/youtube-course-discovery";
 import { LessonViewTracker } from "@/app/components/lesson-view-tracker";
-import { enrollFreeCourse, markLessonComplete } from "../actions";
+import { markLessonComplete } from "../actions";
+import { FreeEnrollmentForm } from "@/app/components/free-enrollment-form";
 import { toggleTeacherFollow } from "@/app/teachers/actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ enrolled?: string; lesson?: string; error?: string }> };
@@ -104,7 +105,7 @@ export default async function CourseDetailPage({ params, searchParams }: Props) 
     <section className="content-section">
       <YouTubeCourseDiscovery initialQuery={course.title + " " + course.subject} />
       <div className="section-intro compact"><div><span className="eyebrow">COURSE CONTENT</span><h2>Learn at<br /><em>your pace.</em></h2></div><p>{enrolled ? completedCount + " of " + totalLessons + " lessons completed." : "Preview available lessons. Enrol to access the complete course and save progress."}</p></div>
-      {!enrolled && course.access_type === "free" && (userId ? <form action={enrollFreeCourse}><input type="hidden" name="courseId" value={id}/><button className="button button-dark" type="submit">Enrol for free ↗</button></form> : <Link className="button button-dark" href="/login">Sign in to enrol ↗</Link>)}
+      {!enrolled && course.access_type === "free" && (userId ? <FreeEnrollmentForm courseId={id}/> : <Link className="button button-dark" href="/login">Sign in to enrol ↗</Link>)}
       {!enrolled && course.access_type === "paid" && <div className="status-note"><strong>Paid course</strong><p>R-Alpha does not process payments yet. The provider handles enrolment and payment on its official destination.</p><a className="underlined-link" href={course.enrollment_url} target="_blank" rel="noreferrer">Continue to provider ↗</a></div>}
       {enrolled && <><p><Link className="button button-dark" href="/assignments">View course assignments ↗</Link> <Link className="button button-dark" href="/messages">Message your teacher ↗</Link></p><p className="roadmap-footnote">Lesson views are recorded when content enters your screen and are visible to your course teacher for learning support.</p></>}
       {(sections ?? []).length === 0 ? <div className="calendar-empty"><h2>Course content is being prepared.</h2><p>The provider has not published lesson material yet. Check back later.</p></div> : (sections ?? []).map((section) => {
